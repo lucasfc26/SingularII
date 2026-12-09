@@ -14,7 +14,11 @@ export type Permission =
   | 'users:view'
   | 'users:manage'
   | 'admins:manage'
-  | 'settings:manage';
+  | 'settings:manage'
+  | 'home:manage'
+  | 'topics:manage'
+  | 'levels:manage'
+  | 'certificates:manage';
 
 export const ROLE_LABEL: Record<Role, string> = {
   superadmin: 'Superadministrador',
@@ -41,6 +45,10 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
   'users:manage': 'Gerenciar usuários',
   'admins:manage': 'Gerenciar administradores',
   'settings:manage': 'Configurações da plataforma',
+  'home:manage': 'Definir o carrossel da página inicial',
+  'topics:manage': 'Gerenciar temas da exploração temática',
+  'levels:manage': 'Gerenciar níveis de dificuldade',
+  'certificates:manage': 'Liberar e emitir certificados',
 };
 
 const ALL = Object.keys(PERMISSION_LABEL) as Permission[];
@@ -59,6 +67,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'media:upload',
     'media:delete',
     'users:view',
+    'certificates:manage',
   ],
   colaborador: ['dashboard:view', 'content:create', 'content:edit', 'media:upload'],
   leitor: [],
@@ -68,3 +77,6 @@ export const can = (role: Role | undefined, permission: Permission) =>
   !!role && ROLE_PERMISSIONS[role].includes(permission);
 
 export const isStaff = (role?: Role) => !!role && ADMIN_ROLES.includes(role);
+
+/** Admins see and manage everything; other staff only what they created. */
+export const isAdminRole = (role?: Role | null) => role === 'superadmin' || role === 'admin';

@@ -1,0 +1,253 @@
+// SingularII — modelo de dados (PostgreSQL)
+// Campos escalares pesquisáveis ficam em colunas; estruturas aninhadas
+// (blocos de conteúdo, palestrantes, programação, anexos) ficam em JSONB.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("leitor") // superadmin | admin | editor | colaborador | leitor
+  status       String   @default("active") // active | pending | suspended
+  createdAt    DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+  location     String?
+  bio          String?
+  interests    String[] @default([])
+  newsletter   Boolean  @default(false)
+  hue          String   @default("#6C8CFF")
+}
+
+model Author {
+  id          String @id @default(cuid())
+  name        String
+  role        String
+  affiliation String
+  bio         String
+  hue         String
+}
+
+model Category {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  description String @default("")
+  hue         String @default("#6C8CFF")
+}
+
+/// Tema da "Exploração temática" (layout configurável pelo administrador)
+model Topic {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  tagline     String  @default("")
+  description String  @default("")
+  cover       String  @default("")
+  visual      String  @default("cosmos")
+  keyFigure   Json
+  span        String?
+  layout      Json? // { colSpan: 2|3|4|6, rowSpan: 1|2 }
+  position    Int     @default(0)
+  showOnHome  Boolean @default(false)
+}
+
+/// Nível de dificuldade (Ensino médio, Graduação, Pós-graduação…)
+model Level {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  color       String
+  description String?
+  position    Int     @default(0)
+}
+
+model Article {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  title         String
+  subtitle      String    @default("")
+  excerpt       String    @default("")
+  cover         String    @default("")
+  categoryId    String
+  topics        String[]  @default([])
+  tags          String[]  @default([])
+  levels        String[]  @default([])
+  authorId      String
+  createdById   String?
+  publishedAt   DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
+  readingTime   Int       @default(1)
+  featured      Boolean   @default(false)
+  featuredOrder Int?
+  views         Int       @default(0)
+  series        Json?
+  status        String    @default("draft") // draft | published | scheduled
+  scheduledFor  DateTime?
+  content       Json
+  references    Json
+  attachments   Json?
+
+  @@index([status, publishedAt])
+  @@index([createdById])
+}
+
+model News {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  title        String
+  excerpt      String    @default("")
+  cover        String    @default("")
+  categoryId   String
+  topics       String[]  @default([])
+  levels       String[]  @default([])
+  authorId     String
+  createdById  String?
+  publishedAt  DateTime  @default(now())
+  readingTime  Int       @default(1)
+  highlight    Boolean   @default(false)
+  views        Int       @default(0)
+  source       Json
+  status       String    @default("draft")
+  scheduledFor DateTime?
+  body         Json
+  attachments  Json?
+
+  @@index([status, publishedAt])
+  @@index([createdById])
+}
+
+model Event {
+  id                            String         @id @default(cuid())
+  slug                          String         @unique
+  title                         String
+  summary                       String         @default("")
+  description                   String         @default("")
+  cover                         String         @default("")
+  type                          String
+  modality                      String
+  startsAt                      DateTime
+  endsAt                        DateTime
+  location                      Json?
+  streamUrl                     String?
+  organizer                     Json
+  capacity                      Int            @default(0)
+  registeredCount               Int            @default(0)
+  registrationDeadline          DateTime?
+  statusOverride                String?
+  speakers                      Json
+  schedule                      Json
+  topics                        String[]       @default([])
+  tags                          String[]       @default([])
+  levels                        String[]       @default([])
+  featured                      Boolean?
+  attachments                   Json?
+  links                         Json?
+  organizers                    String[]       @default([])
+  supporters                    String[]       @default([])
+  createdById                   String?
+  workloadHours                 Float?
+  certificateEnabled            Boolean        @default(false)
+  certificateCode               String?        @unique
+  certificateRequiresAttendance Boolean        @default(true)
+  registrations                 Registration[]
+  certificates                  Certificate[]
+
+  @@index([startsAt])
+  @@index([createdById])
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  category    String
+  kind        String // image | video | file
+  src         String
+  thumb       String   @default("")
+  credit      String   @default("")
+  aspect      Float    @default(1.5)
+  duration    String?
+  createdAt   DateTime @default(now())
+  topics      String[] @default([])
+  fileName    String?
+  mime        String?
+  size        Int?
+  sources     Json?
+  createdById String?
+}
+
+model Registration {
+  id          String       @id @default(cuid())
+  eventId     String
+  event       Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId      String?
+  name        String
+  email       String
+  createdAt   DateTime     @default(now())
+  status      String // confirmed | interested | cancelled
+  attended    Boolean?
+  code        String       @unique
+  certificate Certificate?
+
+  @@index([eventId])
+  @@index([userId])
+}
+
+/// Certificado de participação em evento
+model Certificate {
+  id               String       @id @default(cuid())
+  verificationCode String       @unique
+  eventId          String
+  event            Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrationId   String       @unique
+  registration     Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  userId           String?
+  participantName  String
+  participantEmail String
+  eventTitle       String
+  speakers         String[]
+  hours            Float
+  eventStartsAt    DateTime
+  eventEndsAt      DateTime
+  issuedAt         DateTime     @default(now())
+  issuedBy         String // code | staff
+
+  @@index([userId])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Supporter {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  logo        String   @default("")
+  url         String   @default("")
+  createdAt   DateTime @default(now())
+}
+
+model Settings {
+  id                   String  @id @default("settings")
+  name                 String
+  tagline              String
+  contactEmail         String
+  defaultTheme         String  @default("dark")
+  registrationsEnabled Boolean @default(true)
+  newsletterEnabled    Boolean @default(true)
+  commentsEnabled      Boolean @default(false)
+  maintenanceMode      Boolean @default(false)
+}

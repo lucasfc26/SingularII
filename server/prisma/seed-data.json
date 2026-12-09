@@ -1,0 +1,5867 @@
+{
+ "exportedAt": "2026-12-09T22:42:22.804Z",
+ "users": [
+  {
+   "id": "u1",
+   "name": "Marcony Cunha",
+   "email": "admin@singularii.ciencia",
+   "role": "superadmin",
+   "status": "active",
+   "location": "Fortaleza, CE",
+   "interests": [
+    "cosmologia",
+    "buracos-negros"
+   ],
+   "createdAt": "2025-11-04T12:00:00.000Z",
+   "lastSeenAt": "2026-12-09T12:00:00.000Z",
+   "newsletter": false,
+   "hue": "#6C8CFF",
+   "bio": "Equipe editorial da SingularII."
+  },
+  {
+   "id": "u2",
+   "name": "Marcony Cunha",
+   "email": "administrador@singularii.ciencia",
+   "role": "admin",
+   "status": "active",
+   "location": "Fortaleza, CE",
+   "interests": [
+    "astrofisica"
+   ],
+   "createdAt": "2025-11-27T12:00:00.000Z",
+   "lastSeenAt": "2026-12-08T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#A78BFA",
+   "bio": "Equipe editorial da SingularII."
+  },
+  {
+   "id": "u3",
+   "name": "Marcony Cunha",
+   "email": "editora@singularii.ciencia",
+   "role": "editor",
+   "status": "active",
+   "location": "Fortaleza, CE",
+   "interests": [
+    "mecanica-quantica",
+    "fisica-de-particulas"
+   ],
+   "createdAt": "2025-12-20T12:00:00.000Z",
+   "lastSeenAt": "2026-12-07T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#53DDF5",
+   "bio": "Equipe editorial da SingularII."
+  },
+  {
+   "id": "u4",
+   "name": "Marcony Cunha",
+   "email": "colaborador@singularii.ciencia",
+   "role": "colaborador",
+   "status": "active",
+   "location": "Fortaleza, CE",
+   "interests": [
+    "astronomia-observacional"
+   ],
+   "createdAt": "2026-01-12T12:00:00.000Z",
+   "lastSeenAt": "2026-12-06T12:00:00.000Z",
+   "newsletter": false,
+   "hue": "#F0A35E",
+   "bio": "Equipe editorial da SingularII."
+  },
+  {
+   "id": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "role": "leitor",
+   "status": "active",
+   "location": "Fortaleza, CE",
+   "interests": [
+    "buracos-negros",
+    "astronomia-observacional",
+    "cosmologia"
+   ],
+   "createdAt": "2026-02-04T12:00:00.000Z",
+   "lastSeenAt": "2026-12-05T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#5FD3A0",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u6",
+   "name": "Pedro Henrique Alves",
+   "email": "pedro.alves@example.com",
+   "role": "leitor",
+   "status": "active",
+   "location": "Porto Alegre, RS",
+   "interests": [
+    "relatividade-geral"
+   ],
+   "createdAt": "2026-02-27T12:00:00.000Z",
+   "lastSeenAt": "2026-12-04T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#F27A8A",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "role": "leitor",
+   "status": "active",
+   "location": "Salvador, BA",
+   "interests": [
+    "astrofisica",
+    "materia-escura"
+   ],
+   "createdAt": "2026-03-22T12:00:00.000Z",
+   "lastSeenAt": "2026-12-03T12:00:00.000Z",
+   "newsletter": false,
+   "hue": "#E7C35A",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "role": "leitor",
+   "status": "pending",
+   "location": "Fortaleza, CE",
+   "interests": [
+    "fisica-classica"
+   ],
+   "createdAt": "2026-04-14T12:00:00.000Z",
+   "lastSeenAt": "2026-12-02T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#6C8CFF",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "role": "leitor",
+   "status": "active",
+   "location": "Florianópolis, SC",
+   "interests": [
+    "cosmologia",
+    "energia-escura"
+   ],
+   "createdAt": "2026-05-07T12:00:00.000Z",
+   "lastSeenAt": "2026-12-01T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#A78BFA",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "role": "leitor",
+   "status": "suspended",
+   "location": "Manaus, AM",
+   "interests": [
+    "fisica-de-particulas"
+   ],
+   "createdAt": "2026-05-30T12:00:00.000Z",
+   "lastSeenAt": "2026-12-09T12:00:00.000Z",
+   "newsletter": false,
+   "hue": "#53DDF5",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u11",
+   "name": "Isabela Moura",
+   "email": "isabela.moura@example.com",
+   "role": "leitor",
+   "status": "active",
+   "location": "Goiânia, GO",
+   "interests": [
+    "astronomia-observacional"
+   ],
+   "createdAt": "2026-06-22T12:00:00.000Z",
+   "lastSeenAt": "2026-12-08T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#F0A35E",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "role": "colaborador",
+   "status": "active",
+   "location": "Brasília, DF",
+   "interests": [
+    "exploracao-espacial"
+   ],
+   "createdAt": "2026-07-15T12:00:00.000Z",
+   "lastSeenAt": "2026-12-07T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#5FD3A0",
+   "bio": "Equipe editorial da SingularII."
+  },
+  {
+   "id": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "role": "leitor",
+   "status": "active",
+   "location": "Campinas, SP",
+   "interests": [
+    "buracos-negros"
+   ],
+   "createdAt": "2026-08-07T12:00:00.000Z",
+   "lastSeenAt": "2026-12-06T12:00:00.000Z",
+   "newsletter": false,
+   "hue": "#F27A8A",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "role": "leitor",
+   "status": "active",
+   "location": "Natal, RN",
+   "interests": [
+    "mecanica-quantica"
+   ],
+   "createdAt": "2026-08-30T12:00:00.000Z",
+   "lastSeenAt": "2026-12-05T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#E7C35A",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "role": "leitor",
+   "status": "pending",
+   "location": "Belém, PA",
+   "interests": [
+    "materia-escura"
+   ],
+   "createdAt": "2026-09-22T12:00:00.000Z",
+   "lastSeenAt": "2026-12-04T12:00:00.000Z",
+   "newsletter": true,
+   "hue": "#6C8CFF",
+   "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
+  },
+  {
+   "id": "u16",
+   "name": "Eduardo Campos",
+   "email": "eduardo.campos@example.com",
+   "role": "editor",
+   "status": "active",
+   "location": "Vitória, ES",
+   "interests": [
+    "cosmologia"
+   ],
+   "createdAt": "2026-10-15T12:00:00.000Z",
+   "lastSeenAt": "2026-12-03T12:00:00.000Z",
+   "newsletter": false,
+   "hue": "#A78BFA",
+   "bio": "Equipe editorial da SingularII."
+  }
+ ],
+ "registrations": [
+  {
+   "id": "reg-1",
+   "eventId": "ev-1",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-11YE"
+  },
+  {
+   "id": "reg-2",
+   "eventId": "ev-1",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-12PJ"
+  },
+  {
+   "id": "reg-3",
+   "eventId": "ev-1",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-13GO"
+  },
+  {
+   "id": "reg-4",
+   "eventId": "ev-1",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-147T"
+  },
+  {
+   "id": "reg-5",
+   "eventId": "ev-1",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-14YY"
+  },
+  {
+   "id": "reg-6",
+   "eventId": "ev-1",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-15Q3"
+  },
+  {
+   "id": "reg-7",
+   "eventId": "ev-1",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-16H8"
+  },
+  {
+   "id": "reg-8",
+   "eventId": "ev-1",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-178D"
+  },
+  {
+   "id": "reg-9",
+   "eventId": "ev-1",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-17ZI"
+  },
+  {
+   "id": "reg-10",
+   "eventId": "ev-1",
+   "name": "Participante 10",
+   "email": "participante10@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-18QN"
+  },
+  {
+   "id": "reg-11",
+   "eventId": "ev-1",
+   "name": "Participante 11",
+   "email": "participante11@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-19HS"
+  },
+  {
+   "id": "reg-12",
+   "eventId": "ev-1",
+   "name": "Participante 12",
+   "email": "participante12@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1A8X"
+  },
+  {
+   "id": "reg-13",
+   "eventId": "ev-1",
+   "name": "Participante 13",
+   "email": "participante13@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1B02"
+  },
+  {
+   "id": "reg-14",
+   "eventId": "ev-1",
+   "name": "Participante 14",
+   "email": "participante14@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-1BR7"
+  },
+  {
+   "id": "reg-15",
+   "eventId": "ev-2",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1CIC"
+  },
+  {
+   "id": "reg-16",
+   "eventId": "ev-2",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1D9H"
+  },
+  {
+   "id": "reg-17",
+   "eventId": "ev-2",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1E0M"
+  },
+  {
+   "id": "reg-18",
+   "eventId": "ev-2",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1ERR"
+  },
+  {
+   "id": "reg-19",
+   "eventId": "ev-2",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1FIW"
+  },
+  {
+   "id": "reg-20",
+   "eventId": "ev-2",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1GA1"
+  },
+  {
+   "id": "reg-21",
+   "eventId": "ev-2",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-1H16"
+  },
+  {
+   "id": "reg-22",
+   "eventId": "ev-2",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1HSB"
+  },
+  {
+   "id": "reg-23",
+   "eventId": "ev-2",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1IJG"
+  },
+  {
+   "id": "reg-24",
+   "eventId": "ev-2",
+   "name": "Participante 10",
+   "email": "participante24@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1JAL"
+  },
+  {
+   "id": "reg-25",
+   "eventId": "ev-2",
+   "name": "Participante 11",
+   "email": "participante25@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1K1Q"
+  },
+  {
+   "id": "reg-26",
+   "eventId": "ev-2",
+   "name": "Participante 12",
+   "email": "participante26@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1KSV"
+  },
+  {
+   "id": "reg-27",
+   "eventId": "ev-2",
+   "name": "Participante 13",
+   "email": "participante27@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1LK0"
+  },
+  {
+   "id": "reg-28",
+   "eventId": "ev-2",
+   "name": "Participante 14",
+   "email": "participante28@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-1MB5"
+  },
+  {
+   "id": "reg-29",
+   "eventId": "ev-3",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1N2A"
+  },
+  {
+   "id": "reg-30",
+   "eventId": "ev-3",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1NTF"
+  },
+  {
+   "id": "reg-31",
+   "eventId": "ev-3",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1OKK"
+  },
+  {
+   "id": "reg-32",
+   "eventId": "ev-3",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1PBP"
+  },
+  {
+   "id": "reg-33",
+   "eventId": "ev-3",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1Q2U"
+  },
+  {
+   "id": "reg-34",
+   "eventId": "ev-3",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1QTZ"
+  },
+  {
+   "id": "reg-35",
+   "eventId": "ev-3",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-1RL4"
+  },
+  {
+   "id": "reg-36",
+   "eventId": "ev-3",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1SC9"
+  },
+  {
+   "id": "reg-37",
+   "eventId": "ev-3",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1T3E"
+  },
+  {
+   "id": "reg-38",
+   "eventId": "ev-3",
+   "name": "Participante 10",
+   "email": "participante38@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1TUJ"
+  },
+  {
+   "id": "reg-39",
+   "eventId": "ev-3",
+   "name": "Participante 11",
+   "email": "participante39@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1ULO"
+  },
+  {
+   "id": "reg-40",
+   "eventId": "ev-3",
+   "name": "Participante 12",
+   "email": "participante40@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1VCT"
+  },
+  {
+   "id": "reg-41",
+   "eventId": "ev-3",
+   "name": "Participante 13",
+   "email": "participante41@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1W3Y"
+  },
+  {
+   "id": "reg-42",
+   "eventId": "ev-3",
+   "name": "Participante 14",
+   "email": "participante42@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-1WV3"
+  },
+  {
+   "id": "reg-43",
+   "eventId": "ev-4",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1XM8"
+  },
+  {
+   "id": "reg-44",
+   "eventId": "ev-4",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1YDD"
+  },
+  {
+   "id": "reg-45",
+   "eventId": "ev-4",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1Z4I"
+  },
+  {
+   "id": "reg-46",
+   "eventId": "ev-4",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-1ZVN"
+  },
+  {
+   "id": "reg-47",
+   "eventId": "ev-4",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-20MS"
+  },
+  {
+   "id": "reg-48",
+   "eventId": "ev-4",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-21DX"
+  },
+  {
+   "id": "reg-49",
+   "eventId": "ev-4",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-2252"
+  },
+  {
+   "id": "reg-50",
+   "eventId": "ev-4",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-22W7"
+  },
+  {
+   "id": "reg-51",
+   "eventId": "ev-4",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-23NC"
+  },
+  {
+   "id": "reg-52",
+   "eventId": "ev-4",
+   "name": "Participante 10",
+   "email": "participante52@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-24EH"
+  },
+  {
+   "id": "reg-53",
+   "eventId": "ev-4",
+   "name": "Participante 11",
+   "email": "participante53@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-255M"
+  },
+  {
+   "id": "reg-54",
+   "eventId": "ev-4",
+   "name": "Participante 12",
+   "email": "participante54@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-25WR"
+  },
+  {
+   "id": "reg-55",
+   "eventId": "ev-4",
+   "name": "Participante 13",
+   "email": "participante55@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-26NW"
+  },
+  {
+   "id": "reg-56",
+   "eventId": "ev-4",
+   "name": "Participante 14",
+   "email": "participante56@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-27F1"
+  },
+  {
+   "id": "reg-57",
+   "eventId": "ev-5",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2866"
+  },
+  {
+   "id": "reg-58",
+   "eventId": "ev-5",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-28XB"
+  },
+  {
+   "id": "reg-59",
+   "eventId": "ev-5",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-29OG"
+  },
+  {
+   "id": "reg-60",
+   "eventId": "ev-5",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2AFL"
+  },
+  {
+   "id": "reg-61",
+   "eventId": "ev-5",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2B6Q"
+  },
+  {
+   "id": "reg-62",
+   "eventId": "ev-5",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2BXV"
+  },
+  {
+   "id": "reg-63",
+   "eventId": "ev-5",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-2CP0"
+  },
+  {
+   "id": "reg-64",
+   "eventId": "ev-5",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2DG5"
+  },
+  {
+   "id": "reg-65",
+   "eventId": "ev-5",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2E7A"
+  },
+  {
+   "id": "reg-66",
+   "eventId": "ev-5",
+   "name": "Participante 10",
+   "email": "participante66@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2EYF"
+  },
+  {
+   "id": "reg-67",
+   "eventId": "ev-5",
+   "name": "Participante 11",
+   "email": "participante67@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2FPK"
+  },
+  {
+   "id": "reg-68",
+   "eventId": "ev-5",
+   "name": "Participante 12",
+   "email": "participante68@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2GGP"
+  },
+  {
+   "id": "reg-69",
+   "eventId": "ev-5",
+   "name": "Participante 13",
+   "email": "participante69@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2H7U"
+  },
+  {
+   "id": "reg-70",
+   "eventId": "ev-5",
+   "name": "Participante 14",
+   "email": "participante70@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-2HYZ"
+  },
+  {
+   "id": "reg-71",
+   "eventId": "ev-6",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2IQ4"
+  },
+  {
+   "id": "reg-72",
+   "eventId": "ev-6",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2JH9"
+  },
+  {
+   "id": "reg-73",
+   "eventId": "ev-6",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2K8E"
+  },
+  {
+   "id": "reg-74",
+   "eventId": "ev-6",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2KZJ"
+  },
+  {
+   "id": "reg-75",
+   "eventId": "ev-6",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2LQO"
+  },
+  {
+   "id": "reg-76",
+   "eventId": "ev-6",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2MHT"
+  },
+  {
+   "id": "reg-77",
+   "eventId": "ev-6",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-2N8Y"
+  },
+  {
+   "id": "reg-78",
+   "eventId": "ev-6",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2O03"
+  },
+  {
+   "id": "reg-79",
+   "eventId": "ev-6",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2OR8"
+  },
+  {
+   "id": "reg-80",
+   "eventId": "ev-6",
+   "name": "Participante 10",
+   "email": "participante80@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2PID"
+  },
+  {
+   "id": "reg-81",
+   "eventId": "ev-6",
+   "name": "Participante 11",
+   "email": "participante81@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2Q9I"
+  },
+  {
+   "id": "reg-82",
+   "eventId": "ev-6",
+   "name": "Participante 12",
+   "email": "participante82@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2R0N"
+  },
+  {
+   "id": "reg-83",
+   "eventId": "ev-6",
+   "name": "Participante 13",
+   "email": "participante83@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2RRS"
+  },
+  {
+   "id": "reg-84",
+   "eventId": "ev-6",
+   "name": "Participante 14",
+   "email": "participante84@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-2SIX"
+  },
+  {
+   "id": "reg-85",
+   "eventId": "ev-7",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2TA2"
+  },
+  {
+   "id": "reg-86",
+   "eventId": "ev-7",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2U17"
+  },
+  {
+   "id": "reg-87",
+   "eventId": "ev-7",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2USC"
+  },
+  {
+   "id": "reg-88",
+   "eventId": "ev-7",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2VJH"
+  },
+  {
+   "id": "reg-89",
+   "eventId": "ev-7",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2WAM"
+  },
+  {
+   "id": "reg-90",
+   "eventId": "ev-7",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2X1R"
+  },
+  {
+   "id": "reg-91",
+   "eventId": "ev-7",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-2XSW"
+  },
+  {
+   "id": "reg-92",
+   "eventId": "ev-7",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2YK1"
+  },
+  {
+   "id": "reg-93",
+   "eventId": "ev-7",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-2ZB6"
+  },
+  {
+   "id": "reg-94",
+   "eventId": "ev-7",
+   "name": "Participante 10",
+   "email": "participante94@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-302B"
+  },
+  {
+   "id": "reg-95",
+   "eventId": "ev-7",
+   "name": "Participante 11",
+   "email": "participante95@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-30TG"
+  },
+  {
+   "id": "reg-96",
+   "eventId": "ev-7",
+   "name": "Participante 12",
+   "email": "participante96@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-31KL"
+  },
+  {
+   "id": "reg-97",
+   "eventId": "ev-7",
+   "name": "Participante 13",
+   "email": "participante97@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-32BQ"
+  },
+  {
+   "id": "reg-98",
+   "eventId": "ev-7",
+   "name": "Participante 14",
+   "email": "participante98@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-332V"
+  },
+  {
+   "id": "reg-99",
+   "eventId": "ev-8",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-33U0"
+  },
+  {
+   "id": "reg-100",
+   "eventId": "ev-8",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-34L5"
+  },
+  {
+   "id": "reg-101",
+   "eventId": "ev-8",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-35CA"
+  },
+  {
+   "id": "reg-102",
+   "eventId": "ev-8",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-363F"
+  },
+  {
+   "id": "reg-103",
+   "eventId": "ev-8",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-36UK"
+  },
+  {
+   "id": "reg-104",
+   "eventId": "ev-8",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-37LP"
+  },
+  {
+   "id": "reg-105",
+   "eventId": "ev-8",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "attended": true,
+   "code": "HZ-38CU"
+  },
+  {
+   "id": "reg-106",
+   "eventId": "ev-8",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-393Z"
+  },
+  {
+   "id": "reg-107",
+   "eventId": "ev-8",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-39V4"
+  },
+  {
+   "id": "reg-108",
+   "eventId": "ev-8",
+   "name": "Participante 10",
+   "email": "participante108@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3AM9"
+  },
+  {
+   "id": "reg-109",
+   "eventId": "ev-8",
+   "name": "Participante 11",
+   "email": "participante109@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3BDE"
+  },
+  {
+   "id": "reg-110",
+   "eventId": "ev-8",
+   "name": "Participante 12",
+   "email": "participante110@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3C4J"
+  },
+  {
+   "id": "reg-111",
+   "eventId": "ev-8",
+   "name": "Participante 13",
+   "email": "participante111@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-3CVO"
+  },
+  {
+   "id": "reg-112",
+   "eventId": "ev-8",
+   "name": "Participante 14",
+   "email": "participante112@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "attended": true,
+   "code": "HZ-3DMT"
+  },
+  {
+   "id": "reg-113",
+   "eventId": "ev-9",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3EDY"
+  },
+  {
+   "id": "reg-114",
+   "eventId": "ev-9",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3F53"
+  },
+  {
+   "id": "reg-115",
+   "eventId": "ev-9",
+   "userId": "u7",
+   "name": "Juliana Costa",
+   "email": "juliana.costa@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3FW8"
+  },
+  {
+   "id": "reg-116",
+   "eventId": "ev-9",
+   "userId": "u12",
+   "name": "Rodrigo Teixeira",
+   "email": "rodrigo.t@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3GND"
+  },
+  {
+   "id": "reg-117",
+   "eventId": "ev-9",
+   "userId": "u5",
+   "name": "Marcony Cunha",
+   "email": "leitor@singularii.ciencia",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3HEI"
+  },
+  {
+   "id": "reg-118",
+   "eventId": "ev-9",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3I5N"
+  },
+  {
+   "id": "reg-119",
+   "eventId": "ev-9",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-3IWS"
+  },
+  {
+   "id": "reg-120",
+   "eventId": "ev-9",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3JNX"
+  },
+  {
+   "id": "reg-121",
+   "eventId": "ev-9",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3KF2"
+  },
+  {
+   "id": "reg-122",
+   "eventId": "ev-9",
+   "name": "Participante 10",
+   "email": "participante122@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3L67"
+  },
+  {
+   "id": "reg-123",
+   "eventId": "ev-9",
+   "name": "Participante 11",
+   "email": "participante123@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3LXC"
+  },
+  {
+   "id": "reg-124",
+   "eventId": "ev-9",
+   "name": "Participante 12",
+   "email": "participante124@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3MOH"
+  },
+  {
+   "id": "reg-125",
+   "eventId": "ev-9",
+   "name": "Participante 13",
+   "email": "participante125@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "code": "HZ-3NFM"
+  },
+  {
+   "id": "reg-126",
+   "eventId": "ev-9",
+   "name": "Participante 14",
+   "email": "participante126@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "code": "HZ-3O6R"
+  },
+  {
+   "id": "reg-127",
+   "eventId": "ev-10",
+   "userId": "u10",
+   "name": "Gustavo Pereira",
+   "email": "gustavo.p@example.com",
+   "createdAt": "2026-11-19T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-3OXW"
+  },
+  {
+   "id": "reg-128",
+   "eventId": "ev-10",
+   "userId": "u15",
+   "name": "Valentina Araújo",
+   "email": "valentina.a@example.com",
+   "createdAt": "2026-11-20T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3PP1"
+  },
+  {
+   "id": "reg-129",
+   "eventId": "ev-10",
+   "userId": "u8",
+   "name": "Marcos Vinícius Lima",
+   "email": "marcos.lima@example.com",
+   "createdAt": "2026-11-21T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3QG6"
+  },
+  {
+   "id": "reg-130",
+   "eventId": "ev-10",
+   "userId": "u13",
+   "name": "Sofia Barbosa",
+   "email": "sofia.barbosa@example.com",
+   "createdAt": "2026-11-22T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3R7B"
+  },
+  {
+   "id": "reg-131",
+   "eventId": "ev-10",
+   "userId": "u6",
+   "name": "Pedro Henrique Alves",
+   "email": "pedro.alves@example.com",
+   "createdAt": "2026-11-23T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-3RYG"
+  },
+  {
+   "id": "reg-132",
+   "eventId": "ev-10",
+   "userId": "u11",
+   "name": "Isabela Moura",
+   "email": "isabela.moura@example.com",
+   "createdAt": "2026-11-24T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3SPL"
+  },
+  {
+   "id": "reg-133",
+   "eventId": "ev-10",
+   "userId": "u16",
+   "name": "Eduardo Campos",
+   "email": "eduardo.campos@example.com",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "status": "interested",
+   "attended": true,
+   "code": "HZ-3TGQ"
+  },
+  {
+   "id": "reg-134",
+   "eventId": "ev-10",
+   "userId": "u9",
+   "name": "Fernanda Rocha",
+   "email": "fernanda.rocha@example.com",
+   "createdAt": "2026-11-26T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3U7V"
+  },
+  {
+   "id": "reg-135",
+   "eventId": "ev-10",
+   "userId": "u14",
+   "name": "Thiago Mendes",
+   "email": "thiago.mendes@example.com",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-3UZ0"
+  },
+  {
+   "id": "reg-136",
+   "eventId": "ev-10",
+   "name": "Participante 10",
+   "email": "participante136@example.com",
+   "createdAt": "2026-11-28T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3VQ5"
+  },
+  {
+   "id": "reg-137",
+   "eventId": "ev-10",
+   "name": "Participante 11",
+   "email": "participante137@example.com",
+   "createdAt": "2026-11-29T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3WHA"
+  },
+  {
+   "id": "reg-138",
+   "eventId": "ev-10",
+   "name": "Participante 12",
+   "email": "participante138@example.com",
+   "createdAt": "2026-11-30T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": true,
+   "code": "HZ-3X8F"
+  },
+  {
+   "id": "reg-139",
+   "eventId": "ev-10",
+   "name": "Participante 13",
+   "email": "participante139@example.com",
+   "createdAt": "2026-12-01T12:00:00.000Z",
+   "status": "confirmed",
+   "attended": false,
+   "code": "HZ-3XZK"
+  },
+  {
+   "id": "reg-140",
+   "eventId": "ev-10",
+   "name": "Participante 14",
+   "email": "participante140@example.com",
+   "createdAt": "2026-12-02T12:00:00.000Z",
+   "status": "interested",
+   "attended": true,
+   "code": "HZ-3YQP"
+  }
+ ],
+ "categories": [
+  {
+   "id": "cat-astronomia",
+   "slug": "astronomia",
+   "name": "Astronomia",
+   "description": "Observação do céu, corpos celestes e o trabalho dos grandes observatórios.",
+   "hue": "#53DDF5"
+  },
+  {
+   "id": "cat-astrofisica",
+   "slug": "astrofisica",
+   "name": "Astrofísica",
+   "description": "A física que governa estrelas, galáxias e objetos compactos.",
+   "hue": "#6C8CFF"
+  },
+  {
+   "id": "cat-quantica",
+   "slug": "fisica-quantica",
+   "name": "Física Quântica",
+   "description": "O comportamento da matéria e da luz nas menores escalas.",
+   "hue": "#A78BFA"
+  },
+  {
+   "id": "cat-cosmologia",
+   "slug": "cosmologia",
+   "name": "Cosmologia",
+   "description": "Origem, estrutura e destino do Universo como um todo.",
+   "hue": "#F0A35E"
+  },
+  {
+   "id": "cat-exploracao",
+   "slug": "exploracao-espacial",
+   "name": "Exploração Espacial",
+   "description": "Missões, sondas, foguetes e a presença humana no espaço.",
+   "hue": "#F27A8A"
+  },
+  {
+   "id": "cat-tecnologia",
+   "slug": "tecnologia",
+   "name": "Tecnologia",
+   "description": "Instrumentos, detectores e computação a serviço da ciência.",
+   "hue": "#5FD3A0"
+  },
+  {
+   "id": "cat-pesquisa",
+   "slug": "pesquisas-cientificas",
+   "name": "Pesquisas Científicas",
+   "description": "Resultados recentes publicados em periódicos revisados por pares.",
+   "hue": "#E7C35A"
+  }
+ ],
+ "topics": [
+  {
+   "id": "t1",
+   "slug": "buracos-negros",
+   "name": "Buracos Negros",
+   "tagline": "Onde o espaço-tempo se fecha sobre si mesmo",
+   "description": "Horizontes de eventos, discos de acreção, radiação Hawking e o paradoxo da informação. O laboratório extremo da gravidade.",
+   "cover": "https://images-assets.nasa.gov/image/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o~large.jpg",
+   "visual": "blackhole",
+   "keyFigure": {
+    "label": "Sgr A*",
+    "value": "4,3 × 10⁶ M☉"
+   },
+   "span": "wide",
+   "layout": {
+    "colSpan": 4,
+    "rowSpan": 2
+   },
+   "position": 1,
+   "showOnHome": true
+  },
+  {
+   "id": "t2",
+   "slug": "relatividade-geral",
+   "name": "Relatividade Geral",
+   "tagline": "A gravidade como geometria",
+   "description": "Como massa e energia curvam o espaço-tempo — das órbitas de Mercúrio às ondas gravitacionais detectadas pelo LIGO.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002174/GSFC_20171208_Archive_e002174~large.jpg",
+   "visual": "spacetime",
+   "keyFigure": {
+    "label": "Equação de campo",
+    "value": "Gμν = 8πG Tμν / c⁴"
+   },
+   "span": "tall",
+   "layout": {
+    "colSpan": 2,
+    "rowSpan": 2
+   },
+   "position": 2,
+   "showOnHome": true
+  },
+  {
+   "id": "t3",
+   "slug": "mecanica-quantica",
+   "name": "Mecânica Quântica",
+   "tagline": "Probabilidade no coração da realidade",
+   "description": "Superposição, emaranhamento e medição. A teoria mais testada da física e ainda a mais estranha.",
+   "cover": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~large.jpg",
+   "visual": "wave",
+   "keyFigure": {
+    "label": "Constante de Planck",
+    "value": "6,626 × 10⁻³⁴ J·s"
+   },
+   "layout": {
+    "colSpan": 2,
+    "rowSpan": 1
+   },
+   "position": 3,
+   "showOnHome": true
+  },
+  {
+   "id": "t4",
+   "slug": "astrofisica",
+   "name": "Astrofísica",
+   "tagline": "A física das estrelas",
+   "description": "Fusão nuclear, evolução estelar, supernovas e a forja cósmica dos elementos químicos.",
+   "cover": "https://images-assets.nasa.gov/image/PIA03606/PIA03606~large.jpg",
+   "visual": "star",
+   "keyFigure": {
+    "label": "Núcleo solar",
+    "value": "1,5 × 10⁷ K"
+   },
+   "layout": {
+    "colSpan": 2,
+    "rowSpan": 1
+   },
+   "position": 4,
+   "showOnHome": true
+  },
+  {
+   "id": "t5",
+   "slug": "cosmologia",
+   "name": "Cosmologia",
+   "tagline": "O Universo como um todo",
+   "description": "Big Bang, radiação cósmica de fundo, inflação e a tensão de Hubble na medida da expansão.",
+   "cover": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~large.jpg",
+   "visual": "cosmos",
+   "keyFigure": {
+    "label": "Idade do Universo",
+    "value": "13,8 bilhões de anos"
+   },
+   "span": "wide",
+   "layout": {
+    "colSpan": 2,
+    "rowSpan": 1
+   },
+   "position": 5,
+   "showOnHome": true
+  },
+  {
+   "id": "t6",
+   "slug": "astronomia-observacional",
+   "name": "Astronomia Observacional",
+   "tagline": "A arte de coletar fótons",
+   "description": "Telescópios, espectroscopia, interferometria e as técnicas que transformam luz antiga em conhecimento.",
+   "cover": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg",
+   "visual": "telescope",
+   "keyFigure": {
+    "label": "Espelho do JWST",
+    "value": "6,5 m"
+   },
+   "layout": {
+    "colSpan": 3,
+    "rowSpan": 1
+   },
+   "position": 6,
+   "showOnHome": false
+  },
+  {
+   "id": "t7",
+   "slug": "fisica-de-particulas",
+   "name": "Física de Partículas",
+   "tagline": "Os tijolos fundamentais",
+   "description": "O Modelo Padrão, o bóson de Higgs, neutrinos e a busca por física além do que conhecemos.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+   "visual": "particles",
+   "keyFigure": {
+    "label": "Massa do Higgs",
+    "value": "125,1 GeV/c²"
+   },
+   "layout": {
+    "colSpan": 3,
+    "rowSpan": 1
+   },
+   "position": 7,
+   "showOnHome": false
+  },
+  {
+   "id": "t8",
+   "slug": "fisica-classica",
+   "name": "Física Clássica",
+   "tagline": "Newton, Maxwell e o mundo macroscópico",
+   "description": "Mecânica, termodinâmica e eletromagnetismo: as leis que ainda nos levam à Lua e a Marte.",
+   "cover": "https://images-assets.nasa.gov/image/PIA21771/PIA21771~large.jpg",
+   "visual": "pendulum",
+   "keyFigure": {
+    "label": "Velocidade da luz",
+    "value": "299 792 458 m/s"
+   },
+   "layout": {
+    "colSpan": 2,
+    "rowSpan": 1
+   },
+   "position": 8,
+   "showOnHome": false
+  },
+  {
+   "id": "t9",
+   "slug": "materia-escura",
+   "name": "Matéria Escura",
+   "tagline": "85% da matéria que não vemos",
+   "description": "Curvas de rotação, lentes gravitacionais e a caçada a partículas que não interagem com a luz.",
+   "cover": "https://images-assets.nasa.gov/image/PIA26702/PIA26702~large.jpg",
+   "visual": "darkmatter",
+   "keyFigure": {
+    "label": "Fração da matéria",
+    "value": "≈ 85%"
+   },
+   "span": "tall",
+   "layout": {
+    "colSpan": 2,
+    "rowSpan": 1
+   },
+   "position": 9,
+   "showOnHome": false
+  },
+  {
+   "id": "t10",
+   "slug": "energia-escura",
+   "name": "Energia Escura",
+   "tagline": "A aceleração inesperada",
+   "description": "Por que a expansão do Universo acelera? Constante cosmológica, quintessência e os novos dados do DESI.",
+   "cover": "https://images-assets.nasa.gov/image/PIA07906/PIA07906~large.jpg",
+   "visual": "darkenergy",
+   "keyFigure": {
+    "label": "Densidade de energia",
+    "value": "Ω_Λ ≈ 0,69"
+   },
+   "layout": {
+    "colSpan": 2,
+    "rowSpan": 1
+   },
+   "position": 10,
+   "showOnHome": false
+  }
+ ],
+ "levels": [
+  {
+   "id": "lvl-medio",
+   "slug": "ensino-medio",
+   "name": "Ensino médio",
+   "color": "#22C55E",
+   "description": "Acessível para estudantes do ensino médio e público geral.",
+   "position": 1
+  },
+  {
+   "id": "lvl-graduacao",
+   "slug": "graduacao",
+   "name": "Graduação",
+   "color": "#EAB308",
+   "description": "Pressupõe cálculo e física básica de nível universitário.",
+   "position": 2
+  },
+  {
+   "id": "lvl-pos",
+   "slug": "pos-graduacao",
+   "name": "Pós-graduação",
+   "color": "#EF4444",
+   "description": "Conteúdo avançado, voltado a pesquisadores e pós-graduandos.",
+   "position": 3
+  }
+ ],
+ "supporters": [
+  {
+   "id": "sup-ufc",
+   "name": "UFC — Física",
+   "description": "Departamento de Física e Programa de Pós-Graduação em Física da Universidade Federal do Ceará.",
+   "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23003f7d%22%20letter-spacing%3D%222%22%3EUFC%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3EF%C3%8DSICA%20%C2%B7%20P%C3%93S-GRADUA%C3%87%C3%83O%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "url": "https://fisica.ufc.br/pos",
+   "createdAt": "2026-08-11T12:00:00.000Z"
+  },
+  {
+   "id": "sup-cnpq",
+   "name": "CNPq",
+   "description": "Conselho Nacional de Desenvolvimento Científico e Tecnológico.",
+   "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2296%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%230a5aa8%22%20letter-spacing%3D%222%22%3ECNPq%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "url": "https://www.gov.br/cnpq",
+   "createdAt": "2026-08-13T12:00:00.000Z"
+  },
+  {
+   "id": "sup-funcap",
+   "name": "FUNCAP",
+   "description": "Fundação Cearense de Apoio ao Desenvolvimento Científico e Tecnológico.",
+   "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2296%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23c8102e%22%20letter-spacing%3D%222%22%3EFUNCAP%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "url": "https://www.funcap.ce.gov.br",
+   "createdAt": "2026-08-15T12:00:00.000Z"
+  },
+  {
+   "id": "sup-govce",
+   "name": "Governo do Ceará",
+   "description": "Secretarias da Cultura, da Educação e da Ciência, Tecnologia e Educação Superior.",
+   "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23111111%22%20letter-spacing%3D%222%22%3ECEAR%C3%81%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3EGOVERNO%20DO%20ESTADO%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "url": "https://www.ceara.gov.br",
+   "createdAt": "2026-08-17T12:00:00.000Z"
+  },
+  {
+   "id": "sup-sbf",
+   "name": "SBF",
+   "description": "Sociedade Brasileira de Física.",
+   "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%239e1b1b%22%20letter-spacing%3D%222%22%3ESBF%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3ESOCIEDADE%20BRASILEIRA%20DE%20F%C3%8DSICA%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "url": "https://www.sbfisica.org.br",
+   "createdAt": "2026-08-19T12:00:00.000Z"
+  },
+  {
+   "id": "sup-tja",
+   "name": "Theatro José de Alencar",
+   "description": "Equipamento cultural da Secretaria da Cultura do Ceará, em Fortaleza.",
+   "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23222222%22%20letter-spacing%3D%222%22%3ETJA%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3ETHEATRO%20JOS%C3%89%20DE%20ALENCAR%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "url": "https://www.secult.ce.gov.br",
+   "createdAt": "2026-08-21T12:00:00.000Z"
+  },
+  {
+   "id": "sup-idm",
+   "name": "Instituto Dragão do Mar",
+   "description": "Organização social que gere equipamentos culturais do Governo do Ceará.",
+   "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23111111%22%20letter-spacing%3D%222%22%3EIDM%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3EINSTITUTO%20DRAG%C3%83O%20DO%20MAR%3C%2Ftext%3E%3C%2Fsvg%3E",
+   "url": "https://www.dragaodomar.org.br",
+   "createdAt": "2026-08-23T12:00:00.000Z"
+  }
+ ],
+ "authors": [
+  {
+   "id": "a1",
+   "name": "Helena Vasconcelos",
+   "role": "Astrofísica",
+   "affiliation": "Instituto de Astronomia, USP",
+   "bio": "Pesquisa a formação de buracos negros supermassivos no Universo primitivo e escreve sobre ciência há doze anos.",
+   "hue": "#6C8CFF"
+  },
+  {
+   "id": "a2",
+   "name": "Rafael Monteiro",
+   "role": "Cosmólogo",
+   "affiliation": "Observatório Nacional",
+   "bio": "Trabalha com levantamentos de galáxias e a medida da expansão cósmica. Membro da colaboração J-PAS.",
+   "hue": "#A78BFA"
+  },
+  {
+   "id": "a3",
+   "name": "Marina Okabe",
+   "role": "Física teórica",
+   "affiliation": "IFT-Unesp",
+   "bio": "Estuda gravitação quântica e termodinâmica de buracos negros. Divulgadora e professora.",
+   "hue": "#53DDF5"
+  },
+  {
+   "id": "a4",
+   "name": "Tiago Albuquerque",
+   "role": "Jornalista de ciência",
+   "affiliation": "SingularII",
+   "bio": "Editor de notícias, cobre exploração espacial e política científica desde 2014.",
+   "hue": "#F0A35E"
+  },
+  {
+   "id": "a5",
+   "name": "Beatriz Lacerda",
+   "role": "Engenheira aeroespacial",
+   "affiliation": "INPE",
+   "bio": "Atua no desenvolvimento de cargas úteis para pequenos satélites e escreve sobre tecnologia espacial.",
+   "hue": "#5FD3A0"
+  },
+  {
+   "id": "a6",
+   "name": "Daniel Ferraz",
+   "role": "Físico de partículas",
+   "affiliation": "CBPF",
+   "bio": "Participa de análises de dados do experimento LHCb no CERN, com foco em violação de simetria CP.",
+   "hue": "#F27A8A"
+  }
+ ],
+ "articles": [
+  {
+   "id": "art-1",
+   "slug": "alice-no-pais-do-qubit",
+   "title": "Alice no país do QUBIT",
+   "subtitle": "Uma viagem pela toca do coelho da informação quântica: superposição, emaranhamento e as regras estranhas que estão dando origem a uma nova geração de computadores.",
+   "excerpt": "No país do qubit, um bit pode ser 0 e 1 ao mesmo tempo, copiar é proibido e partículas distantes compartilham segredos. Entenda as ideias por trás da computação quântica — e o que ela pode (e não pode) fazer.",
+   "cover": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~large.jpg",
+   "categoryId": "cat-quantica",
+   "topics": [
+    "mecanica-quantica",
+    "fisica-de-particulas"
+   ],
+   "tags": [
+    "qubit",
+    "computação quântica",
+    "emaranhamento",
+    "criptografia quântica",
+    "algoritmo de Shor"
+   ],
+   "authorId": "a3",
+   "publishedAt": "2026-12-06T12:00:00.000Z",
+   "updatedAt": "2026-12-07T12:00:00.000Z",
+   "readingTime": 13,
+   "featured": true,
+   "views": 48210,
+   "series": {
+    "id": "s-quantica",
+    "title": "Fundamentos quânticos",
+    "total": 3,
+    "part": 3
+   },
+   "status": "published",
+   "content": [
+    {
+     "id": "b1",
+     "type": "paragraph",
+     "html": "Alice caiu pela toca do coelho e encontrou um mundo em que nada se comportava como deveria. A física quântica tem esse mesmo efeito em quem a estuda pela primeira vez. Não por acaso, quando os físicos precisam de personagens para explicar como a informação viaja nesse mundo, quem entra em cena é Alice — quase sempre acompanhada de Bob."
+    },
+    {
+     "id": "b2",
+     "type": "quote",
+     "text": "Às vezes, já acreditei em até seis coisas impossíveis antes do café da manhã.",
+     "cite": "A Rainha Branca, em Alice Através do Espelho (Lewis Carroll, 1871)"
+    },
+    {
+     "id": "b3",
+     "type": "heading",
+     "level": 2,
+     "text": "Do bit ao qubit"
+    },
+    {
+     "id": "b4",
+     "type": "paragraph",
+     "html": "Um computador comum guarda informação em <strong>bits</strong>: cada um vale 0 ou 1, nunca as duas coisas. Um <strong>bit quântico</strong>, ou qubit, pode estar em uma <em>superposição</em> dos dois estados. Seu estado é descrito por dois números complexos, as amplitudes:"
+    },
+    {
+     "id": "b5",
+     "type": "formula",
+     "tex": "|\\psi\\rangle = \\alpha\\,|0\\rangle + \\beta\\,|1\\rangle, \\qquad |\\alpha|^2 + |\\beta|^2 = 1",
+     "caption": "Estado de um qubit. As amplitudes α e β determinam as probabilidades de cada resultado."
+    },
+    {
+     "id": "b6",
+     "type": "paragraph",
+     "html": "Isso não significa que o qubit \"está em 0 e em 1 ao mesmo tempo\" no sentido comum. Significa que, antes da medição, o sistema é descrito por uma combinação dos dois estados — e essa combinação pode interferir consigo mesma, como ondas que se reforçam ou se cancelam."
+    },
+    {
+     "id": "b7",
+     "type": "callout",
+     "text": "Fisicamente, um qubit pode ser o spin de um elétron, a polarização de um fóton, dois níveis de energia de um íon aprisionado ou a corrente em um circuito supercondutor resfriado a poucos milikelvin.",
+     "title": "Como se constrói um qubit"
+    },
+    {
+     "id": "b8",
+     "type": "heading",
+     "level": 2,
+     "text": "O que acontece quando olhamos"
+    },
+    {
+     "id": "b9",
+     "type": "paragraph",
+     "html": "Ao medir um qubit, obtemos sempre 0 ou 1. A probabilidade de cada resultado é dada pela <em>regra de Born</em>: $P(0) = |\\alpha|^2$ e $P(1) = |\\beta|^2$. Depois da medição, a superposição desaparece e o qubit fica no estado medido. Como o Gato de Cheshire, que some deixando só o sorriso, a medição apaga a superposição e deixa apenas um resultado clássico."
+    },
+    {
+     "id": "b10",
+     "type": "paragraph",
+     "html": "Por isso um qubit, sozinho, não guarda \"infinita informação\": uma medição devolve um único bit. O poder da computação quântica está em outro lugar — no modo como muitos qubits se combinam."
+    },
+    {
+     "id": "b11",
+     "type": "heading",
+     "level": 3,
+     "text": "O espaço cresce exponencialmente"
+    },
+    {
+     "id": "b12",
+     "type": "paragraph",
+     "html": "Para descrever $n$ qubits são necessárias $2^n$ amplitudes. Com 50 qubits, já são cerca de $10^{15}$ números — o limite do que os maiores supercomputadores conseguem simular diretamente."
+    },
+    {
+     "id": "b13",
+     "type": "chart",
+     "title": "Amplitudes necessárias para descrever n qubits",
+     "data": [
+      {
+       "label": "1 qubit",
+       "value": 2
+      },
+      {
+       "label": "2 qubits",
+       "value": 4
+      },
+      {
+       "label": "3 qubits",
+       "value": 8
+      },
+      {
+       "label": "4 qubits",
+       "value": 16
+      },
+      {
+       "label": "5 qubits",
+       "value": 32
+      },
+      {
+       "label": "6 qubits",
+       "value": 64
+      }
+     ],
+     "unit": "amplitudes (2ⁿ)"
+    },
+    {
+     "id": "b14",
+     "type": "heading",
+     "level": 2,
+     "text": "Emaranhamento: Alice e Bob a quilômetros de distância"
+    },
+    {
+     "id": "b15",
+     "type": "paragraph",
+     "html": "Dois qubits podem ficar <em>emaranhados</em>: seu estado conjunto não pode ser escrito como a soma das partes. O exemplo mais famoso é o estado de Bell:"
+    },
+    {
+     "id": "b16",
+     "type": "formula",
+     "tex": "|\\Phi^+\\rangle = \\frac{1}{\\sqrt{2}}\\left(|00\\rangle + |11\\rangle\\right)"
+    },
+    {
+     "id": "b17",
+     "type": "paragraph",
+     "html": "Se Alice fica com um qubit e Bob com o outro, cada um, isoladamente, obtém 0 ou 1 com 50% de chance. Mas os resultados estão sempre correlacionados: quando Alice mede 0, Bob também mede 0. Essas correlações violam as desigualdades de Bell, como mostraram os experimentos premiados com o Nobel de Física de 2022."
+    },
+    {
+     "id": "b18",
+     "type": "callout",
+     "text": "O emaranhamento não permite enviar mensagens mais rápido que a luz. Alice e Bob só percebem a correlação quando comparam seus resultados por um canal comum — telefone, internet ou carta.",
+     "title": "Nada de telegrafia instantânea"
+    },
+    {
+     "id": "b19",
+     "type": "heading",
+     "level": 2,
+     "text": "Proibido copiar"
+    },
+    {
+     "id": "b20",
+     "type": "paragraph",
+     "html": "No país do qubit existe uma lei curiosa: é impossível fazer uma cópia perfeita de um estado quântico desconhecido. É o <strong>teorema da não clonagem</strong>, demonstrado em 1982. Uma operação capaz de copiar qualquer estado violaria a linearidade da mecânica quântica."
+    },
+    {
+     "id": "b21",
+     "type": "paragraph",
+     "html": "O que parece uma limitação virou uma vantagem. No protocolo <strong>BB84</strong>, Alice envia a Bob fótons preparados em bases escolhidas ao acaso. Se uma espiã — tradicionalmente chamada de Eva — tentar interceptá-los, não consegue copiá-los sem perturbá-los, e Alice e Bob percebem a intrusão ao comparar uma amostra dos resultados. É a base da criptografia quântica."
+    },
+    {
+     "id": "b22",
+     "type": "heading",
+     "level": 3,
+     "text": "Teletransporte sem ficção científica"
+    },
+    {
+     "id": "b23",
+     "type": "paragraph",
+     "html": "Usando um par emaranhado e dois bits clássicos, Alice consegue transferir para Bob o estado exato de um qubit — sem saber qual é esse estado e sem violar a não clonagem, porque o original é destruído no processo. O protocolo foi proposto em 1993 e já foi realizado com fótons a mais de mil quilômetros de distância, via satélite."
+    },
+    {
+     "id": "b24",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+     "caption": "Assim como os telescópios transformam luz em informação, os computadores quânticos transformam interferência em computação.",
+     "credit": "NASA/CXC/MIT"
+    },
+    {
+     "id": "b25",
+     "type": "heading",
+     "level": 2,
+     "text": "Para que serve um computador quântico?"
+    },
+    {
+     "id": "b26",
+     "type": "paragraph",
+     "html": "Um computador quântico não é simplesmente um computador mais rápido. Ele é vantajoso para problemas específicos, em que a interferência entre amplitudes pode ser organizada para reforçar as respostas certas e cancelar as erradas."
+    },
+    {
+     "id": "b27",
+     "type": "list",
+     "ordered": false,
+     "items": [
+      "<strong>Algoritmo de Shor (1994):</strong> fatora números inteiros em tempo polinomial, o que ameaça a criptografia RSA usada hoje na internet.",
+      "<strong>Algoritmo de Grover (1996):</strong> encontra um item em uma lista não ordenada com cerca de $\\sqrt{N}$ consultas, em vez de $N$.",
+      "<strong>Simulação quântica:</strong> modelar moléculas, materiais e reações químicas — a aplicação que Richard Feynman tinha em mente quando propôs a ideia, em 1981."
+     ]
+    },
+    {
+     "id": "b28",
+     "type": "formula",
+     "tex": "T_{\\text{Grover}} \\sim O(\\sqrt{N}) \\quad \\text{vs.} \\quad T_{\\text{clássico}} \\sim O(N)",
+     "caption": "Ganho quadrático da busca de Grover."
+    },
+    {
+     "id": "b29",
+     "type": "heading",
+     "level": 2,
+     "text": "O inimigo: decoerência"
+    },
+    {
+     "id": "b30",
+     "type": "paragraph",
+     "html": "O maior obstáculo é o próprio ambiente. Qualquer interação indesejada — calor, vibração, um campo elétrico disperso — \"mede\" o qubit e destrói a superposição. Esse processo, a <em>decoerência</em>, limita quantas operações podem ser feitas antes de os erros dominarem."
+    },
+    {
+     "id": "b31",
+     "type": "paragraph",
+     "html": "A saída é a <strong>correção quântica de erros</strong>: vários qubits físicos trabalham juntos para formar um qubit lógico mais estável. Resultados recentes mostram que, abaixo de certo limiar de erro, aumentar o número de qubits físicos passa a <em>reduzir</em> a taxa de erro do qubit lógico — um passo essencial para máquinas úteis em grande escala."
+    },
+    {
+     "id": "b32",
+     "type": "quote",
+     "text": "A natureza não é clássica, droga! E, se você quer fazer uma simulação da natureza, é melhor fazê-la mecânico-quântica.",
+     "cite": "Richard Feynman, 1981"
+    },
+    {
+     "id": "b33",
+     "type": "heading",
+     "level": 2,
+     "text": "De volta à superfície"
+    },
+    {
+     "id": "b34",
+     "type": "paragraph",
+     "html": "Alice acorda à margem do rio e percebe que o País das Maravilhas tinha suas próprias regras — estranhas, mas coerentes. A mecânica quântica é assim: contraintuitiva, porém testada com precisão extraordinária. Aprender a pensar como ela é o primeiro passo para construir as tecnologias que vão definir as próximas décadas."
+    }
+   ],
+   "references": [
+    {
+     "id": "r1",
+     "authors": "Nielsen, M. A.; Chuang, I. L.",
+     "title": "Quantum Computation and Quantum Information",
+     "source": "Cambridge University Press, 10ª ed. comemorativa",
+     "year": 2010
+    },
+    {
+     "id": "r2",
+     "authors": "Wootters, W. K.; Zurek, W. H.",
+     "title": "A single quantum cannot be cloned",
+     "source": "Nature, 299, 802",
+     "year": 1982
+    },
+    {
+     "id": "r3",
+     "authors": "Bennett, C. H.; Brassard, G.",
+     "title": "Quantum cryptography: Public key distribution and coin tossing",
+     "source": "Proceedings of the IEEE International Conference on Computers, Systems and Signal Processing, Bangalore",
+     "year": 1984
+    },
+    {
+     "id": "r4",
+     "authors": "Bennett, C. H. et al.",
+     "title": "Teleporting an unknown quantum state via dual classical and Einstein-Podolsky-Rosen channels",
+     "source": "Physical Review Letters, 70, 1895",
+     "year": 1993
+    },
+    {
+     "id": "r5",
+     "authors": "Shor, P. W.",
+     "title": "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer",
+     "source": "SIAM Journal on Computing, 26, 1484",
+     "year": 1997
+    },
+    {
+     "id": "r6",
+     "authors": "Grover, L. K.",
+     "title": "A fast quantum mechanical algorithm for database search",
+     "source": "Proceedings of the 28th Annual ACM Symposium on Theory of Computing, 212",
+     "year": 1996
+    },
+    {
+     "id": "r7",
+     "authors": "Feynman, R. P.",
+     "title": "Simulating physics with computers",
+     "source": "International Journal of Theoretical Physics, 21, 467",
+     "year": 1982
+    }
+   ],
+   "attachments": [
+    {
+     "id": "att-a1",
+     "name": "Alice no País das Maravilhas (Lewis Carroll).epub",
+     "url": "https://www.gutenberg.org/ebooks/11",
+     "description": "O livro original, em domínio público — Project Gutenberg."
+    },
+    {
+     "id": "att-a2",
+     "name": "Através do Espelho (Lewis Carroll).epub",
+     "url": "https://www.gutenberg.org/ebooks/12",
+     "description": "Continuação, onde aparece a Rainha Branca — Project Gutenberg."
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ],
+   "featuredOrder": 0
+  },
+  {
+   "id": "art-2",
+   "slug": "a-materia-escura-ainda-e-um-misterio",
+   "title": "A matéria escura ainda é um mistério?",
+   "subtitle": "Quase um século depois das primeiras pistas, sabemos muito sobre onde ela está — e quase nada sobre o que ela é.",
+   "excerpt": "Curvas de rotação, aglomerados em colisão e o mapa do Universo primitivo apontam para uma massa invisível cinco vezes maior que a matéria comum. A busca pela partícula continua.",
+   "cover": "https://images-assets.nasa.gov/image/PIA26702/PIA26702~large.jpg",
+   "categoryId": "cat-cosmologia",
+   "topics": [
+    "materia-escura",
+    "cosmologia"
+   ],
+   "tags": [
+    "matéria escura",
+    "Vera Rubin",
+    "WIMPs",
+    "áxions",
+    "lentes gravitacionais"
+   ],
+   "authorId": "a2",
+   "publishedAt": "2026-12-03T12:00:00.000Z",
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "readingTime": 10,
+   "featured": true,
+   "views": 39540,
+   "status": "published",
+   "content": [
+    {
+     "id": "b35",
+     "type": "paragraph",
+     "html": "Em 1933, o astrônomo Fritz Zwicky mediu a velocidade das galáxias do Aglomerado de Coma e concluiu que elas se moviam rápido demais para serem mantidas unidas apenas pela matéria visível. Ele chamou a massa faltante de <em>dunkle Materie</em> — matéria escura. A ideia ficou décadas à margem, até que Vera Rubin e Kent Ford mediram as curvas de rotação de galáxias espirais nos anos 1970."
+    },
+    {
+     "id": "b36",
+     "type": "heading",
+     "level": 2,
+     "text": "A assinatura nas curvas de rotação"
+    },
+    {
+     "id": "b37",
+     "type": "paragraph",
+     "html": "Se a massa de uma galáxia estivesse concentrada onde vemos estrelas, a velocidade orbital deveria cair com a distância, como acontece com os planetas do Sistema Solar:"
+    },
+    {
+     "id": "b38",
+     "type": "formula",
+     "tex": "v(r) = \\sqrt{\\frac{G\\,M(r)}{r}}"
+    },
+    {
+     "id": "b39",
+     "type": "paragraph",
+     "html": "Rubin observou o oposto: as curvas permanecem praticamente planas até muito além do disco visível. Isso exige que $M(r)$ cresça linearmente com $r$ — um halo de massa invisível envolvendo a galáxia."
+    },
+    {
+     "id": "b40",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA04921/PIA04921~large.jpg",
+     "caption": "A galáxia de Andrômeda, uma das primeiras em que as curvas de rotação planas foram medidas em detalhe.",
+     "credit": "NASA/JPL-Caltech"
+    },
+    {
+     "id": "b41",
+     "type": "heading",
+     "level": 2,
+     "text": "Evidências independentes"
+    },
+    {
+     "id": "b42",
+     "type": "list",
+     "ordered": false,
+     "items": [
+      "<strong>Lentes gravitacionais:</strong> aglomerados distorcem a luz de galáxias de fundo muito mais do que sua massa visível permitiria.",
+      "<strong>Aglomerado da Bala:</strong> na colisão de dois aglomerados, o gás quente (visto em raios X) ficou para trás, enquanto a massa total (medida por lentes) seguiu adiante — separada da matéria comum.",
+      "<strong>Radiação cósmica de fundo:</strong> a altura relativa dos picos acústicos no espectro de potência do Planck exige cerca de 27% de matéria escura na composição do Universo.",
+      "<strong>Formação de estruturas:</strong> sem matéria escura fria, as galáxias não teriam tido tempo de se formar desde o Big Bang."
+     ]
+    },
+    {
+     "id": "b43",
+     "type": "chart",
+     "title": "Composição de energia do Universo (Planck 2018)",
+     "data": [
+      {
+       "label": "Energia escura",
+       "value": 68.3
+      },
+      {
+       "label": "Matéria escura",
+       "value": 26.8
+      },
+      {
+       "label": "Matéria bariônica",
+       "value": 4.9
+      }
+     ],
+     "unit": "%"
+    },
+    {
+     "id": "b44",
+     "type": "heading",
+     "level": 2,
+     "text": "Os candidatos"
+    },
+    {
+     "id": "b45",
+     "type": "heading",
+     "level": 3,
+     "text": "WIMPs"
+    },
+    {
+     "id": "b46",
+     "type": "paragraph",
+     "html": "Partículas massivas de interação fraca foram por décadas as favoritas, pois produziriam naturalmente a abundância observada. Experimentos como o LZ, nos EUA, e o XENONnT, na Itália, buscam colisões raras de WIMPs com núcleos de xenônio líquido. Até agora, nenhum sinal — apenas limites cada vez mais restritivos."
+    },
+    {
+     "id": "b47",
+     "type": "heading",
+     "level": 3,
+     "text": "Áxions"
+    },
+    {
+     "id": "b48",
+     "type": "paragraph",
+     "html": "Propostos originalmente para resolver um problema da cromodinâmica quântica, os áxions seriam partículas extremamente leves que poderiam se converter em fótons na presença de campos magnéticos intensos. O experimento ADMX procura esse sinal com cavidades ressonantes."
+    },
+    {
+     "id": "b49",
+     "type": "heading",
+     "level": 3,
+     "text": "Gravidade modificada"
+    },
+    {
+     "id": "b50",
+     "type": "paragraph",
+     "html": "Teorias como a MOND alteram as leis de Newton em acelerações muito baixas e reproduzem bem as curvas de rotação, mas têm dificuldade em explicar o Aglomerado da Bala e a radiação cósmica de fundo."
+    },
+    {
+     "id": "b51",
+     "type": "callout",
+     "text": "Hoje, a matéria escura é melhor descrita como um conjunto de efeitos gravitacionais muito bem medidos e consistentes entre si. O mistério não é se ela existe, mas qual é sua natureza.",
+     "title": "Em resumo"
+    }
+   ],
+   "references": [
+    {
+     "id": "r8",
+     "authors": "Zwicky, F.",
+     "title": "Die Rotverschiebung von extragalaktischen Nebeln",
+     "source": "Helvetica Physica Acta, 6, 110",
+     "year": 1933
+    },
+    {
+     "id": "r9",
+     "authors": "Rubin, V. C.; Ford, W. K.",
+     "title": "Rotation of the Andromeda Nebula from a Spectroscopic Survey of Emission Regions",
+     "source": "The Astrophysical Journal, 159, 379",
+     "year": 1970
+    },
+    {
+     "id": "r10",
+     "authors": "Clowe, D. et al.",
+     "title": "A Direct Empirical Proof of the Existence of Dark Matter",
+     "source": "The Astrophysical Journal Letters, 648, L109",
+     "year": 2006
+    },
+    {
+     "id": "r11",
+     "authors": "Planck Collaboration",
+     "title": "Planck 2018 results. VI. Cosmological parameters",
+     "source": "Astronomy & Astrophysics, 641, A6",
+     "year": 2020,
+     "url": "https://doi.org/10.1051/0004-6361/201833910"
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-graduacao"
+   ],
+   "featuredOrder": 1
+  },
+  {
+   "id": "art-3",
+   "slug": "como-nascem-e-morrem-as-estrelas",
+   "title": "Como nascem e morrem as estrelas?",
+   "subtitle": "De nuvens frias de gás a anãs brancas, estrelas de nêutrons e buracos negros: a massa inicial decide quase tudo.",
+   "excerpt": "Uma estrela é uma disputa de bilhões de anos entre a gravidade, que tenta comprimi-la, e a pressão da fusão nuclear, que a sustenta. Veja como essa disputa termina.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000842/GSFC_20171208_Archive_e000842~large.jpg",
+   "categoryId": "cat-astrofisica",
+   "topics": [
+    "astrofisica",
+    "astronomia-observacional"
+   ],
+   "tags": [
+    "evolução estelar",
+    "supernova",
+    "anã branca",
+    "diagrama HR"
+   ],
+   "authorId": "a1",
+   "publishedAt": "2026-11-29T12:00:00.000Z",
+   "updatedAt": "2026-11-30T12:00:00.000Z",
+   "readingTime": 14,
+   "featured": true,
+   "views": 52880,
+   "series": {
+    "id": "s-estrelas",
+    "title": "Vida e morte das estrelas",
+    "total": 2,
+    "part": 1
+   },
+   "status": "published",
+   "content": [
+    {
+     "id": "b52",
+     "type": "paragraph",
+     "html": "Os Pilares da Criação, na Nebulosa da Águia, são colunas de gás e poeira com alguns anos-luz de altura. Em suas pontas, regiões mais densas estão colapsando sob a própria gravidade. É assim que toda estrela começa: com uma nuvem fria que perde a batalha contra a gravidade."
+    },
+    {
+     "id": "b53",
+     "type": "heading",
+     "level": 2,
+     "text": "O colapso de uma nuvem"
+    },
+    {
+     "id": "b54",
+     "type": "paragraph",
+     "html": "Uma nuvem molecular colapsa quando sua massa excede a <em>massa de Jeans</em>, que depende da temperatura e da densidade:"
+    },
+    {
+     "id": "b55",
+     "type": "formula",
+     "tex": "M_J \\approx \\left(\\frac{5 k_B T}{G \\mu m_H}\\right)^{3/2}\\left(\\frac{3}{4\\pi\\rho}\\right)^{1/2}"
+    },
+    {
+     "id": "b56",
+     "type": "paragraph",
+     "html": "À medida que o gás cai, ele aquece. Quando o núcleo atinge cerca de 10 milhões de kelvin, os prótons conseguem superar a repulsão elétrica graças ao tunelamento quântico, e começa a fusão do hidrogênio em hélio. Nasce uma estrela."
+    },
+    {
+     "id": "b57",
+     "type": "heading",
+     "level": 2,
+     "text": "A longa sequência principal"
+    },
+    {
+     "id": "b58",
+     "type": "paragraph",
+     "html": "Na cadeia próton-próton, quatro núcleos de hidrogênio se convertem em um de hélio, e a diferença de massa — cerca de 0,7% — vira energia segundo $E = mc^2$. O Sol converte aproximadamente 4 milhões de toneladas de massa em energia por segundo."
+    },
+    {
+     "id": "b59",
+     "type": "formula",
+     "tex": "4\\,^1\\mathrm{H} \\rightarrow\\, ^4\\mathrm{He} + 2e^+ + 2\\nu_e + 26{,}7\\ \\mathrm{MeV}"
+    },
+    {
+     "id": "b60",
+     "type": "paragraph",
+     "html": "Estrelas mais massivas queimam seu combustível de forma desproporcionalmente rápida. O tempo de vida na sequência principal escala aproximadamente como $t \\propto M^{-2,5}$:"
+    },
+    {
+     "id": "b61",
+     "type": "chart",
+     "title": "Tempo de vida na sequência principal",
+     "data": [
+      {
+       "label": "0,5 M☉",
+       "value": 56.6
+      },
+      {
+       "label": "1 M☉",
+       "value": 10
+      },
+      {
+       "label": "2 M☉",
+       "value": 1.8
+      },
+      {
+       "label": "5 M☉",
+       "value": 0.18
+      },
+      {
+       "label": "10 M☉",
+       "value": 0.03
+      }
+     ],
+     "unit": "bilhões de anos"
+    },
+    {
+     "id": "b62",
+     "type": "heading",
+     "level": 2,
+     "text": "Três destinos possíveis"
+    },
+    {
+     "id": "b63",
+     "type": "list",
+     "ordered": true,
+     "items": [
+      "<strong>Até ~8 massas solares:</strong> a estrela incha como gigante vermelha, expele suas camadas externas formando uma nebulosa planetária e deixa um núcleo exposto — uma <em>anã branca</em>, do tamanho da Terra e com densidade de uma tonelada por centímetro cúbico.",
+      "<strong>Entre ~8 e ~20 massas solares:</strong> a fusão avança até o ferro. Sem nova fonte de energia, o núcleo colapsa em frações de segundo, produzindo uma supernova e uma <em>estrela de nêutrons</em>.",
+      "<strong>Acima de ~20 massas solares:</strong> nem a pressão de degenerescência dos nêutrons segura o colapso. O resultado é um <em>buraco negro</em>."
+     ]
+    },
+    {
+     "id": "b64",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA03606/PIA03606~large.jpg",
+     "caption": "A Nebulosa do Caranguejo, remanescente de uma supernova observada por astrônomos chineses em 1054. No centro, um pulsar gira 30 vezes por segundo.",
+     "credit": "NASA/ESA/J. Hester"
+    },
+    {
+     "id": "b65",
+     "type": "quote",
+     "text": "Somos feitos de matéria estelar.",
+     "cite": "Carl Sagan"
+    },
+    {
+     "id": "b66",
+     "type": "paragraph",
+     "html": "Cada átomo de carbono em seu corpo e cada átomo de oxigênio que você respira foi forjado no interior de uma estrela que morreu antes de o Sol nascer. Elementos mais pesados que o ferro, como o ouro, exigem eventos ainda mais extremos: supernovas e fusões de estrelas de nêutrons."
+    },
+    {
+     "id": "b67",
+     "type": "video",
+     "src": "https://images-assets.nasa.gov/video/GSFC_20100126_Nova_m10547_SuperNova/GSFC_20100126_Nova_m10547_SuperNova~mobile.mp4",
+     "poster": "https://images-assets.nasa.gov/video/GSFC_20100126_Nova_m10547_SuperNova/GSFC_20100126_Nova_m10547_SuperNova~small.jpg",
+     "caption": "Visualização da NASA de uma supernova com casca em expansão."
+    }
+   ],
+   "references": [
+    {
+     "id": "r12",
+     "authors": "Kippenhahn, R.; Weigert, A.; Weiss, A.",
+     "title": "Stellar Structure and Evolution",
+     "source": "Springer, 2ª ed.",
+     "year": 2012
+    },
+    {
+     "id": "r13",
+     "authors": "Bethe, H. A.",
+     "title": "Energy Production in Stars",
+     "source": "Physical Review, 55, 434",
+     "year": 1939
+    },
+    {
+     "id": "r14",
+     "authors": "Burbidge, E. M.; Burbidge, G. R.; Fowler, W. A.; Hoyle, F.",
+     "title": "Synthesis of the Elements in Stars",
+     "source": "Reviews of Modern Physics, 29, 547",
+     "year": 1957
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ],
+   "featuredOrder": 2
+  },
+  {
+   "id": "art-4",
+   "slug": "o-que-sabemos-sobre-a-expansao-do-universo",
+   "title": "O que sabemos sobre a expansão do Universo?",
+   "subtitle": "De Hubble à tensão de Hubble: por que diferentes métodos discordam sobre a velocidade com que o cosmos cresce.",
+   "excerpt": "Medidas locais e medidas do Universo primitivo dão valores diferentes para a constante de Hubble. Erro experimental ou física nova?",
+   "cover": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~large.jpg",
+   "categoryId": "cat-cosmologia",
+   "topics": [
+    "cosmologia",
+    "energia-escura"
+   ],
+   "tags": [
+    "constante de Hubble",
+    "tensão de Hubble",
+    "DESI",
+    "energia escura",
+    "Friedmann"
+   ],
+   "authorId": "a2",
+   "publishedAt": "2026-11-25T12:00:00.000Z",
+   "updatedAt": "2026-11-27T12:00:00.000Z",
+   "readingTime": 11,
+   "featured": true,
+   "views": 31270,
+   "status": "published",
+   "content": [
+    {
+     "id": "b68",
+     "type": "paragraph",
+     "html": "Em 1929, Edwin Hubble mostrou que galáxias distantes se afastam de nós com velocidade proporcional à distância. Não somos o centro de nada: é o próprio espaço que se estica, afastando tudo de tudo."
+    },
+    {
+     "id": "b69",
+     "type": "formula",
+     "tex": "v = H_0\\, d",
+     "caption": "Lei de Hubble–Lemaître."
+    },
+    {
+     "id": "b70",
+     "type": "heading",
+     "level": 2,
+     "text": "As equações de Friedmann"
+    },
+    {
+     "id": "b71",
+     "type": "paragraph",
+     "html": "Na relatividade geral, um Universo homogêneo e isotrópico evolui segundo a equação de Friedmann, que liga a taxa de expansão ao conteúdo de matéria e energia:"
+    },
+    {
+     "id": "b72",
+     "type": "formula",
+     "tex": "H^2 = \\left(\\frac{\\dot a}{a}\\right)^2 = \\frac{8\\pi G}{3}\\rho - \\frac{k c^2}{a^2} + \\frac{\\Lambda c^2}{3}"
+    },
+    {
+     "id": "b73",
+     "type": "paragraph",
+     "html": "Em 1998, duas equipes que observavam supernovas do tipo Ia descobriram que a expansão está <strong>acelerando</strong>. A explicação mais simples é a constante cosmológica $\\Lambda$, a energia do próprio vácuo — o que hoje chamamos de energia escura."
+    },
+    {
+     "id": "b74",
+     "type": "heading",
+     "level": 2,
+     "text": "A tensão de Hubble"
+    },
+    {
+     "id": "b75",
+     "type": "paragraph",
+     "html": "Existem duas grandes famílias de medidas de $H_0$. A primeira usa a \"escada de distâncias\": cefeidas calibram supernovas, que medem a expansão local. A segunda parte da radiação cósmica de fundo e extrapola o modelo ΛCDM até hoje. Os resultados não batem:"
+    },
+    {
+     "id": "b76",
+     "type": "chart",
+     "title": "Medidas da constante de Hubble",
+     "data": [
+      {
+       "label": "Planck (CMB)",
+       "value": 67.4
+      },
+      {
+       "label": "DESI + BAO",
+       "value": 68.5
+      },
+      {
+       "label": "TRGB",
+       "value": 69.8
+      },
+      {
+       "label": "SH0ES (cefeidas)",
+       "value": 73
+      }
+     ],
+     "unit": "km/s/Mpc"
+    },
+    {
+     "id": "b77",
+     "type": "paragraph",
+     "html": "A diferença entre ~67 e ~73 km/s/Mpc pode parecer pequena, mas com as barras de erro atuais ela tem significância superior a 5σ. Se não for um erro sistemático, pode indicar física nova no Universo primitivo — como uma \"energia escura inicial\" — ou propriedades desconhecidas dos neutrinos."
+    },
+    {
+     "id": "b78",
+     "type": "heading",
+     "level": 2,
+     "text": "A energia escura está mudando?"
+    },
+    {
+     "id": "b79",
+     "type": "paragraph",
+     "html": "Em 2024 e 2025, o levantamento <em>DESI</em>, que mapeia milhões de galáxias, encontrou indícios de que a energia escura pode não ser constante, enfraquecendo ao longo do tempo. Os resultados ainda não atingem o limiar de descoberta, mas, se confirmados, mudariam completamente nossa visão sobre o destino do Universo."
+    },
+    {
+     "id": "b80",
+     "type": "callout",
+     "text": "O telescópio espacial Euclid e o Observatório Vera C. Rubin devem reduzir as incertezas de forma drástica até o fim desta década.",
+     "title": "Próximos passos"
+    }
+   ],
+   "references": [
+    {
+     "id": "r15",
+     "authors": "Hubble, E.",
+     "title": "A Relation between Distance and Radial Velocity among Extra-Galactic Nebulae",
+     "source": "PNAS, 15, 168",
+     "year": 1929
+    },
+    {
+     "id": "r16",
+     "authors": "Riess, A. G. et al.",
+     "title": "Observational Evidence from Supernovae for an Accelerating Universe and a Cosmological Constant",
+     "source": "The Astronomical Journal, 116, 1009",
+     "year": 1998
+    },
+    {
+     "id": "r17",
+     "authors": "Riess, A. G. et al.",
+     "title": "A Comprehensive Measurement of the Local Value of the Hubble Constant with 1 km/s/Mpc Uncertainty",
+     "source": "The Astrophysical Journal Letters, 934, L7",
+     "year": 2022
+    },
+    {
+     "id": "r18",
+     "authors": "DESI Collaboration",
+     "title": "DESI 2024 VI: Cosmological Constraints from the Measurements of Baryon Acoustic Oscillations",
+     "source": "arXiv:2404.03002",
+     "year": 2024,
+     "url": "https://arxiv.org/abs/2404.03002"
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ],
+   "featuredOrder": 3
+  },
+  {
+   "id": "art-5",
+   "slug": "o-paradoxo-da-informacao-dos-buracos-negros",
+   "title": "O paradoxo da informação dos buracos negros",
+   "subtitle": "Se um buraco negro evapora, para onde vai a informação de tudo o que caiu nele? Uma das perguntas mais profundas da física teórica.",
+   "excerpt": "Hawking mostrou que buracos negros emitem radiação térmica. Mas radiação térmica não carrega informação — e a mecânica quântica proíbe que ela se perca.",
+   "cover": "https://images-assets.nasa.gov/image/PIA22085/PIA22085~large.jpg",
+   "categoryId": "cat-quantica",
+   "topics": [
+    "buracos-negros",
+    "mecanica-quantica"
+   ],
+   "tags": [
+    "radiação Hawking",
+    "entropia",
+    "curva de Page",
+    "holografia"
+   ],
+   "authorId": "a3",
+   "publishedAt": "2026-11-20T12:00:00.000Z",
+   "updatedAt": "2026-11-21T12:00:00.000Z",
+   "readingTime": 15,
+   "featured": true,
+   "views": 27650,
+   "series": {
+    "id": "s-estrelas",
+    "title": "Vida e morte das estrelas",
+    "total": 2,
+    "part": 2
+   },
+   "status": "published",
+   "content": [
+    {
+     "id": "b81",
+     "type": "paragraph",
+     "html": "Em 1974, Stephen Hawking combinou a relatividade geral com a teoria quântica de campos e chegou a uma conclusão surpreendente: buracos negros não são completamente negros. Eles emitem radiação com um espectro térmico, cuja temperatura é inversamente proporcional à massa."
+    },
+    {
+     "id": "b82",
+     "type": "formula",
+     "tex": "T_H = \\frac{\\hbar c^3}{8\\pi G M k_B}",
+     "caption": "Temperatura de Hawking."
+    },
+    {
+     "id": "b83",
+     "type": "paragraph",
+     "html": "Para um buraco negro de massa solar, $T_H$ é de apenas 60 nanokelvin — muito mais fria que a radiação cósmica de fundo. Mas, em princípio, todo buraco negro acaba evaporando."
+    },
+    {
+     "id": "b84",
+     "type": "heading",
+     "level": 2,
+     "text": "Entropia proporcional à área"
+    },
+    {
+     "id": "b85",
+     "type": "paragraph",
+     "html": "Antes disso, Jacob Bekenstein havia argumentado que buracos negros precisam ter entropia, ou a segunda lei da termodinâmica seria violada. Hawking confirmou e fixou o coeficiente:"
+    },
+    {
+     "id": "b86",
+     "type": "formula",
+     "tex": "S_{BH} = \\frac{k_B c^3 A}{4 G \\hbar}"
+    },
+    {
+     "id": "b87",
+     "type": "paragraph",
+     "html": "A entropia cresce com a <strong>área</strong> do horizonte, não com o volume. Essa observação inspirou o <em>princípio holográfico</em>: toda a informação contida em uma região do espaço poderia estar codificada em sua fronteira."
+    },
+    {
+     "id": "b88",
+     "type": "heading",
+     "level": 2,
+     "text": "Onde está o paradoxo"
+    },
+    {
+     "id": "b89",
+     "type": "paragraph",
+     "html": "A evolução quântica é unitária: estados puros evoluem para estados puros, e a informação nunca é destruída. Mas se um buraco negro formado a partir de uma estrela evaporar completamente em radiação perfeitamente térmica, o estado final seria misto — e a informação sobre a estrela original teria desaparecido."
+    },
+    {
+     "id": "b90",
+     "type": "list",
+     "ordered": true,
+     "items": [
+      "A informação é destruída — o que exigiria abandonar a unitariedade da mecânica quântica.",
+      "A informação escapa codificada sutilmente na radiação de Hawking.",
+      "A evaporação deixa um remanescente microscópico que guarda a informação."
+     ]
+    },
+    {
+     "id": "b91",
+     "type": "heading",
+     "level": 2,
+     "text": "A curva de Page e as \"ilhas\""
+    },
+    {
+     "id": "b92",
+     "type": "paragraph",
+     "html": "Don Page mostrou em 1993 que, se a informação escapa, a entropia de emaranhamento da radiação deve subir e depois voltar a cair, a partir do \"tempo de Page\". Em 2019, cálculos baseados em <em>superfícies extremais quânticas</em> reproduziram essa curva pela primeira vez a partir de primeiros princípios, introduzindo regiões chamadas \"ilhas\" dentro do buraco negro."
+    },
+    {
+     "id": "b93",
+     "type": "chart",
+     "title": "Entropia da radiação ao longo da evaporação (modelo ilustrativo)",
+     "data": [
+      {
+       "label": "0%",
+       "value": 0
+      },
+      {
+       "label": "20%",
+       "value": 38
+      },
+      {
+       "label": "40%",
+       "value": 72
+      },
+      {
+       "label": "50%",
+       "value": 82
+      },
+      {
+       "label": "60%",
+       "value": 72
+      },
+      {
+       "label": "80%",
+       "value": 38
+      },
+      {
+       "label": "100%",
+       "value": 0
+      }
+     ],
+     "unit": "unid. arb."
+    },
+    {
+     "id": "b94",
+     "type": "quote",
+     "text": "A informação não se perde, mas também não é recuperada de nenhuma forma útil. É como queimar uma enciclopédia.",
+     "cite": "Stephen Hawking, 2004"
+    },
+    {
+     "id": "b95",
+     "type": "paragraph",
+     "html": "O consenso entre muitos teóricos hoje é que a informação é preservada. O que ainda falta é entender <em>como</em> ela sai — e o que isso revela sobre a natureza do espaço-tempo."
+    }
+   ],
+   "references": [
+    {
+     "id": "r19",
+     "authors": "Hawking, S. W.",
+     "title": "Particle creation by black holes",
+     "source": "Communications in Mathematical Physics, 43, 199",
+     "year": 1975
+    },
+    {
+     "id": "r20",
+     "authors": "Bekenstein, J. D.",
+     "title": "Black Holes and Entropy",
+     "source": "Physical Review D, 7, 2333",
+     "year": 1973
+    },
+    {
+     "id": "r21",
+     "authors": "Page, D. N.",
+     "title": "Information in black hole radiation",
+     "source": "Physical Review Letters, 71, 3743",
+     "year": 1993
+    },
+    {
+     "id": "r22",
+     "authors": "Almheiri, A.; Engelhardt, N.; Marolf, D.; Maxfield, H.",
+     "title": "The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole",
+     "source": "Journal of High Energy Physics, 2019, 63",
+     "year": 2019
+    },
+    {
+     "id": "r23",
+     "authors": "Penington, G.",
+     "title": "Entanglement wedge reconstruction and the information paradox",
+     "source": "Journal of High Energy Physics, 2020, 2",
+     "year": 2020
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-graduacao"
+   ],
+   "featuredOrder": 4
+  },
+  {
+   "id": "art-6",
+   "slug": "emaranhamento-quantico-de-paradoxo-a-tecnologia",
+   "title": "Emaranhamento quântico: de paradoxo a tecnologia",
+   "subtitle": "A \"ação fantasmagórica à distância\" que incomodava Einstein virou base para criptografia e computação quânticas.",
+   "excerpt": "Os experimentos de Bell mostraram que a natureza viola qualquer explicação local e realista. O Nobel de 2022 premiou quem transformou isso em ciência experimental.",
+   "cover": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~large.jpg",
+   "categoryId": "cat-quantica",
+   "topics": [
+    "mecanica-quantica"
+   ],
+   "tags": [
+    "emaranhamento",
+    "desigualdade de Bell",
+    "Nobel 2022",
+    "computação quântica"
+   ],
+   "authorId": "a3",
+   "publishedAt": "2026-11-15T12:00:00.000Z",
+   "updatedAt": "2026-11-15T12:00:00.000Z",
+   "readingTime": 9,
+   "featured": false,
+   "views": 22140,
+   "series": {
+    "id": "s-quantica",
+    "title": "Fundamentos quânticos",
+    "total": 3,
+    "part": 1
+   },
+   "status": "published",
+   "content": [
+    {
+     "id": "b96",
+     "type": "paragraph",
+     "html": "Em 1935, Einstein, Podolsky e Rosen argumentaram que a mecânica quântica seria incompleta: se medir uma partícula determina instantaneamente o estado de outra, muito distante, deveria haver \"variáveis ocultas\" carregando essa informação desde o início."
+    },
+    {
+     "id": "b97",
+     "type": "heading",
+     "level": 2,
+     "text": "O teorema de Bell"
+    },
+    {
+     "id": "b98",
+     "type": "paragraph",
+     "html": "Três décadas depois, John Bell mostrou que qualquer teoria local de variáveis ocultas obedece a um limite estatístico. Na forma CHSH:"
+    },
+    {
+     "id": "b99",
+     "type": "formula",
+     "tex": "|S| = |E(a,b) - E(a,b') + E(a',b) + E(a',b')| \\leq 2"
+    },
+    {
+     "id": "b100",
+     "type": "paragraph",
+     "html": "A mecânica quântica prevê violações até $2\\sqrt{2} \\approx 2{,}83$, o chamado limite de Tsirelson. Experimentos de Alain Aspect, John Clauser e Anton Zeilinger — premiados com o Nobel de Física de 2022 — confirmaram as violações com cada vez menos brechas."
+    },
+    {
+     "id": "b101",
+     "type": "heading",
+     "level": 2,
+     "text": "Do laboratório para a rede"
+    },
+    {
+     "id": "b102",
+     "type": "list",
+     "ordered": false,
+     "items": [
+      "<strong>Criptografia quântica:</strong> protocolos como o E91 usam pares emaranhados para detectar qualquer tentativa de interceptação.",
+      "<strong>Teleporte quântico:</strong> transferência do estado de um qubit usando emaranhamento e um canal clássico — já demonstrada via satélite.",
+      "<strong>Computação quântica:</strong> o emaranhamento entre qubits é o recurso que permite certos algoritmos superarem os clássicos."
+     ]
+    },
+    {
+     "id": "b103",
+     "type": "callout",
+     "text": "O emaranhamento não permite enviar mensagens mais rápido que a luz. As correlações só aparecem quando os resultados são comparados por um canal clássico.",
+     "title": "Cuidado com o mito"
+    }
+   ],
+   "references": [
+    {
+     "id": "r24",
+     "authors": "Einstein, A.; Podolsky, B.; Rosen, N.",
+     "title": "Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?",
+     "source": "Physical Review, 47, 777",
+     "year": 1935
+    },
+    {
+     "id": "r25",
+     "authors": "Bell, J. S.",
+     "title": "On the Einstein Podolsky Rosen Paradox",
+     "source": "Physics, 1, 195",
+     "year": 1964
+    },
+    {
+     "id": "r26",
+     "authors": "Aspect, A.; Dalibard, J.; Roger, G.",
+     "title": "Experimental Test of Bell's Inequalities Using Time-Varying Analyzers",
+     "source": "Physical Review Letters, 49, 1804",
+     "year": 1982
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  },
+  {
+   "id": "art-7",
+   "slug": "ondas-gravitacionais-ouvindo-o-universo",
+   "title": "Ondas gravitacionais: ouvindo o Universo",
+   "subtitle": "Uma deformação menor que um próton em braços de 4 km abriu uma nova janela para o cosmos.",
+   "excerpt": "Desde 2015, os detectores LIGO, Virgo e KAGRA registraram centenas de fusões de buracos negros e estrelas de nêutrons. O que essas \"ondas no espaço-tempo\" revelaram.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000158/GSFC_20171208_Archive_e000158~large.jpg",
+   "categoryId": "cat-astrofisica",
+   "topics": [
+    "relatividade-geral",
+    "buracos-negros"
+   ],
+   "tags": [
+    "LIGO",
+    "ondas gravitacionais",
+    "GW150914",
+    "interferometria"
+   ],
+   "authorId": "a1",
+   "publishedAt": "2026-11-08T12:00:00.000Z",
+   "updatedAt": "2026-11-09T12:00:00.000Z",
+   "readingTime": 8,
+   "featured": false,
+   "views": 18430,
+   "status": "published",
+   "content": [
+    {
+     "id": "b104",
+     "type": "paragraph",
+     "html": "Em 14 de setembro de 2015, os dois detectores do LIGO registraram um sinal de 0,2 segundo: a fusão de dois buracos negros com cerca de 36 e 29 massas solares, a 1,3 bilhão de anos-luz. Três massas solares foram convertidas em ondas gravitacionais em uma fração de segundo."
+    },
+    {
+     "id": "b105",
+     "type": "heading",
+     "level": 2,
+     "text": "Quão pequena é a deformação?"
+    },
+    {
+     "id": "b106",
+     "type": "paragraph",
+     "html": "A amplitude típica, chamada <em>strain</em>, é da ordem de $h \\sim 10^{-21}$. Em braços de 4 km, isso significa uma variação de comprimento de apenas $10^{-18}$ m — mil vezes menor que um próton."
+    },
+    {
+     "id": "b107",
+     "type": "formula",
+     "tex": "h = \\frac{\\Delta L}{L}"
+    },
+    {
+     "id": "b108",
+     "type": "heading",
+     "level": 2,
+     "text": "O \"chirp\""
+    },
+    {
+     "id": "b109",
+     "type": "paragraph",
+     "html": "A frequência e a amplitude do sinal crescem enquanto os objetos espiralam um em direção ao outro. A taxa de variação da frequência revela a <em>massa de chirp</em>:"
+    },
+    {
+     "id": "b110",
+     "type": "formula",
+     "tex": "\\mathcal{M} = \\frac{(m_1 m_2)^{3/5}}{(m_1+m_2)^{1/5}}"
+    },
+    {
+     "id": "b111",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~large.jpg",
+     "caption": "A Via Láctea em infravermelho. Futuros detectores espaciais, como o LISA, ouvirão buracos negros supermassivos em fusão.",
+     "credit": "NASA/JPL-Caltech"
+    },
+    {
+     "id": "b112",
+     "type": "heading",
+     "level": 2,
+     "text": "O que aprendemos"
+    },
+    {
+     "id": "b113",
+     "type": "list",
+     "ordered": false,
+     "items": [
+      "Buracos negros binários existem e se fundem com frequência.",
+      "Ondas gravitacionais viajam à velocidade da luz (GW170817, com contrapartida em raios gama).",
+      "Fusões de estrelas de nêutrons produzem elementos pesados como ouro e platina."
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r27",
+     "authors": "Abbott, B. P. et al. (LIGO/Virgo)",
+     "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+     "source": "Physical Review Letters, 116, 061102",
+     "year": 2016
+    },
+    {
+     "id": "r28",
+     "authors": "Abbott, B. P. et al. (LIGO/Virgo)",
+     "title": "GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral",
+     "source": "Physical Review Letters, 119, 161101",
+     "year": 2017
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ]
+  },
+  {
+   "id": "art-8",
+   "slug": "o-boson-de-higgs-mais-de-uma-decada-depois",
+   "title": "O bóson de Higgs, mais de uma década depois",
+   "subtitle": "O que o LHC aprendeu sobre a partícula que dá massa às outras — e as perguntas que ela deixou em aberto.",
+   "excerpt": "Desde 2012, ATLAS e CMS mediram as interações do Higgs com precisão crescente. Tudo bate com o Modelo Padrão, o que é ao mesmo tempo um triunfo e um enigma.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+   "categoryId": "cat-pesquisa",
+   "topics": [
+    "fisica-de-particulas",
+    "mecanica-quantica"
+   ],
+   "tags": [
+    "Higgs",
+    "LHC",
+    "CERN",
+    "Modelo Padrão"
+   ],
+   "authorId": "a6",
+   "publishedAt": "2026-11-01T12:00:00.000Z",
+   "updatedAt": "2026-11-03T12:00:00.000Z",
+   "readingTime": 10,
+   "featured": false,
+   "views": 15980,
+   "series": {
+    "id": "s-quantica",
+    "title": "Fundamentos quânticos",
+    "total": 3,
+    "part": 2
+   },
+   "status": "published",
+   "content": [
+    {
+     "id": "b114",
+     "type": "paragraph",
+     "html": "Em 4 de julho de 2012, os experimentos ATLAS e CMS anunciaram a descoberta de uma nova partícula com massa próxima de 125 GeV. Era o bóson de Higgs, previsto em 1964, a última peça que faltava no Modelo Padrão."
+    },
+    {
+     "id": "b115",
+     "type": "heading",
+     "level": 2,
+     "text": "O potencial \"chapéu mexicano\""
+    },
+    {
+     "id": "b116",
+     "type": "formula",
+     "tex": "V(\\phi) = \\mu^2 |\\phi|^2 + \\lambda |\\phi|^4, \\qquad \\mu^2 < 0"
+    },
+    {
+     "id": "b117",
+     "type": "paragraph",
+     "html": "Com $\\mu^2$ negativo, o mínimo de energia não está em $\\phi = 0$. O campo de Higgs adquire um valor no vácuo de aproximadamente 246 GeV, e partículas que interagem com ele ganham massa proporcional ao acoplamento."
+    },
+    {
+     "id": "b118",
+     "type": "chart",
+     "title": "Massas de partículas do Modelo Padrão",
+     "data": [
+      {
+       "label": "Quark top",
+       "value": 172.7
+      },
+      {
+       "label": "Higgs",
+       "value": 125.1
+      },
+      {
+       "label": "Bóson Z",
+       "value": 91.2
+      },
+      {
+       "label": "Bóson W",
+       "value": 80.4
+      },
+      {
+       "label": "Quark bottom",
+       "value": 4.18
+      }
+     ],
+     "unit": "GeV/c²"
+    },
+    {
+     "id": "b119",
+     "type": "heading",
+     "level": 2,
+     "text": "Perguntas em aberto"
+    },
+    {
+     "id": "b120",
+     "type": "list",
+     "ordered": false,
+     "items": [
+      "Por que a massa do Higgs é tão leve comparada à escala de Planck? (problema da hierarquia)",
+      "O vácuo do nosso Universo é estável ou apenas metaestável?",
+      "Existe mais de um bóson de Higgs?"
+     ]
+    }
+   ],
+   "references": [
+    {
+     "id": "r29",
+     "authors": "ATLAS Collaboration",
+     "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC",
+     "source": "Physics Letters B, 716, 1",
+     "year": 2012
+    },
+    {
+     "id": "r30",
+     "authors": "CMS Collaboration",
+     "title": "Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC",
+     "source": "Physics Letters B, 716, 30",
+     "year": 2012
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-graduacao"
+   ]
+  },
+  {
+   "id": "art-9",
+   "slug": "por-que-os-planetas-orbitam-em-elipses",
+   "title": "Por que os planetas orbitam em elipses?",
+   "subtitle": "As leis de Kepler, a gravitação de Newton e a precessão de Mercúrio que só Einstein conseguiu explicar.",
+   "excerpt": "Kepler descobriu as elipses analisando dados de Tycho Brahe. Newton explicou por quê. E Mercúrio guardava um detalhe que exigiria uma nova teoria da gravidade.",
+   "cover": "https://images-assets.nasa.gov/image/PIA21771/PIA21771~large.jpg",
+   "categoryId": "cat-astronomia",
+   "topics": [
+    "fisica-classica",
+    "relatividade-geral"
+   ],
+   "tags": [
+    "Kepler",
+    "Newton",
+    "órbitas",
+    "Mercúrio"
+   ],
+   "authorId": "a5",
+   "publishedAt": "2026-10-26T12:00:00.000Z",
+   "updatedAt": "2026-10-26T12:00:00.000Z",
+   "readingTime": 7,
+   "featured": false,
+   "views": 21320,
+   "status": "published",
+   "content": [
+    {
+     "id": "b121",
+     "type": "paragraph",
+     "html": "Durante séculos, astrônomos tentaram encaixar os movimentos planetários em círculos perfeitos. Em 1609, Johannes Kepler abandonou essa ideia e mostrou que Marte segue uma elipse com o Sol em um dos focos."
+    },
+    {
+     "id": "b122",
+     "type": "heading",
+     "level": 2,
+     "text": "As três leis de Kepler"
+    },
+    {
+     "id": "b123",
+     "type": "list",
+     "ordered": true,
+     "items": [
+      "As órbitas são elipses, com o Sol em um dos focos.",
+      "A linha Sol–planeta varre áreas iguais em tempos iguais.",
+      "O quadrado do período é proporcional ao cubo do semieixo maior."
+     ]
+    },
+    {
+     "id": "b124",
+     "type": "formula",
+     "tex": "T^2 = \\frac{4\\pi^2}{G M}\\, a^3",
+     "caption": "Terceira lei de Kepler na forma de Newton."
+    },
+    {
+     "id": "b125",
+     "type": "chart",
+     "title": "Período orbital dos planetas",
+     "data": [
+      {
+       "label": "Mercúrio",
+       "value": 0.24
+      },
+      {
+       "label": "Vênus",
+       "value": 0.62
+      },
+      {
+       "label": "Terra",
+       "value": 1
+      },
+      {
+       "label": "Marte",
+       "value": 1.88
+      },
+      {
+       "label": "Júpiter",
+       "value": 11.86
+      },
+      {
+       "label": "Saturno",
+       "value": 29.46
+      }
+     ],
+     "unit": "anos"
+    },
+    {
+     "id": "b126",
+     "type": "heading",
+     "level": 2,
+     "text": "A anomalia de Mercúrio"
+    },
+    {
+     "id": "b127",
+     "type": "paragraph",
+     "html": "O periélio de Mercúrio avança 43 segundos de arco por século a mais do que a mecânica newtoniana prevê. Em 1915, a relatividade geral explicou exatamente esse excesso — um dos primeiros grandes testes da teoria."
+    }
+   ],
+   "references": [
+    {
+     "id": "r31",
+     "authors": "Kepler, J.",
+     "title": "Astronomia Nova",
+     "source": "Praga",
+     "year": 1609
+    },
+    {
+     "id": "r32",
+     "authors": "Newton, I.",
+     "title": "Philosophiæ Naturalis Principia Mathematica",
+     "source": "Londres",
+     "year": 1687
+    },
+    {
+     "id": "r33",
+     "authors": "Einstein, A.",
+     "title": "Erklärung der Perihelbewegung des Merkur aus der allgemeinen Relativitätstheorie",
+     "source": "Sitzungsberichte der Preußischen Akademie der Wissenschaften",
+     "year": 1915
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  },
+  {
+   "id": "art-10",
+   "slug": "como-o-james-webb-enxerga-o-passado",
+   "title": "Como o James Webb enxerga o passado",
+   "subtitle": "Infravermelho, desvio para o vermelho e as galáxias que se formaram poucos milhões de anos após o Big Bang.",
+   "excerpt": "Olhar longe é olhar para trás no tempo. O espelho de 6,5 m do JWST capta luz esticada pela expansão do Universo há mais de 13 bilhões de anos.",
+   "cover": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg",
+   "categoryId": "cat-tecnologia",
+   "topics": [
+    "astronomia-observacional",
+    "cosmologia"
+   ],
+   "tags": [
+    "JWST",
+    "infravermelho",
+    "redshift",
+    "galáxias primordiais"
+   ],
+   "authorId": "a5",
+   "publishedAt": "2026-10-18T12:00:00.000Z",
+   "updatedAt": "2026-10-20T12:00:00.000Z",
+   "readingTime": 9,
+   "featured": false,
+   "views": 34410,
+   "status": "published",
+   "content": [
+    {
+     "id": "b128",
+     "type": "paragraph",
+     "html": "A luz viaja a uma velocidade finita. Quando observamos uma galáxia a 13 bilhões de anos-luz, vemos a luz que ela emitiu há 13 bilhões de anos. Mas, nesse percurso, o Universo se expandiu — e esticou o comprimento de onda dessa luz."
+    },
+    {
+     "id": "b129",
+     "type": "formula",
+     "tex": "1 + z = \\frac{\\lambda_{\\text{obs}}}{\\lambda_{\\text{emit}}}",
+     "caption": "Definição do desvio para o vermelho (redshift)."
+    },
+    {
+     "id": "b130",
+     "type": "paragraph",
+     "html": "A luz ultravioleta das primeiras galáxias chega até nós no infravermelho. Por isso o Webb foi projetado para operar entre 0,6 e 28 micrômetros, resfriado a menos de 40 kelvin por um escudo solar do tamanho de uma quadra de tênis."
+    },
+    {
+     "id": "b131",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/NHQ202207120010/NHQ202207120010~large.jpg",
+     "caption": "Uma das primeiras imagens coloridas do JWST, divulgadas em julho de 2022.",
+     "credit": "NASA/ESA/CSA/STScI"
+    },
+    {
+     "id": "b132",
+     "type": "heading",
+     "level": 2,
+     "text": "Galáxias surpreendentemente precoces"
+    },
+    {
+     "id": "b133",
+     "type": "paragraph",
+     "html": "Em 2024, a equipe do programa JADES confirmou espectroscopicamente a galáxia JADES-GS-z14-0, com $z \\approx 14{,}3$ — vista quando o Universo tinha menos de 300 milhões de anos. Ela é mais brilhante e massiva do que muitos modelos previam."
+    },
+    {
+     "id": "b134",
+     "type": "callout",
+     "text": "O Webb não \"vê o Big Bang\". A radiação mais antiga que podemos observar é a radiação cósmica de fundo, emitida 380 mil anos após o início — e ela está no domínio das micro-ondas.",
+     "title": "Limites da observação"
+    }
+   ],
+   "references": [
+    {
+     "id": "r34",
+     "authors": "Gardner, J. P. et al.",
+     "title": "The James Webb Space Telescope",
+     "source": "Space Science Reviews, 123, 485",
+     "year": 2006
+    },
+    {
+     "id": "r35",
+     "authors": "Carniani, S. et al.",
+     "title": "Spectroscopic confirmation of two luminous galaxies at a redshift of 14",
+     "source": "Nature, 633, 318",
+     "year": 2024
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ]
+  },
+  {
+   "id": "art-11",
+   "slug": "neutrinos-as-particulas-fantasmas",
+   "title": "Neutrinos: as partículas fantasmas",
+   "subtitle": "Trilhões atravessam seu corpo a cada segundo. Quase nenhum interage.",
+   "excerpt": "Rascunho em revisão sobre oscilações de neutrinos, o experimento DUNE e a hierarquia de massas.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001208/GSFC_20171208_Archive_e001208~large.jpg",
+   "categoryId": "cat-pesquisa",
+   "topics": [
+    "fisica-de-particulas"
+   ],
+   "tags": [
+    "neutrinos",
+    "DUNE",
+    "oscilação"
+   ],
+   "authorId": "a6",
+   "publishedAt": "2026-12-08T12:00:00.000Z",
+   "updatedAt": "2026-12-09T12:00:00.000Z",
+   "readingTime": 6,
+   "featured": false,
+   "views": 0,
+   "status": "draft",
+   "content": [
+    {
+     "id": "b135",
+     "type": "paragraph",
+     "html": "Cerca de 65 bilhões de neutrinos solares atravessam cada centímetro quadrado da Terra por segundo. Eles interagem tão pouco que poderiam atravessar um ano-luz de chumbo sem colidir."
+    },
+    {
+     "id": "b136",
+     "type": "heading",
+     "level": 2,
+     "text": "Oscilações"
+    },
+    {
+     "id": "b137",
+     "type": "paragraph",
+     "html": "A descoberta de que neutrinos mudam de \"sabor\" enquanto viajam provou que eles têm massa — algo que o Modelo Padrão original não previa."
+    }
+   ],
+   "references": [],
+   "createdById": "u1",
+   "levels": [
+    "lvl-graduacao"
+   ]
+  },
+  {
+   "id": "art-12",
+   "slug": "exoplanetas-habitaveis-o-que-procurar",
+   "title": "Exoplanetas habitáveis: o que procurar?",
+   "subtitle": "Zona habitável, atmosferas e bioassinaturas: como o JWST e os próximos telescópios vão buscar vida fora da Terra.",
+   "excerpt": "Mais de 5.000 exoplanetas confirmados. Quais deles poderiam abrigar água líquida — e como saberíamos?",
+   "cover": "https://images-assets.nasa.gov/image/PIA20690/PIA20690~large.jpg",
+   "categoryId": "cat-astronomia",
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "tags": [
+    "exoplanetas",
+    "zona habitável",
+    "bioassinaturas"
+   ],
+   "authorId": "a4",
+   "publishedAt": "2026-12-13T12:00:00.000Z",
+   "updatedAt": "2026-12-09T12:00:00.000Z",
+   "readingTime": 8,
+   "featured": false,
+   "views": 0,
+   "status": "scheduled",
+   "scheduledFor": "2026-12-13T12:00:00.000Z",
+   "content": [
+    {
+     "id": "b138",
+     "type": "paragraph",
+     "html": "A zona habitável é a faixa de distâncias em torno de uma estrela onde a água pode existir em estado líquido na superfície de um planeta rochoso."
+    }
+   ],
+   "references": [],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  }
+ ],
+ "news": [
+  {
+   "slug": "webb-mapeia-materia-escura-em-aglomerado-distante",
+   "title": "Webb e Hubble combinam dados para mapear matéria escura em aglomerado distante",
+   "excerpt": "Lentes gravitacionais fracas revelam como a massa invisível se distribui em torno das galáxias mais brilhantes do aglomerado.",
+   "cover": "https://images-assets.nasa.gov/image/PIA26703/PIA26703~large.jpg",
+   "categoryId": "cat-cosmologia",
+   "topics": [
+    "materia-escura",
+    "cosmologia"
+   ],
+   "authorId": "a4",
+   "publishedAt": "2026-12-09T11:00:00.000Z",
+   "readingTime": 4,
+   "highlight": true,
+   "views": 12840,
+   "source": {
+    "name": "NASA",
+    "url": "https://science.nasa.gov/mission/webb/"
+   },
+   "id": "news-1",
+   "status": "published",
+   "body": [
+    {
+     "id": "b139",
+     "type": "paragraph",
+     "html": "Lentes gravitacionais fracas revelam como a massa invisível se distribui em torno das galáxias mais brilhantes do aglomerado. O resultado foi divulgado por NASA e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b140",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b141",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b142",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b143",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA26703/PIA26703~large.jpg",
+     "caption": "Webb e Hubble combinam dados para mapear matéria escura em aglomerado distante",
+     "credit": "NASA"
+    },
+    {
+     "id": "b144",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b145",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-graduacao"
+   ]
+  },
+  {
+   "slug": "artemis-ii-dados-da-capsula-orion",
+   "title": "Dados da cápsula Orion na Artemis II orientam ajustes para o pouso lunar",
+   "excerpt": "Engenheiros analisam o desempenho do escudo térmico e dos sistemas de suporte à vida durante o voo tripulado ao redor da Lua.",
+   "cover": "https://images-assets.nasa.gov/image/SLS_MAF_20260401_ArtemisIILaunch_08/SLS_MAF_20260401_ArtemisIILaunch_08~large.jpg",
+   "categoryId": "cat-exploracao",
+   "topics": [
+    "fisica-classica"
+   ],
+   "authorId": "a5",
+   "publishedAt": "2026-12-08T17:00:00.000Z",
+   "readingTime": 5,
+   "highlight": true,
+   "views": 9870,
+   "source": {
+    "name": "NASA",
+    "url": "https://www.nasa.gov/humans-in-space/artemis/"
+   },
+   "id": "news-2",
+   "status": "published",
+   "body": [
+    {
+     "id": "b146",
+     "type": "paragraph",
+     "html": "Engenheiros analisam o desempenho do escudo térmico e dos sistemas de suporte à vida durante o voo tripulado ao redor da Lua. O resultado foi divulgado por NASA e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b147",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b148",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b149",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b150",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/SLS_MAF_20260401_ArtemisIILaunch_08/SLS_MAF_20260401_ArtemisIILaunch_08~large.jpg",
+     "caption": "Dados da cápsula Orion na Artemis II orientam ajustes para o pouso lunar",
+     "credit": "NASA"
+    },
+    {
+     "id": "b151",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b152",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  },
+  {
+   "slug": "nova-imagem-infravermelha-nebulosa-de-orion",
+   "title": "Nova imagem infravermelha revela berçário estelar escondido em Órion",
+   "excerpt": "Discos protoplanetários e jatos de estrelas recém-nascidas aparecem através da poeira que bloqueia a luz visível.",
+   "cover": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~large.jpg",
+   "categoryId": "cat-astronomia",
+   "topics": [
+    "astronomia-observacional",
+    "astrofisica"
+   ],
+   "authorId": "a1",
+   "publishedAt": "2026-12-07T13:00:00.000Z",
+   "readingTime": 3,
+   "highlight": false,
+   "views": 7420,
+   "source": {
+    "name": "NASA/JPL",
+    "url": "https://www.jpl.nasa.gov/"
+   },
+   "id": "news-3",
+   "status": "published",
+   "body": [
+    {
+     "id": "b153",
+     "type": "paragraph",
+     "html": "Discos protoplanetários e jatos de estrelas recém-nascidas aparecem através da poeira que bloqueia a luz visível. O resultado foi divulgado por NASA/JPL e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b154",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b155",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b156",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b157",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~large.jpg",
+     "caption": "Nova imagem infravermelha revela berçário estelar escondido em Órion",
+     "credit": "NASA/JPL"
+    },
+    {
+     "id": "b158",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b159",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-medio"
+   ]
+  },
+  {
+   "slug": "buraco-negro-supermassivo-em-galaxia-pequena",
+   "title": "Buraco negro gigante é encontrado em lugar improvável",
+   "excerpt": "Um buraco negro com milhões de massas solares foi identificado em uma galáxia anã, desafiando modelos de crescimento.",
+   "cover": "https://images-assets.nasa.gov/image/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o~large.jpg",
+   "categoryId": "cat-astrofisica",
+   "topics": [
+    "buracos-negros"
+   ],
+   "authorId": "a1",
+   "publishedAt": "2026-12-06T12:00:00.000Z",
+   "readingTime": 4,
+   "highlight": true,
+   "views": 15210,
+   "source": {
+    "name": "NASA Hubble",
+    "url": "https://science.nasa.gov/mission/hubble/"
+   },
+   "id": "news-4",
+   "status": "published",
+   "body": [
+    {
+     "id": "b160",
+     "type": "paragraph",
+     "html": "Um buraco negro com milhões de massas solares foi identificado em uma galáxia anã, desafiando modelos de crescimento. O resultado foi divulgado por NASA Hubble e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b161",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b162",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b163",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b164",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o~large.jpg",
+     "caption": "Buraco negro gigante é encontrado em lugar improvável",
+     "credit": "NASA Hubble"
+    },
+    {
+     "id": "b165",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b166",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-graduacao"
+   ]
+  },
+  {
+   "slug": "computador-quantico-corrige-erros-abaixo-do-limiar",
+   "title": "Processador quântico demonstra correção de erros abaixo do limiar crítico",
+   "excerpt": "Aumentar o número de qubits físicos passou a reduzir, e não aumentar, a taxa de erro do qubit lógico.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+   "categoryId": "cat-quantica",
+   "topics": [
+    "mecanica-quantica"
+   ],
+   "authorId": "a3",
+   "publishedAt": "2026-12-05T19:00:00.000Z",
+   "readingTime": 5,
+   "highlight": false,
+   "views": 6630,
+   "source": {
+    "name": "Nature",
+    "url": "https://www.nature.com/"
+   },
+   "id": "news-5",
+   "status": "published",
+   "body": [
+    {
+     "id": "b167",
+     "type": "paragraph",
+     "html": "Aumentar o número de qubits físicos passou a reduzir, e não aumentar, a taxa de erro do qubit lógico. O resultado foi divulgado por Nature e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b168",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b169",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b170",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b171",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+     "caption": "Processador quântico demonstra correção de erros abaixo do limiar crítico",
+     "credit": "Nature"
+    },
+    {
+     "id": "b172",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b173",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  },
+  {
+   "slug": "tempestade-solar-auroras-em-baixas-latitudes",
+   "title": "Tempestade geomagnética produz auroras visíveis em baixas latitudes",
+   "excerpt": "Uma sequência de ejeções de massa coronal atingiu a Terra; operadores de satélites relataram aumento de arrasto atmosférico.",
+   "cover": "https://images-assets.nasa.gov/image/iss048e056981/iss048e056981~large.jpg",
+   "categoryId": "cat-astronomia",
+   "topics": [
+    "astrofisica"
+   ],
+   "authorId": "a4",
+   "publishedAt": "2026-12-04T10:00:00.000Z",
+   "readingTime": 3,
+   "highlight": false,
+   "views": 11040,
+   "source": {
+    "name": "NOAA SWPC",
+    "url": "https://www.swpc.noaa.gov/"
+   },
+   "id": "news-6",
+   "status": "published",
+   "body": [
+    {
+     "id": "b174",
+     "type": "paragraph",
+     "html": "Uma sequência de ejeções de massa coronal atingiu a Terra; operadores de satélites relataram aumento de arrasto atmosférico. O resultado foi divulgado por NOAA SWPC e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b175",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b176",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b177",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b178",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/iss048e056981/iss048e056981~large.jpg",
+     "caption": "Tempestade geomagnética produz auroras visíveis em baixas latitudes",
+     "credit": "NOAA SWPC"
+    },
+    {
+     "id": "b179",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b180",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-medio"
+   ]
+  },
+  {
+   "slug": "juno-imagens-polo-sul-de-jupiter",
+   "title": "Juno registra ciclones agrupados no polo sul de Júpiter",
+   "excerpt": "Os vórtices formam um padrão geométrico estável há anos, e os cientistas ainda tentam entender o mecanismo.",
+   "cover": "https://images-assets.nasa.gov/image/PIA21771/PIA21771~large.jpg",
+   "categoryId": "cat-exploracao",
+   "topics": [
+    "fisica-classica"
+   ],
+   "authorId": "a5",
+   "publishedAt": "2026-12-02T14:00:00.000Z",
+   "readingTime": 4,
+   "highlight": false,
+   "views": 5480,
+   "source": {
+    "name": "NASA/JPL-Caltech/SwRI",
+    "url": "https://www.missionjuno.swri.edu/"
+   },
+   "id": "news-7",
+   "status": "published",
+   "body": [
+    {
+     "id": "b181",
+     "type": "paragraph",
+     "html": "Os vórtices formam um padrão geométrico estável há anos, e os cientistas ainda tentam entender o mecanismo. O resultado foi divulgado por NASA/JPL-Caltech/SwRI e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b182",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b183",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b184",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b185",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA21771/PIA21771~large.jpg",
+     "caption": "Juno registra ciclones agrupados no polo sul de Júpiter",
+     "credit": "NASA/JPL-Caltech/SwRI"
+    },
+    {
+     "id": "b186",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b187",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-graduacao"
+   ]
+  },
+  {
+   "slug": "desi-novos-indicios-energia-escura-evolui",
+   "title": "Mapa 3D de galáxias reforça indícios de que a energia escura evolui",
+   "excerpt": "Análise combinada com supernovas e radiação cósmica de fundo amplia a tensão com o modelo ΛCDM.",
+   "cover": "https://images-assets.nasa.gov/image/PIA07906/PIA07906~large.jpg",
+   "categoryId": "cat-cosmologia",
+   "topics": [
+    "energia-escura",
+    "cosmologia"
+   ],
+   "authorId": "a2",
+   "publishedAt": "2026-12-01T16:00:00.000Z",
+   "readingTime": 6,
+   "highlight": true,
+   "views": 13980,
+   "source": {
+    "name": "DESI Collaboration",
+    "url": "https://www.desi.lbl.gov/"
+   },
+   "id": "news-8",
+   "status": "published",
+   "body": [
+    {
+     "id": "b188",
+     "type": "paragraph",
+     "html": "Análise combinada com supernovas e radiação cósmica de fundo amplia a tensão com o modelo ΛCDM. O resultado foi divulgado por DESI Collaboration e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b189",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b190",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b195",
+     "type": "paragraph",
+     "html": "No modelo padrão, a energia escura tem equação de estado constante $w = -1$. Os novos dados favorecem uma parametrização em que ela varia com o fator de escala:"
+    },
+    {
+     "id": "b196",
+     "type": "formula",
+     "tex": "w(a) = w_0 + w_a (1 - a)"
+    },
+    {
+     "id": "b200",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b201",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA07906/PIA07906~large.jpg",
+     "caption": "Mapa 3D de galáxias reforça indícios de que a energia escura evolui",
+     "credit": "DESI Collaboration"
+    },
+    {
+     "id": "b202",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b203",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  },
+  {
+   "slug": "detector-de-neutrinos-sinal-de-supernova",
+   "title": "Rede de detectores de neutrinos amplia sistema de alerta para supernovas",
+   "excerpt": "Neutrinos chegam horas antes da luz visível; o alerta automático dará tempo para apontar telescópios.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001896/GSFC_20171208_Archive_e001896~medium.jpg",
+   "categoryId": "cat-tecnologia",
+   "topics": [
+    "fisica-de-particulas",
+    "astrofisica"
+   ],
+   "authorId": "a6",
+   "publishedAt": "2026-11-29T12:00:00.000Z",
+   "readingTime": 4,
+   "highlight": false,
+   "views": 3920,
+   "source": {
+    "name": "SNEWS",
+    "url": "https://snews2.org/"
+   },
+   "id": "news-9",
+   "status": "published",
+   "body": [
+    {
+     "id": "b204",
+     "type": "paragraph",
+     "html": "Neutrinos chegam horas antes da luz visível; o alerta automático dará tempo para apontar telescópios. O resultado foi divulgado por SNEWS e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b205",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b206",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b207",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b208",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001896/GSFC_20171208_Archive_e001896~medium.jpg",
+     "caption": "Rede de detectores de neutrinos amplia sistema de alerta para supernovas",
+     "credit": "SNEWS"
+    },
+    {
+     "id": "b209",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b210",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-medio"
+   ]
+  },
+  {
+   "slug": "exoplaneta-com-atmosfera-de-vapor-dagua",
+   "title": "Espectroscopia indica vapor d'água na atmosfera de exoplaneta temperado",
+   "excerpt": "A detecção, ainda preliminar, foi feita durante trânsitos do planeta diante de sua estrela anã vermelha.",
+   "cover": "https://images-assets.nasa.gov/image/PIA20690/PIA20690~large.jpg",
+   "categoryId": "cat-pesquisa",
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "authorId": "a4",
+   "publishedAt": "2026-11-27T18:00:00.000Z",
+   "readingTime": 5,
+   "highlight": false,
+   "views": 8770,
+   "source": {
+    "name": "The Astrophysical Journal Letters",
+    "url": "https://iopscience.iop.org/journal/2041-8205"
+   },
+   "id": "news-10",
+   "status": "published",
+   "body": [
+    {
+     "id": "b211",
+     "type": "paragraph",
+     "html": "A detecção, ainda preliminar, foi feita durante trânsitos do planeta diante de sua estrela anã vermelha. O resultado foi divulgado por The Astrophysical Journal Letters e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b212",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b213",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b214",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b215",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA20690/PIA20690~large.jpg",
+     "caption": "Espectroscopia indica vapor d'água na atmosfera de exoplaneta temperado",
+     "credit": "The Astrophysical Journal Letters"
+    },
+    {
+     "id": "b216",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b217",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-graduacao"
+   ]
+  },
+  {
+   "slug": "satelite-brasileiro-nanossatelite-clima-espacial",
+   "title": "Nanossatélite brasileiro vai monitorar clima espacial sobre a Anomalia do Atlântico Sul",
+   "excerpt": "Projeto desenvolvido por universidades e pelo INPE deve ser lançado no próximo ano.",
+   "cover": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~large.jpg",
+   "categoryId": "cat-tecnologia",
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "authorId": "a5",
+   "publishedAt": "2026-11-24T13:00:00.000Z",
+   "readingTime": 4,
+   "highlight": false,
+   "views": 4310,
+   "source": {
+    "name": "INPE",
+    "url": "https://www.gov.br/inpe/"
+   },
+   "id": "news-11",
+   "status": "published",
+   "body": [
+    {
+     "id": "b218",
+     "type": "paragraph",
+     "html": "Projeto desenvolvido por universidades e pelo INPE deve ser lançado no próximo ano. O resultado foi divulgado por INPE e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b219",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b220",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b221",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b222",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~large.jpg",
+     "caption": "Nanossatélite brasileiro vai monitorar clima espacial sobre a Anomalia do Atlântico Sul",
+     "credit": "INPE"
+    },
+    {
+     "id": "b223",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b224",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  },
+  {
+   "slug": "restos-de-supernova-revelam-elementos-pesados",
+   "title": "Restos de supernova revelam distribuição assimétrica de ferro e silício",
+   "excerpt": "Observações em raios X sugerem que a explosão pode ter produzido um buraco negro em vez de uma estrela de nêutrons.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+   "categoryId": "cat-astrofisica",
+   "topics": [
+    "astrofisica",
+    "buracos-negros"
+   ],
+   "authorId": "a1",
+   "publishedAt": "2026-11-21T15:00:00.000Z",
+   "readingTime": 4,
+   "highlight": false,
+   "views": 5120,
+   "source": {
+    "name": "NASA Chandra",
+    "url": "https://chandra.si.edu/"
+   },
+   "id": "news-12",
+   "status": "published",
+   "body": [
+    {
+     "id": "b225",
+     "type": "paragraph",
+     "html": "Observações em raios X sugerem que a explosão pode ter produzido um buraco negro em vez de uma estrela de nêutrons. O resultado foi divulgado por NASA Chandra e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b226",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b227",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b228",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b229",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+     "caption": "Restos de supernova revelam distribuição assimétrica de ferro e silício",
+     "credit": "NASA Chandra"
+    },
+    {
+     "id": "b230",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b231",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-medio"
+   ]
+  },
+  {
+   "slug": "mapa-da-via-lactea-braco-de-sagitario",
+   "title": "Mapa infravermelho encontra \"quebra\" no braço de Sagitário da Via Láctea",
+   "excerpt": "Estrelas jovens e nuvens de gás formam uma estrutura que se projeta em ângulo do braço espiral.",
+   "cover": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~large.jpg",
+   "categoryId": "cat-astronomia",
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "authorId": "a2",
+   "publishedAt": "2026-11-17T12:00:00.000Z",
+   "readingTime": 3,
+   "highlight": false,
+   "views": 6890,
+   "source": {
+    "name": "NASA/JPL-Caltech",
+    "url": "https://www.jpl.nasa.gov/"
+   },
+   "id": "news-13",
+   "status": "published",
+   "body": [
+    {
+     "id": "b232",
+     "type": "paragraph",
+     "html": "Estrelas jovens e nuvens de gás formam uma estrutura que se projeta em ângulo do braço espiral. O resultado foi divulgado por NASA/JPL-Caltech e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b233",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b234",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b235",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b236",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~large.jpg",
+     "caption": "Mapa infravermelho encontra \"quebra\" no braço de Sagitário da Via Láctea",
+     "credit": "NASA/JPL-Caltech"
+    },
+    {
+     "id": "b237",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b238",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-graduacao"
+   ]
+  },
+  {
+   "slug": "colisor-mede-massa-do-boson-w",
+   "title": "Nova medida da massa do bóson W volta a concordar com o Modelo Padrão",
+   "excerpt": "Resultado do LHC contradiz medida anterior que apontava desvio significativo.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000053/GSFC_20171208_Archive_e000053~large.jpg",
+   "categoryId": "cat-pesquisa",
+   "topics": [
+    "fisica-de-particulas"
+   ],
+   "authorId": "a6",
+   "publishedAt": "2026-11-12T17:00:00.000Z",
+   "readingTime": 5,
+   "highlight": false,
+   "views": 3410,
+   "source": {
+    "name": "CERN",
+    "url": "https://home.cern/"
+   },
+   "id": "news-14",
+   "status": "published",
+   "body": [
+    {
+     "id": "b239",
+     "type": "paragraph",
+     "html": "Resultado do LHC contradiz medida anterior que apontava desvio significativo. O resultado foi divulgado por CERN e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b240",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b241",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b242",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b243",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000053/GSFC_20171208_Archive_e000053~large.jpg",
+     "caption": "Nova medida da massa do bóson W volta a concordar com o Modelo Padrão",
+     "credit": "CERN"
+    },
+    {
+     "id": "b244",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b245",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ]
+  },
+  {
+   "slug": "sonda-mars-novas-amostras",
+   "title": "Rover em Marte armazena nova amostra de rocha sedimentar antiga",
+   "excerpt": "Camadas finas sugerem a presença de um antigo lago na cratera explorada.",
+   "cover": "https://images-assets.nasa.gov/image/PIA21496/PIA21496~medium.jpg",
+   "categoryId": "cat-exploracao",
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "authorId": "a4",
+   "publishedAt": "2026-12-11T11:00:00.000Z",
+   "readingTime": 3,
+   "highlight": false,
+   "views": 0,
+   "status": "scheduled",
+   "source": {
+    "name": "NASA/JPL",
+    "url": "https://mars.nasa.gov/"
+   },
+   "id": "news-15",
+   "scheduledFor": "2026-12-11T11:00:00.000Z",
+   "body": [
+    {
+     "id": "b246",
+     "type": "paragraph",
+     "html": "Camadas finas sugerem a presença de um antigo lago na cratera explorada. O resultado foi divulgado por NASA/JPL e repercutiu entre pesquisadores da área."
+    },
+    {
+     "id": "b247",
+     "type": "paragraph",
+     "html": "Segundo a equipe responsável, os dados passaram por várias etapas de calibração e validação cruzada com observações independentes antes do anúncio. Ainda assim, os autores ressaltam que novas medições serão necessárias para confirmar todas as implicações."
+    },
+    {
+     "id": "b248",
+     "type": "heading",
+     "level": 2,
+     "text": "Por que isso importa"
+    },
+    {
+     "id": "b249",
+     "type": "paragraph",
+     "html": "A descoberta ajuda a testar previsões de modelos teóricos que até agora só podiam ser avaliados indiretamente. Para a comunidade científica, cada nova peça de evidência reduz o espaço de explicações possíveis e orienta o planejamento de futuras missões e experimentos."
+    },
+    {
+     "id": "b250",
+     "type": "image",
+     "src": "https://images-assets.nasa.gov/image/PIA21496/PIA21496~medium.jpg",
+     "caption": "Rover em Marte armazena nova amostra de rocha sedimentar antiga",
+     "credit": "NASA/JPL"
+    },
+    {
+     "id": "b251",
+     "type": "quote",
+     "text": "É exatamente o tipo de dado que esperávamos há anos. Agora começa a parte mais interessante: entender o que ele significa.",
+     "cite": "Pesquisadora da equipe"
+    },
+    {
+     "id": "b252",
+     "type": "paragraph",
+     "html": "Os próximos passos incluem observações de acompanhamento e a publicação dos dados brutos para que outros grupos possam reproduzir a análise."
+    }
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-medio"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "ev-1",
+   "slug": "noite-de-observacao-saturno-e-jupiter",
+   "title": "Noite de observação: Saturno, Júpiter e a Lua crescente",
+   "summary": "Telescópios apontados para os gigantes gasosos e crateras lunares, com monitores explicando cada alvo.",
+   "description": "Uma noite inteira de observação guiada a céu aberto. Montaremos oito telescópios refletores e refratores, de 100 a 300 mm de abertura, com alvos escolhidos para o horário: os anéis de Saturno, as luas galileanas de Júpiter e o terminador lunar, onde as sombras revelam o relevo das crateras.\n\nNão é necessário experiência prévia. Traga agasalho e, se possível, uma lanterna com luz vermelha. Em caso de céu nublado, a atividade acontece na cúpula do planetário com projeção imersiva.",
+   "cover": "https://images-assets.nasa.gov/image/PIA03883/PIA03883~large.jpg",
+   "type": "observacao",
+   "modality": "presencial",
+   "startsAt": "2026-12-18T22:30:00.000Z",
+   "endsAt": "2026-12-19T02:00:00.000Z",
+   "location": {
+    "venue": "Parque do Observatório",
+    "address": "Av. das Estrelas, 1200",
+    "city": "Campinas, SP"
+   },
+   "organizer": {
+    "name": "Clube de Astronomia do Cerrado",
+    "about": "Grupo de observação com telescópios itinerantes e saídas a céu escuro.",
+    "contact": "clube@example.org"
+   },
+   "capacity": 120,
+   "registeredCount": 84,
+   "registrationDeadline": "2026-12-18T02:59:00.000Z",
+   "speakers": [
+    {
+     "id": "sp6",
+     "name": "João Pedro Saraiva",
+     "role": "Astrônomo amador",
+     "affiliation": "Clube de Astronomia do Cerrado",
+     "hue": "#F0A35E"
+    },
+    {
+     "id": "sp1",
+     "name": "Helena Vasconcelos",
+     "role": "Astrofísica",
+     "affiliation": "IAG-USP",
+     "hue": "#6C8CFF"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "19:30",
+     "title": "Recepção e orientação",
+     "description": "Como usar um telescópio e adaptar a visão ao escuro.",
+     "speakerId": "sp6"
+    },
+    {
+     "id": "sc2",
+     "time": "20:00",
+     "title": "Lua crescente e o terminador",
+     "speakerId": "sp6"
+    },
+    {
+     "id": "sc3",
+     "time": "20:45",
+     "title": "Júpiter e suas luas galileanas",
+     "speakerId": "sp1"
+    },
+    {
+     "id": "sc4",
+     "time": "21:30",
+     "title": "Os anéis de Saturno",
+     "speakerId": "sp1"
+    },
+    {
+     "id": "sc5",
+     "time": "22:15",
+     "title": "Céu profundo: aglomerados e nebulosas",
+     "speakerId": "sp6"
+    }
+   ],
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "tags": [
+    "observação",
+    "telescópio",
+    "família"
+   ],
+   "featured": true,
+   "attachments": [
+    {
+     "id": "att-1",
+     "name": "Roteiro de observação.txt",
+     "url": "data:text/plain;charset=utf-8,ROTEIRO%20DE%20OBSERVA%C3%87%C3%83O%20%E2%80%94%20SATURNO%2C%20J%C3%9APITER%20E%20A%20LUA%0A%0A1.%20Chegue%2020%20minutos%20antes%20para%20adaptar%20os%20olhos%20ao%20escuro.%0A2.%20Lua%20crescente%3A%20observe%20o%20terminador%20(linha%20entre%20dia%20e%20noite)%20%E2%80%94%20%C3%A9%20onde%20as%20crateras%20t%C3%AAm%20mais%20relevo.%0A3.%20J%C3%BApiter%3A%20procure%20as%20quatro%20luas%20galileanas%20(Io%2C%20Europa%2C%20Ganimedes%20e%20Calisto)%20alinhadas%20ao%20lado%20do%20planeta.%0A4.%20Saturno%3A%20os%20an%C3%A9is%20ficam%20vis%C3%ADveis%20a%20partir%20de%20~30x%20de%20aumento.%20Tente%20localizar%20Tit%C3%A3.%0A5.%20Anote%20o%20hor%C3%A1rio%20de%20cada%20observa%C3%A7%C3%A3o%20e%20o%20telesc%C3%B3pio%20usado.%0A%0AMaterial%3A%20lanterna%20com%20luz%20vermelha%2C%20agasalho%2C%20caderno.",
+     "mime": "text/plain",
+     "size": 640,
+     "description": "Passo a passo dos alvos da noite."
+    },
+    {
+     "id": "att-2",
+     "name": "Alice no País das Maravilhas (Lewis Carroll).epub",
+     "url": "https://www.gutenberg.org/ebooks/11",
+     "description": "Livro em domínio público — Project Gutenberg."
+    }
+   ],
+   "links": [
+    {
+     "id": "lk-1",
+     "label": "Mapa do céu desta noite (Stellarium Web)",
+     "url": "https://stellarium-web.org"
+    },
+    {
+     "id": "lk-2",
+     "label": "Pós-Graduação em Física — UFC",
+     "url": "https://fisica.ufc.br/pos"
+    }
+   ],
+   "organizers": [
+    "sup-ufc"
+   ],
+   "supporters": [
+    "sup-cnpq",
+    "sup-funcap",
+    "sup-govce",
+    "sup-sbf"
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ],
+   "workloadHours": 4,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-2",
+   "slug": "palestra-buracos-negros-alem-do-horizonte",
+   "title": "Além do horizonte: o que sabemos sobre buracos negros",
+   "summary": "Da imagem do EHT às ondas gravitacionais, uma palestra sobre os objetos mais extremos do Universo.",
+   "description": "Nesta palestra, a astrofísica Helena Vasconcelos percorre a história dos buracos negros — de curiosidade matemática da relatividade geral a objetos observados diretamente. Veremos como funcionam as imagens do Event Horizon Telescope, o que as fusões detectadas pelo LIGO revelam e quais perguntas continuam em aberto.\n\nA sessão terá 60 minutos de apresentação e 30 minutos de perguntas do público, presencial e online.",
+   "cover": "https://images-assets.nasa.gov/image/PIA22085/PIA22085~large.jpg",
+   "type": "palestra",
+   "modality": "hibrido",
+   "startsAt": "2026-12-14T22:00:00.000Z",
+   "endsAt": "2026-12-14T23:30:00.000Z",
+   "location": {
+    "venue": "Auditório do Planetário",
+    "address": "Rua Galileu, 300",
+    "city": "São Paulo, SP"
+   },
+   "streamUrl": "https://www.youtube.com/@singularii",
+   "organizer": {
+    "name": "Planetário Municipal",
+    "about": "Espaço público de educação astronômica com cúpula digital de 18 m.",
+    "contact": "contato@planetario.example"
+   },
+   "capacity": 250,
+   "registeredCount": 231,
+   "registrationDeadline": "2026-12-14T20:00:00.000Z",
+   "speakers": [
+    {
+     "id": "sp1",
+     "name": "Helena Vasconcelos",
+     "role": "Astrofísica",
+     "affiliation": "IAG-USP",
+     "hue": "#6C8CFF"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "19:00",
+     "title": "Abertura",
+     "description": "Boas-vindas e apresentação da palestrante."
+    },
+    {
+     "id": "sc2",
+     "time": "19:10",
+     "title": "Da matemática ao céu",
+     "speakerId": "sp1"
+    },
+    {
+     "id": "sc3",
+     "time": "19:40",
+     "title": "A sombra de M87* e Sgr A*",
+     "speakerId": "sp1"
+    },
+    {
+     "id": "sc4",
+     "time": "20:00",
+     "title": "Perguntas do público"
+    }
+   ],
+   "topics": [
+    "buracos-negros",
+    "relatividade-geral"
+   ],
+   "tags": [
+    "palestra",
+    "buracos negros",
+    "EHT"
+   ],
+   "featured": true,
+   "attachments": [
+    {
+     "id": "att-3",
+     "name": "Leituras sugeridas.txt",
+     "url": "data:text/plain;charset=utf-8,LEITURAS%20SUGERIDAS%20%E2%80%94%20AL%C3%89M%20DO%20HORIZONTE%0A%0A-%20Event%20Horizon%20Telescope%20Collaboration%20(2019).%20First%20M87%20Event%20Horizon%20Telescope%20Results.%20ApJL%20875%2C%20L1.%0A-%20Hawking%2C%20S.%20W.%20(1975).%20Particle%20creation%20by%20black%20holes.%20Commun.%20Math.%20Phys.%2043%2C%20199.%0A-%20Thorne%2C%20K.%20S.%20(1994).%20Black%20Holes%20and%20Time%20Warps%3A%20Einstein's%20Outrageous%20Legacy.%20W.%20W.%20Norton.",
+     "mime": "text/plain",
+     "size": 420
+    },
+    {
+     "id": "att-4",
+     "name": "Relatividade: a teoria especial e geral (Albert Einstein).epub",
+     "url": "https://www.gutenberg.org/ebooks/5001",
+     "description": "Livro em domínio público — Project Gutenberg."
+    }
+   ],
+   "links": [
+    {
+     "id": "lk-3",
+     "label": "Event Horizon Telescope",
+     "url": "https://eventhorizontelescope.org"
+    }
+   ],
+   "organizers": [
+    "sup-ufc",
+    "sup-sbf"
+   ],
+   "supporters": [
+    "sup-cnpq",
+    "sup-funcap",
+    "sup-tja",
+    "sup-idm"
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-graduacao"
+   ],
+   "workloadHours": 2,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-3",
+   "slug": "congresso-brasileiro-de-cosmologia",
+   "title": "Congresso Brasileiro de Cosmologia 2027",
+   "summary": "Três dias de sessões sobre energia escura, tensão de Hubble, radiação cósmica de fundo e levantamentos de galáxias.",
+   "description": "O principal encontro nacional da área reúne pesquisadores, estudantes de pós-graduação e professores para discutir os resultados mais recentes da cosmologia observacional e teórica. A programação inclui palestras plenárias, sessões de pôsteres e mesas-redondas sobre os novos dados do DESI, Euclid e do Observatório Vera C. Rubin.",
+   "cover": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~large.jpg",
+   "type": "congresso",
+   "modality": "presencial",
+   "startsAt": "2027-01-26T12:00:00.000Z",
+   "endsAt": "2027-01-28T21:00:00.000Z",
+   "location": {
+    "venue": "Centro de Convenções",
+    "address": "Av. Atlântica, 4000",
+    "city": "Rio de Janeiro, RJ"
+   },
+   "organizer": {
+    "name": "Sociedade Astronômica Brasileira",
+    "about": "Associação científica que reúne astrônomos profissionais do país.",
+    "contact": "sab@example.org"
+   },
+   "capacity": 600,
+   "registeredCount": 342,
+   "registrationDeadline": "2027-01-19T02:59:00.000Z",
+   "speakers": [
+    {
+     "id": "sp2",
+     "name": "Rafael Monteiro",
+     "role": "Cosmólogo",
+     "affiliation": "Observatório Nacional",
+     "hue": "#A78BFA"
+    },
+    {
+     "id": "sp3",
+     "name": "Marina Okabe",
+     "role": "Física teórica",
+     "affiliation": "IFT-Unesp",
+     "hue": "#53DDF5"
+    },
+    {
+     "id": "sp1",
+     "name": "Helena Vasconcelos",
+     "role": "Astrofísica",
+     "affiliation": "IAG-USP",
+     "hue": "#6C8CFF"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "09:00",
+     "title": "Plenária: o estado da tensão de Hubble",
+     "speakerId": "sp2"
+    },
+    {
+     "id": "sc2",
+     "time": "11:00",
+     "title": "Energia escura dinâmica?",
+     "speakerId": "sp2"
+    },
+    {
+     "id": "sc3",
+     "time": "14:00",
+     "title": "Sessão de pôsteres"
+    },
+    {
+     "id": "sc4",
+     "time": "16:00",
+     "title": "Mesa-redonda: holografia e cosmologia",
+     "speakerId": "sp3"
+    }
+   ],
+   "topics": [
+    "cosmologia",
+    "energia-escura"
+   ],
+   "tags": [
+    "congresso",
+    "cosmologia",
+    "pesquisa"
+   ],
+   "featured": true,
+   "organizers": [
+    "sup-sbf"
+   ],
+   "supporters": [
+    "sup-cnpq",
+    "sup-govce"
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ],
+   "workloadHours": 40,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-4",
+   "slug": "workshop-astrofotografia-com-celular",
+   "title": "Workshop: astrofotografia com celular e tripé",
+   "summary": "Aprenda a fotografar a Via Láctea, trilhas de estrelas e a Lua usando apenas o seu smartphone.",
+   "description": "Um workshop prático de quatro horas. Na primeira parte, veremos exposição, ISO, empilhamento de imagens e aplicativos gratuitos. Na segunda, sairemos para uma área de céu escuro para praticar. Vagas limitadas para garantir atendimento individual.",
+   "cover": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~large.jpg",
+   "type": "workshop",
+   "modality": "presencial",
+   "startsAt": "2026-12-25T21:00:00.000Z",
+   "endsAt": "2026-12-26T01:00:00.000Z",
+   "location": {
+    "venue": "Fazenda Céu Escuro",
+    "address": "Estrada Municipal, km 12",
+    "city": "Alto Paraíso, GO"
+   },
+   "organizer": {
+    "name": "Clube de Astronomia do Cerrado",
+    "about": "Grupo de observação com telescópios itinerantes e saídas a céu escuro.",
+    "contact": "clube@example.org"
+   },
+   "capacity": 30,
+   "registeredCount": 30,
+   "registrationDeadline": "2026-12-24T02:59:00.000Z",
+   "speakers": [
+    {
+     "id": "sp6",
+     "name": "João Pedro Saraiva",
+     "role": "Astrônomo amador",
+     "affiliation": "Clube de Astronomia do Cerrado",
+     "hue": "#F0A35E"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "18:00",
+     "title": "Fundamentos de exposição noturna",
+     "speakerId": "sp6"
+    },
+    {
+     "id": "sc2",
+     "time": "19:30",
+     "title": "Pós-processamento e empilhamento",
+     "speakerId": "sp6"
+    },
+    {
+     "id": "sc3",
+     "time": "20:30",
+     "title": "Prática em campo",
+     "speakerId": "sp6"
+    }
+   ],
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "tags": [
+    "workshop",
+    "fotografia",
+    "prático"
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ],
+   "workloadHours": 4,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-5",
+   "slug": "live-artemis-e-o-retorno-a-lua",
+   "title": "Live: Artemis e o retorno humano à Lua",
+   "summary": "Uma conversa ao vivo sobre a engenharia das missões Artemis, com perguntas pelo chat.",
+   "description": "A engenheira Beatriz Lacerda explica os desafios de levar seres humanos de volta à superfície lunar: o foguete SLS, a cápsula Orion, os módulos de pouso e a estação Gateway. Transmissão aberta e gratuita, com perguntas pelo chat.",
+   "cover": "https://images-assets.nasa.gov/image/SLS_MAF_20260401_ArtemisIILaunch_08/SLS_MAF_20260401_ArtemisIILaunch_08~large.jpg",
+   "type": "live",
+   "modality": "online",
+   "startsAt": "2026-12-11T23:00:00.000Z",
+   "endsAt": "2026-12-12T00:15:00.000Z",
+   "streamUrl": "https://www.youtube.com/@singularii",
+   "organizer": {
+    "name": "SingularII",
+    "about": "Plataforma de divulgação científica dedicada à física e à astronomia.",
+    "contact": "eventos@singularii.ciencia"
+   },
+   "capacity": 2000,
+   "registeredCount": 1384,
+   "speakers": [
+    {
+     "id": "sp5",
+     "name": "Beatriz Lacerda",
+     "role": "Engenheira aeroespacial",
+     "affiliation": "INPE",
+     "hue": "#5FD3A0"
+    },
+    {
+     "id": "sp2",
+     "name": "Rafael Monteiro",
+     "role": "Cosmólogo",
+     "affiliation": "Observatório Nacional",
+     "hue": "#A78BFA"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "20:00",
+     "title": "Por que voltar à Lua?",
+     "speakerId": "sp5"
+    },
+    {
+     "id": "sc2",
+     "time": "20:30",
+     "title": "O que aprendemos com a Artemis II",
+     "speakerId": "sp5"
+    },
+    {
+     "id": "sc3",
+     "time": "20:50",
+     "title": "Perguntas do chat",
+     "speakerId": "sp2"
+    }
+   ],
+   "topics": [
+    "fisica-classica"
+   ],
+   "tags": [
+    "live",
+    "exploração",
+    "Artemis"
+   ],
+   "featured": true,
+   "createdById": "u1",
+   "levels": [
+    "lvl-graduacao"
+   ],
+   "workloadHours": 1,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-6",
+   "slug": "seminario-gravitacao-quantica",
+   "title": "Seminário: caminhos para a gravitação quântica",
+   "summary": "Cordas, laços e holografia: uma visão comparativa das principais abordagens.",
+   "description": "Seminário voltado a estudantes de graduação e pós-graduação em física. Discutiremos por que a relatividade geral e a mecânica quântica não se combinam facilmente, e o que cada programa de pesquisa propõe. Recomenda-se familiaridade com relatividade especial e mecânica quântica introdutória.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002174/GSFC_20171208_Archive_e002174~large.jpg",
+   "type": "seminario",
+   "modality": "online",
+   "startsAt": "2026-12-21T17:00:00.000Z",
+   "endsAt": "2026-12-21T19:00:00.000Z",
+   "streamUrl": "https://meet.example.org/gravitacao",
+   "organizer": {
+    "name": "Sociedade Astronômica Brasileira",
+    "about": "Associação científica que reúne astrônomos profissionais do país.",
+    "contact": "sab@example.org"
+   },
+   "capacity": 300,
+   "registeredCount": 117,
+   "registrationDeadline": "2026-12-10T15:00:00.000Z",
+   "statusOverride": "closed",
+   "speakers": [
+    {
+     "id": "sp3",
+     "name": "Marina Okabe",
+     "role": "Física teórica",
+     "affiliation": "IFT-Unesp",
+     "hue": "#53DDF5"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "14:00",
+     "title": "O problema da gravitação quântica",
+     "speakerId": "sp3"
+    },
+    {
+     "id": "sc2",
+     "time": "14:45",
+     "title": "Holografia e AdS/CFT",
+     "speakerId": "sp3"
+    },
+    {
+     "id": "sc3",
+     "time": "15:30",
+     "title": "Discussão aberta"
+    }
+   ],
+   "topics": [
+    "relatividade-geral",
+    "mecanica-quantica"
+   ],
+   "tags": [
+    "seminário",
+    "teoria"
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ],
+   "workloadHours": 2,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-7",
+   "slug": "encontro-mulheres-na-astronomia",
+   "title": "Encontro: mulheres na astronomia e na física",
+   "summary": "Trajetórias, desafios e conquistas de pesquisadoras brasileiras, com roda de conversa e mentoria.",
+   "description": "Um encontro para estudantes do ensino médio e graduação conhecerem a carreira científica a partir da experiência de pesquisadoras. Haverá roda de conversa, sessões de mentoria em pequenos grupos e visita guiada ao observatório.",
+   "cover": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg",
+   "type": "encontro",
+   "modality": "hibrido",
+   "startsAt": "2027-01-01T13:00:00.000Z",
+   "endsAt": "2027-01-01T19:00:00.000Z",
+   "location": {
+    "venue": "Observatório Universitário",
+    "address": "Campus Central",
+    "city": "Belo Horizonte, MG"
+   },
+   "streamUrl": "https://www.youtube.com/@singularii",
+   "organizer": {
+    "name": "SingularII",
+    "about": "Plataforma de divulgação científica dedicada à física e à astronomia.",
+    "contact": "eventos@singularii.ciencia"
+   },
+   "capacity": 150,
+   "registeredCount": 63,
+   "speakers": [
+    {
+     "id": "sp1",
+     "name": "Helena Vasconcelos",
+     "role": "Astrofísica",
+     "affiliation": "IAG-USP",
+     "hue": "#6C8CFF"
+    },
+    {
+     "id": "sp3",
+     "name": "Marina Okabe",
+     "role": "Física teórica",
+     "affiliation": "IFT-Unesp",
+     "hue": "#53DDF5"
+    },
+    {
+     "id": "sp7",
+     "name": "Luiza Andrade",
+     "role": "Doutoranda em astrobiologia",
+     "affiliation": "UFRJ",
+     "hue": "#E7C35A"
+    },
+    {
+     "id": "sp5",
+     "name": "Beatriz Lacerda",
+     "role": "Engenheira aeroespacial",
+     "affiliation": "INPE",
+     "hue": "#5FD3A0"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "10:00",
+     "title": "Abertura e boas-vindas"
+    },
+    {
+     "id": "sc2",
+     "time": "10:30",
+     "title": "Roda de conversa: trajetórias",
+     "speakerId": "sp1"
+    },
+    {
+     "id": "sc3",
+     "time": "13:30",
+     "title": "Mentorias em pequenos grupos",
+     "speakerId": "sp7"
+    },
+    {
+     "id": "sc4",
+     "time": "15:00",
+     "title": "Visita ao observatório",
+     "speakerId": "sp5"
+    }
+   ],
+   "topics": [
+    "astronomia-observacional",
+    "astrofisica"
+   ],
+   "tags": [
+    "encontro",
+    "carreira",
+    "diversidade"
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ],
+   "workloadHours": 6,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-8",
+   "slug": "palestra-materia-escura-caca",
+   "title": "A caça à matéria escura: detectores no subsolo",
+   "summary": "Como experimentos a quilômetros de profundidade tentam flagrar partículas que não emitem luz.",
+   "description": "Daniel Ferraz apresenta os experimentos de detecção direta de matéria escura e o que seus resultados nulos nos ensinam. Palestra gravada e disponível na biblioteca multimídia.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001774/GSFC_20171208_Archive_e001774~medium.jpg",
+   "type": "palestra",
+   "modality": "online",
+   "startsAt": "2026-11-27T22:00:00.000Z",
+   "endsAt": "2026-11-27T23:30:00.000Z",
+   "streamUrl": "https://www.youtube.com/@singularii",
+   "organizer": {
+    "name": "SingularII",
+    "about": "Plataforma de divulgação científica dedicada à física e à astronomia.",
+    "contact": "eventos@singularii.ciencia"
+   },
+   "capacity": 1000,
+   "registeredCount": 812,
+   "speakers": [
+    {
+     "id": "sp4",
+     "name": "Daniel Ferraz",
+     "role": "Físico de partículas",
+     "affiliation": "CBPF",
+     "hue": "#F27A8A"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "19:00",
+     "title": "Evidências da matéria escura",
+     "speakerId": "sp4"
+    },
+    {
+     "id": "sc2",
+     "time": "19:40",
+     "title": "Detectores de xenônio líquido",
+     "speakerId": "sp4"
+    }
+   ],
+   "topics": [
+    "materia-escura",
+    "fisica-de-particulas"
+   ],
+   "tags": [
+    "palestra",
+    "matéria escura"
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-graduacao"
+   ],
+   "workloadHours": 2,
+   "certificateEnabled": true,
+   "certificateCode": "CERT-EV8",
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-9",
+   "slug": "observacao-chuva-de-meteoros-geminidas",
+   "title": "Observação da chuva de meteoros Geminídeas",
+   "summary": "Uma das chuvas mais intensas do ano, observada a olho nu em local de céu escuro.",
+   "description": "As Geminídeas podem produzir mais de 100 meteoros por hora no pico. Levaremos o grupo a um local afastado das luzes da cidade, com cadeiras reclináveis, bebidas quentes e explicações sobre a origem do fenômeno no asteroide 3200 Faetonte.",
+   "cover": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~large.jpg",
+   "type": "observacao",
+   "modality": "presencial",
+   "startsAt": "2026-12-29T01:00:00.000Z",
+   "endsAt": "2026-12-29T06:00:00.000Z",
+   "location": {
+    "venue": "Mirante da Serra",
+    "address": "Rodovia SP-50, km 180",
+    "city": "Campos do Jordão, SP"
+   },
+   "organizer": {
+    "name": "Clube de Astronomia do Cerrado",
+    "about": "Grupo de observação com telescópios itinerantes e saídas a céu escuro.",
+    "contact": "clube@example.org"
+   },
+   "capacity": 60,
+   "registeredCount": 41,
+   "registrationDeadline": "2026-12-27T21:00:00.000Z",
+   "speakers": [
+    {
+     "id": "sp6",
+     "name": "João Pedro Saraiva",
+     "role": "Astrônomo amador",
+     "affiliation": "Clube de Astronomia do Cerrado",
+     "hue": "#F0A35E"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "22:00",
+     "title": "Chegada e acomodação"
+    },
+    {
+     "id": "sc2",
+     "time": "22:30",
+     "title": "De onde vêm os meteoros?",
+     "speakerId": "sp6"
+    },
+    {
+     "id": "sc3",
+     "time": "23:00",
+     "title": "Observação livre até o amanhecer"
+    }
+   ],
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "tags": [
+    "observação",
+    "meteoros"
+   ],
+   "createdById": "u1",
+   "levels": [
+    "lvl-pos"
+   ],
+   "workloadHours": 5,
+   "certificateEnabled": false,
+   "certificateRequiresAttendance": true
+  },
+  {
+   "id": "ev-10",
+   "slug": "workshop-python-para-astronomia",
+   "title": "Workshop: Python para análise de dados astronômicos",
+   "summary": "Astropy, curvas de luz e imagens FITS em uma oficina prática de oito horas.",
+   "description": "Oficina introdutória de análise de dados com Python, voltada a estudantes e entusiastas. Trabalharemos com dados públicos do TESS e do Hubble. Cada participante deve trazer seu notebook com Python 3.11 instalado.",
+   "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001208/GSFC_20171208_Archive_e001208~large.jpg",
+   "type": "workshop",
+   "modality": "online",
+   "startsAt": "2026-11-09T12:00:00.000Z",
+   "endsAt": "2026-11-09T20:00:00.000Z",
+   "streamUrl": "https://meet.example.org/python-astro",
+   "organizer": {
+    "name": "SingularII",
+    "about": "Plataforma de divulgação científica dedicada à física e à astronomia.",
+    "contact": "eventos@singularii.ciencia"
+   },
+   "capacity": 80,
+   "registeredCount": 80,
+   "speakers": [
+    {
+     "id": "sp7",
+     "name": "Luiza Andrade",
+     "role": "Doutoranda em astrobiologia",
+     "affiliation": "UFRJ",
+     "hue": "#E7C35A"
+    },
+    {
+     "id": "sp2",
+     "name": "Rafael Monteiro",
+     "role": "Cosmólogo",
+     "affiliation": "Observatório Nacional",
+     "hue": "#A78BFA"
+    }
+   ],
+   "schedule": [
+    {
+     "id": "sc1",
+     "time": "09:00",
+     "title": "Introdução ao Astropy",
+     "speakerId": "sp7"
+    },
+    {
+     "id": "sc2",
+     "time": "13:00",
+     "title": "Curvas de luz do TESS",
+     "speakerId": "sp2"
+    }
+   ],
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "tags": [
+    "workshop",
+    "programação",
+    "dados"
+   ],
+   "createdById": "u3",
+   "levels": [
+    "lvl-medio"
+   ],
+   "workloadHours": 8,
+   "certificateEnabled": true,
+   "certificateCode": "CERT-EV10",
+   "certificateRequiresAttendance": true
+  }
+ ],
+ "media": [
+  {
+   "title": "Penhascos Cósmicos de Carina",
+   "description": "A borda de uma região de formação estelar na Nebulosa de Carina, vista pelo NIRCam do James Webb. Estrelas jovens esculpem a nuvem com radiação ultravioleta.",
+   "category": "nebulosas",
+   "src": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg",
+   "credit": "NASA, ESA, CSA, STScI",
+   "aspect": 1.75,
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "id": "media-1",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~medium.jpg",
+   "createdAt": "2026-12-08T12:00:00.000Z"
+  },
+  {
+   "title": "Pilares da Criação em alta definição",
+   "description": "Colunas de gás frio e poeira na Nebulosa da Águia, onde novas estrelas estão se formando.",
+   "category": "nebulosas",
+   "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000842/GSFC_20171208_Archive_e000842~large.jpg",
+   "credit": "NASA, ESA/Hubble",
+   "aspect": 0.8,
+   "topics": [
+    "astrofisica"
+   ],
+   "id": "media-2",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000842/GSFC_20171208_Archive_e000842~medium.jpg",
+   "createdAt": "2026-12-06T12:00:00.000Z"
+  },
+  {
+   "title": "Galáxia de Andrômeda",
+   "description": "Nossa vizinha espiral, a 2,5 milhões de anos-luz. Em cerca de 4,5 bilhões de anos ela colidirá com a Via Láctea.",
+   "category": "galaxias",
+   "src": "https://images-assets.nasa.gov/image/PIA04921/PIA04921~large.jpg",
+   "credit": "NASA/JPL-Caltech",
+   "aspect": 1.3,
+   "topics": [
+    "cosmologia",
+    "materia-escura"
+   ],
+   "id": "media-3",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA04921/PIA04921~medium.jpg",
+   "createdAt": "2026-12-04T12:00:00.000Z"
+  },
+  {
+   "title": "Primeiras imagens coloridas do Webb",
+   "description": "Parte do conjunto divulgado em julho de 2022, que inaugurou a era científica do telescópio.",
+   "category": "telescopios",
+   "src": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~large.jpg",
+   "credit": "NASA, ESA, CSA, STScI",
+   "aspect": 1.2,
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "id": "media-4",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~medium.jpg",
+   "createdAt": "2026-12-02T12:00:00.000Z"
+  },
+  {
+   "title": "Simulação: buracos negros supermassivos em espiral",
+   "description": "Visualização baseada em simulação de dois buracos negros supermassivos prestes a se fundir, com seus discos de gás.",
+   "category": "simulacoes",
+   "kind": "video",
+   "src": "https://images-assets.nasa.gov/video/GSFC_20181002_SMBH_m13043_Simulation/GSFC_20181002_SMBH_m13043_Simulation~mobile.mp4",
+   "thumb": "https://images-assets.nasa.gov/video/GSFC_20181002_SMBH_m13043_Simulation/GSFC_20181002_SMBH_m13043_Simulation~small.jpg",
+   "credit": "NASA Goddard",
+   "aspect": 1.78,
+   "duration": "1:32",
+   "topics": [
+    "buracos-negros",
+    "relatividade-geral"
+   ],
+   "id": "media-5",
+   "createdAt": "2026-11-30T12:00:00.000Z"
+  },
+  {
+   "title": "Polo sul de Júpiter",
+   "description": "Ciclones agrupados no polo sul do planeta, ilustrados a partir de dados da sonda Juno.",
+   "category": "planetas",
+   "src": "https://images-assets.nasa.gov/image/PIA21771/PIA21771~large.jpg",
+   "credit": "NASA/JPL-Caltech/SwRI",
+   "aspect": 1,
+   "topics": [
+    "fisica-classica"
+   ],
+   "id": "media-6",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA21771/PIA21771~medium.jpg",
+   "createdAt": "2026-11-28T12:00:00.000Z"
+  },
+  {
+   "title": "Nebulosa do Caranguejo",
+   "description": "Remanescente da supernova de 1054. No centro, um pulsar emite feixes de radiação 30 vezes por segundo.",
+   "category": "nebulosas",
+   "src": "https://images-assets.nasa.gov/image/PIA03606/PIA03606~large.jpg",
+   "credit": "NASA, ESA, J. Hester",
+   "aspect": 1.05,
+   "topics": [
+    "astrofisica"
+   ],
+   "id": "media-7",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA03606/PIA03606~medium.jpg",
+   "createdAt": "2026-11-26T12:00:00.000Z"
+  },
+  {
+   "title": "Aurora vista da Estação Espacial",
+   "description": "Cortina de luz verde sobre o planeta, fotografada pela tripulação da ISS.",
+   "category": "fotografias",
+   "src": "https://images-assets.nasa.gov/image/iss048e056981/iss048e056981~large.jpg",
+   "credit": "NASA/ISS",
+   "aspect": 1.5,
+   "topics": [
+    "astrofisica"
+   ],
+   "id": "media-8",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/iss048e056981/iss048e056981~medium.jpg",
+   "createdAt": "2026-11-24T12:00:00.000Z"
+  },
+  {
+   "title": "Supernova com casca em expansão",
+   "description": "Animação da NASA que mostra a onda de choque e os detritos ejetados por uma estrela que explode.",
+   "category": "educativos",
+   "kind": "video",
+   "src": "https://images-assets.nasa.gov/video/GSFC_20100126_Nova_m10547_SuperNova/GSFC_20100126_Nova_m10547_SuperNova~mobile.mp4",
+   "thumb": "https://images-assets.nasa.gov/video/GSFC_20100126_Nova_m10547_SuperNova/GSFC_20100126_Nova_m10547_SuperNova~small.jpg",
+   "credit": "NASA Goddard",
+   "aspect": 1.78,
+   "duration": "0:48",
+   "topics": [
+    "astrofisica"
+   ],
+   "id": "media-9",
+   "createdAt": "2026-11-22T12:00:00.000Z"
+  },
+  {
+   "title": "Aglomerado Abell 1689",
+   "description": "A massa do aglomerado curva a luz de galáxias de fundo em arcos — uma lente gravitacional natural.",
+   "category": "galaxias",
+   "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002174/GSFC_20171208_Archive_e002174~large.jpg",
+   "credit": "NASA, ESA/Hubble",
+   "aspect": 1.1,
+   "topics": [
+    "relatividade-geral",
+    "materia-escura"
+   ],
+   "id": "media-10",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002174/GSFC_20171208_Archive_e002174~medium.jpg",
+   "createdAt": "2026-11-20T12:00:00.000Z"
+  },
+  {
+   "title": "Lançamento da Artemis II",
+   "description": "O foguete SLS deixa a plataforma levando a tripulação em uma viagem ao redor da Lua.",
+   "category": "fotografias",
+   "src": "https://images-assets.nasa.gov/image/SLS_MAF_20260401_ArtemisIILaunch_08/SLS_MAF_20260401_ArtemisIILaunch_08~large.jpg",
+   "credit": "NASA/MAF",
+   "aspect": 0.75,
+   "topics": [
+    "fisica-classica"
+   ],
+   "id": "media-11",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/SLS_MAF_20260401_ArtemisIILaunch_08/SLS_MAF_20260401_ArtemisIILaunch_08~medium.jpg",
+   "createdAt": "2026-11-18T12:00:00.000Z"
+  },
+  {
+   "title": "A história da luz estelar",
+   "description": "Como o telescópio Fermi mediu toda a luz emitida por estrelas ao longo da história do Universo.",
+   "category": "documentarios",
+   "kind": "video",
+   "src": "https://images-assets.nasa.gov/video/GSFC_20181129_FERMI_m13104_Starlight/GSFC_20181129_FERMI_m13104_Starlight~mobile.mp4",
+   "thumb": "https://images-assets.nasa.gov/video/GSFC_20181129_FERMI_m13104_Starlight/GSFC_20181129_FERMI_m13104_Starlight~small.jpg",
+   "credit": "NASA Goddard",
+   "aspect": 1.78,
+   "duration": "2:41",
+   "topics": [
+    "cosmologia"
+   ],
+   "id": "media-12",
+   "createdAt": "2026-11-16T12:00:00.000Z"
+  },
+  {
+   "title": "Remanescente de supernova W49B",
+   "description": "Distribuição incomum de elementos que sugere uma explosão assimétrica, possivelmente formando um buraco negro.",
+   "category": "telescopios",
+   "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~large.jpg",
+   "credit": "NASA/CXC/MIT",
+   "aspect": 1,
+   "topics": [
+    "buracos-negros",
+    "astrofisica"
+   ],
+   "id": "media-13",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~medium.jpg",
+   "createdAt": "2026-11-14T12:00:00.000Z"
+  },
+  {
+   "title": "Órion em infravermelho",
+   "description": "A luz infravermelha atravessa a poeira e revela estrelas recém-nascidas no coração da nebulosa.",
+   "category": "nebulosas",
+   "src": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~large.jpg",
+   "credit": "NASA/JPL-Caltech",
+   "aspect": 1.25,
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "id": "media-14",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~medium.jpg",
+   "createdAt": "2026-11-12T12:00:00.000Z"
+  },
+  {
+   "title": "Via Láctea desembaraçada",
+   "description": "Mosaico infravermelho do plano galáctico, com nuvens de gás e aglomerados escondidos pela poeira.",
+   "category": "galaxias",
+   "src": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~large.jpg",
+   "credit": "NASA/JPL-Caltech",
+   "aspect": 1.9,
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "id": "media-15",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~medium.jpg",
+   "createdAt": "2026-11-10T12:00:00.000Z"
+  },
+  {
+   "title": "TESS encontra seus primeiros planetas",
+   "description": "O caçador de exoplanetas TESS e os primeiros mundos descobertos pela missão.",
+   "category": "educativos",
+   "kind": "video",
+   "src": "https://images-assets.nasa.gov/video/GSFC_20190107_TESS_m12853_1stPlanet4k/GSFC_20190107_TESS_m12853_1stPlanet4k~mobile.mp4",
+   "thumb": "https://images-assets.nasa.gov/video/GSFC_20190107_TESS_m12853_1stPlanet4k/GSFC_20190107_TESS_m12853_1stPlanet4k~small.jpg",
+   "credit": "NASA Goddard",
+   "aspect": 1.78,
+   "duration": "2:05",
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "id": "media-16",
+   "createdAt": "2026-11-08T12:00:00.000Z"
+  },
+  {
+   "title": "Cassini em órbita de Saturno",
+   "description": "Ilustração da inserção orbital da sonda Cassini, que estudou o sistema de Saturno por 13 anos.",
+   "category": "planetas",
+   "src": "https://images-assets.nasa.gov/image/PIA03883/PIA03883~large.jpg",
+   "credit": "NASA/JPL",
+   "aspect": 1.33,
+   "topics": [
+    "fisica-classica"
+   ],
+   "id": "media-17",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA03883/PIA03883~medium.jpg",
+   "createdAt": "2026-11-06T12:00:00.000Z"
+  },
+  {
+   "title": "Matéria escura revelada",
+   "description": "Mapa de massa reconstruído a partir de lentes gravitacionais em dados do Webb e do Hubble.",
+   "category": "simulacoes",
+   "src": "https://images-assets.nasa.gov/image/PIA26703/PIA26703~large.jpg",
+   "credit": "NASA, ESA, CSA",
+   "aspect": 1,
+   "topics": [
+    "materia-escura"
+   ],
+   "id": "media-18",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA26703/PIA26703~medium.jpg",
+   "createdAt": "2026-11-04T12:00:00.000Z"
+  },
+  {
+   "title": "Exoplaneta em torno de estrela jovem",
+   "description": "Concepção artística de um planeta orbitando uma estrela ainda cercada pelo disco de formação.",
+   "category": "planetas",
+   "src": "https://images-assets.nasa.gov/image/PIA20690/PIA20690~large.jpg",
+   "credit": "NASA/JPL-Caltech",
+   "aspect": 1.5,
+   "topics": [
+    "astronomia-observacional"
+   ],
+   "id": "media-19",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA20690/PIA20690~medium.jpg",
+   "createdAt": "2026-11-02T12:00:00.000Z"
+  },
+  {
+   "title": "Erupção solar observada pelo SDO",
+   "description": "Uma das erupções mais intensas do ciclo solar, registrada em ultravioleta extremo.",
+   "category": "telescopios",
+   "src": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001208/GSFC_20171208_Archive_e001208~large.jpg",
+   "credit": "NASA/SDO",
+   "aspect": 1,
+   "topics": [
+    "astrofisica"
+   ],
+   "id": "media-20",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001208/GSFC_20171208_Archive_e001208~medium.jpg",
+   "createdAt": "2026-10-31T12:00:00.000Z"
+  },
+  {
+   "title": "Aglomerado de Virgem",
+   "description": "Mais de mil galáxias reunidas a cerca de 54 milhões de anos-luz.",
+   "category": "galaxias",
+   "src": "https://images-assets.nasa.gov/image/PIA07906/PIA07906~large.jpg",
+   "credit": "NASA/JPL-Caltech",
+   "aspect": 1.4,
+   "topics": [
+    "energia-escura",
+    "cosmologia"
+   ],
+   "id": "media-21",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/PIA07906/PIA07906~medium.jpg",
+   "createdAt": "2026-10-29T12:00:00.000Z"
+  },
+  {
+   "title": "A Terra à noite",
+   "description": "Luzes urbanas e o brilho tênue da atmosfera fotografados da órbita.",
+   "category": "fotografias",
+   "src": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~large.jpg",
+   "credit": "NASA/ISS",
+   "aspect": 1.5,
+   "topics": [
+    "fisica-classica"
+   ],
+   "id": "media-22",
+   "kind": "image",
+   "thumb": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~medium.jpg",
+   "createdAt": "2026-10-27T12:00:00.000Z"
+  }
+ ]
+}

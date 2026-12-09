@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import type { EventItem, MediaItem } from '@/types';
 import { articlesService, eventsService, mediaService, newsService } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
-import { topics } from '@/data/taxonomy';
+import { useTopics } from '@/hooks/useTaxonomy';
 import { Button } from '../ui/Button';
 import { SectionHeader } from '../ui/Misc';
 import { CardSkeleton, ErrorState, GridSkeleton, Skeleton } from '../ui/States';
@@ -13,14 +13,13 @@ import { ArticleCard, EventCard, MediaCard, NewsCard } from '../content/Cards';
 import { Carousel } from '../content/Carousel';
 import { RegistrationModal } from '../content/RegistrationModal';
 import { MediaViewer } from '../content/MediaViewer';
-import { TopicCard } from '../cosmic/TopicVisual';
+import { TopicGrid } from '../cosmic/TopicGrid';
 import { NewsletterForm } from './NewsletterForm';
 import { fadeUp, inViewProps, stagger } from '@/animations/variants';
 import { formatNumber } from '@/utils/format';
-import { cn } from '@/utils/cn';
 
 export function FeaturedSection() {
-  const { data, loading, error, refetch } = useQuery(() => articlesService.list({ featured: true, sort: 'recent' }), []);
+  const { data, loading, error, refetch } = useQuery(() => articlesService.carousel(), [], ['articles']);
   return (
     <section className="relative overflow-x-clip py-24 md:py-32" aria-labelledby="destaques">
       <div className="shell">
@@ -36,7 +35,7 @@ export function FeaturedSection() {
         ) : loading || !data ? (
           <div className="grid gap-5 md:grid-cols-3">{[0, 1, 2].map((i) => <CardSkeleton key={i} />)}</div>
         ) : (
-          <Carousel label="Artigos em destaque" items={data.items} render={(a) => <ArticleCard article={a} variant="carousel" />} />
+          <Carousel label="Artigos em destaque" items={data} render={(a) => <ArticleCard article={a} variant="carousel" />} />
         )}
       </div>
     </section>
@@ -44,7 +43,8 @@ export function FeaturedSection() {
 }
 
 export function ExploreSection() {
-  const featured = topics.slice(0, 5);
+  const { topics, loading } = useTopics();
+  const featured = topics.filter((t) => t.showOnHome);
   return (
     <section className="relative py-24 md:py-32" aria-labelledby="explorar">
       <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" aria-hidden />
@@ -53,16 +53,10 @@ export function ExploreSection() {
           id="explorar"
           eyebrow="Exploração temática"
           title="Escolha uma fronteira."
-          description="Dez áreas da física, cada uma com seus artigos, notícias, eventos e imagens. Comece por onde a sua curiosidade apontar."
+          description="Áreas da física, cada uma com seus artigos, notícias, eventos e imagens. Comece por onde a sua curiosidade apontar."
           action={<Button to="/explorar" variant="outline" iconRight={<ArrowRight className="size-4" />}>Ver todas as áreas</Button>}
         />
-        <motion.div variants={stagger} {...inViewProps} className="grid auto-rows-[minmax(300px,auto)] gap-4 md:grid-cols-6">
-          {featured.map((t, i) => (
-            <motion.div key={t.slug} variants={fadeUp} className={cn(i === 0 ? 'md:col-span-4 md:row-span-2' : i === 1 ? 'md:col-span-2 md:row-span-2' : 'md:col-span-2')}>
-              <TopicCard topic={t} size={i < 2 ? 'large' : 'normal'} className="h-full" />
-            </motion.div>
-          ))}
-        </motion.div>
+        {loading && !featured.length ? <GridSkeleton count={3} /> : <TopicGrid topics={featured} />}
       </div>
     </section>
   );
@@ -181,12 +175,12 @@ export function CommunitySection() {
   return (
     <section className="relative py-24 md:py-32" aria-labelledby="comunidade">
       <div className="shell">
-        <div className="relative overflow-hidden rounded-[24px] border border-line bg-bg-2/35 backdrop-blur-[2px] px-6 py-16 md:px-16 md:py-24">
+        <div className="relative overflow-hidden rounded-[24px] border border-line bg-bg-2/35 px-5 py-14 backdrop-blur-[2px] sm:px-8 md:px-16 md:py-24">
           <div className="orbit-lines pointer-events-none absolute top-1/2 -right-[20%] aspect-square w-[80%] -translate-y-1/2 rounded-full opacity-70" aria-hidden />
-          <div className="relative grid gap-14 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-            <div>
+          <div className="relative grid grid-cols-1 gap-14 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+            <div className="min-w-0">
               <p className="eyebrow mb-4">Newsletter e comunidade</p>
-              <h2 id="comunidade" className="font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[1] font-semibold">A curiosidade é apenas o começo.</h2>
+              <h2 id="comunidade" className="font-display text-[clamp(2rem,5vw,3.8rem)] leading-[1] font-semibold break-words">A curiosidade é apenas o começo.</h2>
               <p className="mt-5 max-w-md text-base leading-relaxed text-muted md:text-lg">
                 Receba descobertas, artigos, eventos e novidades do universo científico diretamente no seu e-mail.
               </p>
@@ -195,11 +189,11 @@ export function CommunitySection() {
                 <p className="mt-3 text-xs text-muted">Uma edição por semana. Sem spam — cancele quando quiser.</p>
               </div>
             </div>
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+            <dl className="grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
               {stats.map((s) => (
-                <div key={s.label} className="bg-bg-2/90 p-6 backdrop-blur md:p-8">
-                  <dt className="font-mono text-[10.5px] tracking-[0.14em] text-muted uppercase">{s.label}</dt>
-                  <dd className="mt-3 font-display text-3xl font-semibold tabular-nums md:text-[2.6rem]">
+                <div key={s.label} className="min-w-0 bg-bg-2/90 p-4 backdrop-blur sm:p-6 md:p-8">
+                  <dt className="font-mono text-[10px] tracking-[0.12em] text-muted uppercase sm:text-[10.5px] sm:tracking-[0.14em]">{s.label}</dt>
+                  <dd className="mt-3 font-display text-[clamp(1.35rem,6.5vw,1.875rem)] font-semibold tabular-nums sm:text-3xl md:text-[2.6rem]">
                     <Counter to={s.value} suffix={s.suffix} />
                   </dd>
                 </div>

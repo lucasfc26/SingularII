@@ -10,6 +10,7 @@ import { formatCompact, formatDate, formatDay, formatMonth, formatTime, relative
 import { spotlightHandler } from '@/hooks/dom';
 import { SmartImage, Avatar } from '../ui/Misc';
 import { Badge, HueTag } from '../ui/Badge';
+import { LevelBadges } from './LevelBadges';
 import { cn } from '@/utils/cn';
 
 /* ------------------------------------------------------------------ Articles */
@@ -77,6 +78,7 @@ export function ArticleCard({ article, variant = 'default', index }: { article: 
               <Layers className="size-3" /> Série · {article.series.part}/{article.series.total}
             </span>
           )}
+          <LevelBadges ids={article.levels} className="absolute top-3 right-3 justify-end [&>span]:bg-[#05060A]/75 [&>span]:backdrop-blur" />
         </div>
         <div className="relative z-[2] flex flex-1 flex-col p-5">
           <div className="flex items-center justify-between gap-3">
@@ -153,6 +155,7 @@ export function NewsCard({ item, variant = 'default' }: { item: NewsItem; varian
         <div className="relative">
           <SmartImage src={item.cover} alt="" className="aspect-[16/9]" imgClassName="group-hover:scale-[1.05]" />
           {item.highlight && <Badge tone="danger" dot className="absolute top-3 left-3 bg-[#05060A]/70 backdrop-blur">Importante</Badge>}
+          <LevelBadges ids={item.levels} className="absolute top-3 right-3 justify-end [&>span]:bg-[#05060A]/75 [&>span]:backdrop-blur" />
         </div>
         <div className="relative z-[2] flex flex-1 flex-col p-5">
           <div className="flex items-center justify-between">
@@ -220,6 +223,7 @@ export function EventCard({ event, onJoin, variant = 'default' }: { event: Event
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="secondary">{EVENT_TYPE_LABEL[event.type]}</Badge>
             <EventStatusBadge status={status} />
+            <LevelBadges ids={event.levels} />
           </div>
           <Link to={to} className="mt-3 block">
             <h3 className="font-display text-lg leading-snug font-semibold text-fg transition hover:text-primary">{event.title}</h3>

@@ -32,13 +32,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
   loading?: boolean;
   to?: string;
+  /** Router state passed along with `to` (e.g. where to return after login). */
+  state?: unknown;
   href?: string;
   icon?: ReactNode;
   iconRight?: ReactNode;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', loading, to, href, icon, iconRight, className, children, disabled, ...rest },
+  { variant = 'primary', size = 'md', loading, to, state, href, icon, iconRight, className, children, disabled, ...rest },
   ref,
 ) {
   const cls = cn(base, variants[variant], sizes[size], className);
@@ -49,7 +51,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {iconRight && <span className="transition-transform duration-300 group-hover/btn:translate-x-0.5">{iconRight}</span>}
     </>
   );
-  if (to) return <Link to={to} className={cls}>{content}</Link>;
+  if (to) return <Link to={to} state={state} className={cls}>{content}</Link>;
   if (href)
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>

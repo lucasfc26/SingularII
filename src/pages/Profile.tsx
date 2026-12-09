@@ -8,7 +8,7 @@ import { useDocumentTitle } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useConfirm } from '@/contexts/ConfirmContext';
-import { topics } from '@/data/taxonomy';
+import { useTopics } from '@/hooks/useTaxonomy';
 import { Avatar, Chip, Segmented, SmartImage } from '@/components/ui/Misc';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -21,6 +21,7 @@ import { isStaff, ROLE_LABEL } from '@/utils/permissions';
 import type { EventItem, Registration } from '@/types';
 
 export default function Profile() {
+  const { topics } = useTopics();
   useDocumentTitle('Meu perfil');
   const { user, logout, updateProfile } = useAuth();
   const toast = useToast();

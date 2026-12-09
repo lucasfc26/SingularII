@@ -7,7 +7,7 @@ import { useDebounced, useDocumentTitle } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useConfirm } from '@/contexts/ConfirmContext';
-import { topics } from '@/data/taxonomy';
+import { useTopics } from '@/hooks/useTaxonomy';
 import { AdminPageHeader, NoPermission, Table, Td, Th } from '@/components/admin/AdminUI';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
@@ -21,6 +21,7 @@ import { ROLE_LABEL } from '@/utils/permissions';
 export const AccountBadge = ({ s }: { s: AccountStatus }) => (s === 'active' ? <Badge tone="success" dot>Ativa</Badge> : s === 'pending' ? <Badge tone="warning" dot>Pendente</Badge> : <Badge tone="danger" dot>Suspensa</Badge>);
 
 export default function AdminUsers() {
+  const { topics } = useTopics();
   useDocumentTitle('Usuários');
   const { can } = useAuth();
   const toast = useToast();

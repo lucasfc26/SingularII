@@ -1,3 +1,4 @@
+import { isAdminRole } from '@/utils/permissions';
 import { useRef, useState } from 'react';
 import { CheckCircle2, Image as ImageIcon, Link2, Pencil, Search, Trash2, Upload, Video, ImageUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -23,15 +24,24 @@ import { cn } from '@/utils/cn';
 
 export default function AdminMedia() {
   useDocumentTitle('Downloads');
-  const { can } = useAuth();
+  const { can, user, role } = useAuth();
+  // editors/colaboradores only see (and manage) the files they uploaded
+  const mine = isAdminRole(role) ? undefined : user?.id;
   const confirm = useConfirm();
   const toast = useToast();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<MediaCategory | ''>('');
   const [kind, setKind] = useState<'all' | 'image' | 'video' | 'file'>('all');
   const dq = useDebounced(q);
-  const { data, loading } = useQuery(() => mediaService.list({ q: dq, category: cat || undefined, kind: kind === 'all' ? undefined : kind }), [dq, cat, kind], ['media', 'articles', 'news', 'events']);
-  const articles = useQuery(() => articlesService.list({ status: 'all', pageSize: 200 }), []);
+  const { data, loading } = useQuery(
+    async () => {
+      const items = await mediaService.list({ q: dq, category: cat || undefined, kind: kind === 'all' ? undefined : kind });
+      return mine ? items.filter((m) => !m.derived && m.createdById === mine) : items;
+    },
+    [dq, cat, kind, mine],
+    ['media', 'articles', 'news', 'events'],
+  );
+  const articles = useQuery(() => articlesService.list({ status: 'all', pageSize: 200, createdById: mine }), [mine]);
   const [editing, setEditing] = useState<MediaItem | null>(null);
   const [coverFor, setCoverFor] = useState<MediaItem | null>(null);
   const [coverTarget, setCoverTarget] = useState('');

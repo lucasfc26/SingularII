@@ -8,7 +8,7 @@ import { useDocumentTitle } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { authors, getAuthor } from '@/data/authors';
-import { topics } from '@/data/taxonomy';
+import { LevelPicker, TopicChips } from '@/components/admin/TaxonomyPickers';
 import { BlockEditor, createBlock } from '@/components/admin/BlockEditor';
 import { AttachmentsEditor, CoverField, ReferencesEditor, TagInput } from '@/components/admin/Fields';
 import { NoPermission } from '@/components/admin/AdminUI';
@@ -16,7 +16,7 @@ import { BlockRenderer } from '@/components/content/BlockRenderer';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
-import { Chip, Segmented, SmartImage, Avatar } from '@/components/ui/Misc';
+import { Segmented, SmartImage, Avatar } from '@/components/ui/Misc';
 import { Skeleton } from '@/components/ui/States';
 import { fromLocalInput, readingTimeFromText, slugify, stripHtml, toLocalInput, uid, formatDateLong } from '@/utils/format';
 
@@ -167,7 +167,7 @@ export default function ArticleEditorPage() {
                 {(fid) => <Input id={fid} type="datetime-local" value={toLocalInput(draft.scheduledFor)} min={toLocalInput(new Date().toISOString())} onChange={(e) => set('scheduledFor', fromLocalInput(e.target.value))} />}
               </Field>
             )}
-            <Switch checked={draft.featured} onChange={(v) => set('featured', v)} label="Conteúdo em destaque" description="Aparece no carrossel da página inicial." disabled={!can('content:publish')} />
+            <Switch checked={draft.featured} onChange={(v) => set('featured', v)} label="No carrossel da página inicial" description={can('home:manage') ? 'A ordem é definida em Painel → Página inicial.' : 'Somente administradores escolhem os artigos do carrossel.'} disabled={!can('home:manage')} />
           </section>
 
           <section className="panel space-y-3 p-4">
@@ -204,9 +204,11 @@ export default function ArticleEditorPage() {
             </Field>
             <div>
               <p className="mb-2 text-[13px] font-medium">Áreas do conhecimento</p>
-              <div className="flex flex-wrap gap-1.5">
-                {topics.map((t) => <Chip key={t.slug} active={draft.topics.includes(t.slug)} onClick={() => set('topics', draft.topics.includes(t.slug) ? draft.topics.filter((x) => x !== t.slug) : [...draft.topics, t.slug])}>{t.name}</Chip>)}
-              </div>
+              <TopicChips value={draft.topics} onChange={(v) => set('topics', v)} />
+            </div>
+            <div>
+              <p className="mb-2 text-[13px] font-medium">Nível de dificuldade</p>
+              <LevelPicker value={draft.levels} onChange={(v) => set('levels', v)} />
             </div>
             <div>
               <p className="mb-2 text-[13px] font-medium">Tags</p>

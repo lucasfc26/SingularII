@@ -28,7 +28,40 @@ export interface Topic {
   cover: string;
   visual: TopicVisualKind;
   keyFigure: { label: string; value: string };
+  /** @deprecated legacy hint — use layout */
   span?: 'wide' | 'tall' | 'normal';
+  /** Grid placement on /explorar (6-column grid on desktop). */
+  layout?: TopicLayout;
+  /** Display order (ascending). */
+  position?: number;
+  /** Also shown in the "Exploração temática" block of the home page. */
+  showOnHome?: boolean;
+}
+
+/** Width in a 6-column grid: 2 = 1/3, 3 = 1/2, 4 = 2/3, 6 = full row. */
+export type TopicColSpan = 2 | 3 | 4 | 6;
+export interface TopicLayout {
+  colSpan: TopicColSpan;
+  /** 1 = normal height, 2 = tall (takes two rows). */
+  rowSpan: 1 | 2;
+}
+
+/** Difficulty level tag (Ensino médio, Graduação, Pós-graduação…). */
+export interface Level {
+  id: ID;
+  slug: string;
+  name: string;
+  color: string;
+  description?: string;
+  position: number;
+}
+
+/** Fields shared by content items that belong to an author account. */
+export interface Owned {
+  /** User id of who created the item — editors only manage their own. */
+  createdById?: ID;
+  /** Difficulty levels (Level ids). */
+  levels?: ID[];
 }
 
 export type TopicVisualKind =
@@ -101,7 +134,7 @@ export interface Reference {
   url?: string;
 }
 
-export interface Article {
+export interface Article extends Owned {
   id: ID;
   slug: string;
   title: string;
@@ -116,6 +149,8 @@ export interface Article {
   updatedAt: ISODate;
   readingTime: number;
   featured: boolean;
+  /** Order inside the home carousel (lower first). */
+  featuredOrder?: number;
   views: number;
   series?: { id: ID; title: string; part: number; total: number };
   status: PublishStatus;
@@ -125,7 +160,7 @@ export interface Article {
   attachments?: Attachment[];
 }
 
-export interface NewsItem {
+export interface NewsItem extends Owned {
   id: ID;
   slug: string;
   title: string;
@@ -173,7 +208,7 @@ export interface ScheduleItem {
   speakerId?: ID;
 }
 
-export interface EventItem {
+export interface EventItem extends Owned {
   id: ID;
   slug: string;
   title: string;
@@ -200,6 +235,32 @@ export interface EventItem {
   links?: ExternalLink[];
   organizers?: ID[]; // supporter ids — Realização
   supporters?: ID[]; // supporter ids — Apoio
+  /** Workload printed on certificates, in hours. */
+  workloadHours?: number;
+  /** Certificates can be claimed by registered participants. */
+  certificateEnabled?: boolean;
+  /** Code (also encoded in the QR) participants type to claim the certificate. */
+  certificateCode?: string;
+  /** Only participants marked as present can claim. */
+  certificateRequiresAttendance?: boolean;
+}
+
+export interface Certificate {
+  id: ID;
+  /** Public code printed on the certificate, used to verify authenticity. */
+  verificationCode: string;
+  eventId: ID;
+  registrationId: ID;
+  userId?: ID;
+  participantName: string;
+  participantEmail: string;
+  eventTitle: string;
+  speakers: string[];
+  hours: number;
+  eventStartsAt: ISODate;
+  eventEndsAt: ISODate;
+  issuedAt: ISODate;
+  issuedBy: 'code' | 'staff';
 }
 
 export type MediaCategory =
@@ -220,7 +281,7 @@ export interface MediaSource {
   to: string;
 }
 
-export interface MediaItem {
+export interface MediaItem extends Pick<Owned, 'createdById'> {
   id: ID;
   title: string;
   description: string;

@@ -5,7 +5,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, User as UserIc
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useDocumentTitle } from '@/hooks/dom';
-import { topics } from '@/data/taxonomy';
+import { useTopics } from '@/hooks/useTaxonomy';
 import { DEMO_PASSWORD } from '@/data/users';
 import { IMG } from '@/data/images';
 import { Field, Input, Checkbox } from '@/components/ui/Form';
@@ -114,6 +114,7 @@ export function Login() {
 }
 
 export function Register() {
+  const { topics } = useTopics();
   useDocumentTitle('Criar conta');
   const { register } = useAuth();
   const toast = useToast();
@@ -143,7 +144,7 @@ export function Register() {
     setLoading(true);
     setError(null);
     try {
-      await register({ name: name.trim(), email: email.trim(), interests, newsletter });
+      await register({ name: name.trim(), email: email.trim(), interests, newsletter, password });
       toast({ title: 'Conta criada!', description: 'Bem-vindo(a) ao observatório.' });
       navigate('/perfil');
     } catch (err) {

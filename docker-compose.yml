@@ -1,0 +1,61 @@
+name: singularii
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: singularii
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-singularii}
+      POSTGRES_DB: singularii
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U singularii -d singularii"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "${DB_PORT:-5433}:5432"
+
+  api:
+    build: { context: ./server, target: runtime }
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      DATABASE_URL: postgresql://singularii:${POSTGRES_PASSWORD:-singularii}@db:5432/singularii?schema=public
+      JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-em-producao}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      PORT: 3333
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "${API_PORT:-3333}:3333"
+
+  web:
+    build: { context: ., target: runtime }
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  # ---- test runners: `docker compose --profile test run --rm api-test` / `web-test` ----
+  api-test:
+    profiles: [test]
+    build: { context: ./server, target: test }
+    environment:
+      DATABASE_URL: postgresql://singularii:${POSTGRES_PASSWORD:-singularii}@db:5432/singularii_test?schema=public
+      JWT_SECRET: test-secret
+      NODE_ENV: test
+    depends_on:
+      db: { condition: service_healthy }
+
+  web-test:
+    profiles: [test]
+    build: { context: ., target: test }
+
+volumes:
+  pgdata:

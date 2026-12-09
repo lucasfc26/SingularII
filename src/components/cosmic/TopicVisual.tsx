@@ -136,27 +136,32 @@ export function TopicVisual({ kind, className }: { kind: TopicVisualKind; classN
   );
 }
 
-export function TopicCard({ topic, className, size = 'normal' }: { topic: Topic; className?: string; size?: 'normal' | 'large' }) {
-  return (
-    <Link
-      to={`/categorias/${topic.slug}`}
-      onMouseMove={spotlightHandler}
-      className={cn('spotlight group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[18px] border border-line bg-[#070912] p-6 text-[#F4F6FC] transition-[border-color] hover:border-line-strong', className)}
-    >
+export function TopicCard({ topic, className, size = 'normal', linked = true }: { topic: Topic; className?: string; size?: 'normal' | 'large'; linked?: boolean }) {
+  const large = size === 'large';
+  const body = (
+    <>
       <SmartImage src={topic.cover} alt="" className="absolute inset-0 !bg-[#070912] opacity-35 transition-opacity duration-700 group-hover:opacity-55" imgClassName="group-hover:scale-105 transition-transform duration-[1.6s] saturate-[0.8]" />
       <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,transparent,#05060A_70%)]" />
-      <TopicVisual kind={topic.visual} className={cn('absolute -top-4 -right-4 opacity-80 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-3', size === 'large' ? 'size-72' : 'size-48')} />
+      <TopicVisual kind={topic.visual} className={cn('absolute -top-4 -right-4 opacity-80 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-3', large ? 'size-48 md:size-72' : 'size-48')} />
       <div className="relative z-[2] flex items-center justify-between">
         <span className="font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">{topic.keyFigure.label}</span>
       </div>
       <div className="relative z-[2]">
         <p className="mb-3 font-mono text-[13px] text-[#53DDF5]">{topic.keyFigure.value}</p>
-        <h3 className={cn('font-display leading-tight font-semibold', size === 'large' ? 'text-3xl md:text-4xl' : 'text-2xl')}>{topic.name}</h3>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-white/65">{size === 'large' ? topic.description : topic.tagline}</p>
+        <h3 className={cn('font-display leading-tight font-semibold', large ? 'text-2xl md:text-4xl' : 'text-2xl')}>{topic.name}</h3>
+        {/* Same text size on phones so every card has the same height; long description only on larger cards from md up */}
+        <p className={cn('mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-white/65', large && 'md:hidden')}>{topic.tagline}</p>
+        {large && <p className="mt-2 hidden max-w-md text-sm leading-relaxed text-white/65 md:line-clamp-3">{topic.description}</p>}
         <span className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-white/85 transition group-hover:text-white">
           Explorar tema <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>
-    </Link>
+    </>
+  );
+  const cls = cn('spotlight group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[18px] border border-line bg-[#070912] p-6 text-[#F4F6FC] transition-[border-color] hover:border-line-strong', className);
+  return linked ? (
+    <Link to={`/categorias/${topic.slug}`} onMouseMove={spotlightHandler} className={cls}>{body}</Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }

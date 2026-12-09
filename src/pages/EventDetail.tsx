@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
 import { AttachmentList } from '@/components/content/Downloads';
 import { SupportersShowcase } from '@/components/content/Supporters';
 import type { Registration } from '@/types';
@@ -21,6 +21,8 @@ import { ArticleSkeleton, ErrorState } from '@/components/ui/States';
 import { formatDateLong, formatTime } from '@/utils/format';
 import { EASE } from '@/animations/variants';
 import NotFound from './NotFound';
+import { LevelBadges } from '@/components/content/LevelBadges';
+import { formatHours, eventHours } from '@/utils/certificates';
 
 export default function EventDetail() {
   const { slug = '' } = useParams();
@@ -62,6 +64,7 @@ export default function EventDetail() {
               <Badge tone="secondary">{EVENT_TYPE_LABEL[event.type]}</Badge>
               <Badge tone="primary">{MODALITY_LABEL[event.modality]}</Badge>
               <EventStatusBadge status={status} />
+              <LevelBadges ids={event.levels} size="md" />
               {status === 'open' && days >= 0 && days <= 14 && <Badge tone="accent">{days === 0 ? 'Hoje' : `Faltam ${days} dias`}</Badge>}
             </div>
             <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.2rem,5.4vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.035em]">{event.title}</h1>
@@ -178,8 +181,11 @@ export default function EventDetail() {
             {mine?.status === 'confirmed' ? (
               <div className="rounded-xl border border-success/30 bg-success/10 p-4">
                 <p className="text-sm font-medium text-success">{status === 'completed' ? (mine.attended ? 'Você participou deste evento' : 'Você estava inscrito') : 'Sua presença está confirmada'}</p>
-                <p className="mt-1 font-mono text-xs text-muted">Código {mine.code}</p>
+                <p className="mt-1 font-mono text-xs text-muted">Código {mine.code} · {formatHours(eventHours(event))}</p>
                 {status !== 'completed' && <button onClick={cancel} className="mt-3 text-xs text-muted underline underline-offset-2 hover:text-danger">Cancelar inscrição</button>}
+                {event.certificateEnabled && new Date(event.startsAt) <= new Date() && (
+                  <Button to="/certificados" size="sm" className="mt-3 w-full" icon={<Award className="size-4" />}>Emitir certificado</Button>
+                )}
               </div>
             ) : (
               <div className="space-y-2">
