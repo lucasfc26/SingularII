@@ -6,7 +6,8 @@ export const API_BASE_URL: string = import.meta.env.VITE_API_URL ?? '/api';
 export const API_MODE = import.meta.env.VITE_DATA_MODE === 'api';
 
 export class ApiError extends Error {
-  constructor(message: string, public status = 500) {
+  /** `code` identifies special cases (EMAIL_NOT_VERIFIED, PASSWORD_RESET_REQUIRED…). */
+  constructor(message: string, public status = 500, public code?: string, public data?: Record<string, unknown>) {
     super(message);
   }
 }
@@ -49,6 +50,6 @@ export async function request<T>(path: string, init: Omit<RequestInit, 'body'> &
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   const data = text ? JSON.parse(text) : undefined;
-  if (!res.ok) throw new ApiError((data && (data.error as string)) || res.statusText, res.status);
+  if (!res.ok) throw new ApiError((data && (data.error as string)) || res.statusText, res.status, data?.code, data);
   return data as T;
 }

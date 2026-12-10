@@ -27,6 +27,10 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./
 COPY prisma ./prisma
+# the seed reuses the feature catalog from the sources (run with tsx)
+COPY src ./src
+# uploaded files (mounted as a volume by docker compose)
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
 USER node
 EXPOSE 3333
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \

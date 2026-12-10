@@ -14,10 +14,12 @@ import { Field, Input, Select } from '@/components/ui/Form';
 import { Avatar } from '@/components/ui/Misc';
 import { Skeleton } from '@/components/ui/States';
 import { ADMIN_ROLES, PERMISSION_LABEL, ROLE_LABEL, ROLE_PERMISSIONS, type Permission } from '@/utils/permissions';
-import { relativeTime, uid } from '@/utils/format';
+import { relativeTime } from '@/utils/format';
+import { emailError } from '@/utils/validation';
+import { EmailField, MailPreviewNotice } from '@/components/auth/AuthFields';
+import type { MailPreview } from '@/services';
 import { AccountBadge } from './AdminUsers';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function AdminAdmins() {
   useDocumentTitle('Administradores');
@@ -28,6 +30,7 @@ export default function AdminAdmins() {
   const [invite, setInvite] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', role: 'editor' as Role });
   const [touched, setTouched] = useState(false);
+  const [mailPreview, setMailPreview] = useState<MailPreview | null>(null);
 
   if (!can('admins:manage')) return <NoPermission what="gerenciar administradores (apenas Superadministradores)" />;
 
@@ -44,10 +47,14 @@ export default function AdminAdmins() {
   };
   const send = async () => {
     setTouched(true);
-    if (form.name.trim().length < 3 || !EMAIL_RE.test(form.email)) return;
-    const now = new Date().toISOString();
-    await usersService.create({ id: uid('u'), name: form.name, email: form.email, role: form.role, status: 'pending', createdAt: now, lastSeenAt: now, interests: [], newsletter: false, hue: '#A78BFA' });
-    toast({ title: 'Convite enviado', description: `${form.email} receberá um link de acesso (simulado).` });
+    if (form.name.trim().length < 3 || emailError(form.email)) return;
+    try {
+      const r = await usersService.create({ name: form.name, email: form.email, role: form.role });
+      toast({ title: 'Convite enviado', description: `${r.email} recebeu uma senha temporária para criar a própria senha.` });
+      if (r.preview) setMailPreview(r.preview);
+    } catch (e) {
+      return toast({ title: 'Não foi possível convidar', description: (e as Error).message, variant: 'error' });
+    }
     setInvite(false);
     setForm({ name: '', email: '', role: 'editor' });
     setTouched(false);
@@ -102,10 +109,12 @@ export default function AdminAdmins() {
       <Modal open={invite} onClose={() => setInvite(false)} title="Convidar membro da equipe" footer={<><Button variant="ghost" onClick={() => setInvite(false)}>Cancelar</Button><Button onClick={send}>Enviar convite</Button></>}>
         <div className="space-y-4">
           <Field label="Nome" error={touched && form.name.trim().length < 3 ? 'Informe o nome.' : undefined}>{(id) => <Input id={id} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
-          <Field label="E-mail" error={touched && !EMAIL_RE.test(form.email) ? 'E-mail inválido.' : undefined}>{(id) => <Input id={id} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}</Field>
+          <EmailField value={form.email} onChange={(email) => setForm({ ...form, email })} error={touched ? emailError(form.email) : undefined} />
+          <p className="text-xs text-muted">A pessoa recebe por e-mail uma senha temporária e o link para criar a própria senha.</p>
           <Field label="Papel" hint={`${ROLE_PERMISSIONS[form.role].length} permissões`}>{(id) => <Select id={id} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>{ADMIN_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</Select>}</Field>
         </div>
       </Modal>
+      <Modal open={!!mailPreview} onClose={() => setMailPreview(null)} title="Convite enviado"><MailPreviewNotice preview={mailPreview} /></Modal>
     </>
   );
 }

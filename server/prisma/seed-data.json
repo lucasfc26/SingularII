@@ -1,5 +1,5 @@
 {
- "exportedAt": "2026-12-09T22:42:22.804Z",
+ "exportedAt": "2026-12-10T00:36:33.982Z",
  "users": [
   {
    "id": "u1",
@@ -1978,6 +1978,7 @@
  "authors": [
   {
    "id": "a1",
+   "slug": "helena-vasconcelos",
    "name": "Helena Vasconcelos",
    "role": "Astrofísica",
    "affiliation": "Instituto de Astronomia, USP",
@@ -1986,6 +1987,7 @@
   },
   {
    "id": "a2",
+   "slug": "rafael-monteiro",
    "name": "Rafael Monteiro",
    "role": "Cosmólogo",
    "affiliation": "Observatório Nacional",
@@ -1994,6 +1996,7 @@
   },
   {
    "id": "a3",
+   "slug": "marina-okabe",
    "name": "Marina Okabe",
    "role": "Física teórica",
    "affiliation": "IFT-Unesp",
@@ -2002,6 +2005,7 @@
   },
   {
    "id": "a4",
+   "slug": "tiago-albuquerque",
    "name": "Tiago Albuquerque",
    "role": "Jornalista de ciência",
    "affiliation": "SingularII",
@@ -2010,6 +2014,7 @@
   },
   {
    "id": "a5",
+   "slug": "beatriz-lacerda",
    "name": "Beatriz Lacerda",
    "role": "Engenheira aeroespacial",
    "affiliation": "INPE",
@@ -2018,11 +2023,30 @@
   },
   {
    "id": "a6",
+   "slug": "daniel-ferraz",
    "name": "Daniel Ferraz",
    "role": "Físico de partículas",
    "affiliation": "CBPF",
    "bio": "Participa de análises de dados do experimento LHCb no CERN, com foco em violação de simetria CP.",
    "hue": "#F27A8A"
+  },
+  {
+   "id": "a7",
+   "slug": "joao-pedro-saraiva",
+   "name": "João Pedro Saraiva",
+   "role": "Astrônomo amador",
+   "affiliation": "Clube de Astronomia do Cerrado",
+   "bio": "Organiza noites de observação abertas ao público há mais de dez anos e ensina a usar telescópios.",
+   "hue": "#F0A35E"
+  },
+  {
+   "id": "a8",
+   "slug": "luiza-andrade",
+   "name": "Luiza Andrade",
+   "role": "Doutoranda em astrobiologia",
+   "affiliation": "UFRJ",
+   "bio": "Pesquisa ambientes extremos na Terra como análogos de habitabilidade em outros mundos.",
+   "hue": "#E7C35A"
   }
  ],
  "articles": [
@@ -4723,6 +4747,7 @@
    "speakers": [
     {
      "id": "sp6",
+     "profileId": "a7",
      "name": "João Pedro Saraiva",
      "role": "Astrônomo amador",
      "affiliation": "Clube de Astronomia do Cerrado",
@@ -4730,6 +4755,7 @@
     },
     {
      "id": "sp1",
+     "profileId": "a1",
      "name": "Helena Vasconcelos",
      "role": "Astrofísica",
      "affiliation": "IAG-USP",
@@ -4851,6 +4877,7 @@
    "speakers": [
     {
      "id": "sp1",
+     "profileId": "a1",
      "name": "Helena Vasconcelos",
      "role": "Astrofísica",
      "affiliation": "IAG-USP",
@@ -4959,6 +4986,7 @@
    "speakers": [
     {
      "id": "sp2",
+     "profileId": "a2",
      "name": "Rafael Monteiro",
      "role": "Cosmólogo",
      "affiliation": "Observatório Nacional",
@@ -4966,6 +4994,7 @@
     },
     {
      "id": "sp3",
+     "profileId": "a3",
      "name": "Marina Okabe",
      "role": "Física teórica",
      "affiliation": "IFT-Unesp",
@@ -4973,6 +5002,7 @@
     },
     {
      "id": "sp1",
+     "profileId": "a1",
      "name": "Helena Vasconcelos",
      "role": "Astrofísica",
      "affiliation": "IAG-USP",
@@ -5056,6 +5086,7 @@
    "speakers": [
     {
      "id": "sp6",
+     "profileId": "a7",
      "name": "João Pedro Saraiva",
      "role": "Astrônomo amador",
      "affiliation": "Clube de Astronomia do Cerrado",
@@ -5120,6 +5151,7 @@
    "speakers": [
     {
      "id": "sp5",
+     "profileId": "a5",
      "name": "Beatriz Lacerda",
      "role": "Engenheira aeroespacial",
      "affiliation": "INPE",
@@ -5127,6 +5159,7 @@
     },
     {
      "id": "sp2",
+     "profileId": "a2",
      "name": "Rafael Monteiro",
      "role": "Cosmólogo",
      "affiliation": "Observatório Nacional",
@@ -5194,6 +5227,7 @@
    "speakers": [
     {
      "id": "sp3",
+     "profileId": "a3",
      "name": "Marina Okabe",
      "role": "Física teórica",
      "affiliation": "IFT-Unesp",
@@ -5262,6 +5296,7 @@
    "speakers": [
     {
      "id": "sp1",
+     "profileId": "a1",
      "name": "Helena Vasconcelos",
      "role": "Astrofísica",
      "affiliation": "IAG-USP",
@@ -5269,6 +5304,7 @@
     },
     {
      "id": "sp3",
+     "profileId": "a3",
      "name": "Marina Okabe",
      "role": "Física teórica",
      "affiliation": "IFT-Unesp",
@@ -5276,6 +5312,7 @@
     },
     {
      "id": "sp7",
+     "profileId": "a8",
      "name": "Luiza Andrade",
      "role": "Doutoranda em astrobiologia",
      "affiliation": "UFRJ",
@@ -5283,6 +5320,7 @@
     },
     {
      "id": "sp5",
+     "profileId": "a5",
      "name": "Beatriz Lacerda",
      "role": "Engenheira aeroespacial",
      "affiliation": "INPE",
@@ -5353,6 +5391,7 @@
    "speakers": [
     {
      "id": "sp4",
+     "profileId": "a6",
      "name": "Daniel Ferraz",
      "role": "Físico de partículas",
      "affiliation": "CBPF",
@@ -5417,6 +5456,7 @@
    "speakers": [
     {
      "id": "sp6",
+     "profileId": "a7",
      "name": "João Pedro Saraiva",
      "role": "Astrônomo amador",
      "affiliation": "Clube de Astronomia do Cerrado",
@@ -5478,6 +5518,7 @@
    "speakers": [
     {
      "id": "sp7",
+     "profileId": "a8",
      "name": "Luiza Andrade",
      "role": "Doutoranda em astrobiologia",
      "affiliation": "UFRJ",
@@ -5485,6 +5526,7 @@
     },
     {
      "id": "sp2",
+     "profileId": "a2",
      "name": "Rafael Monteiro",
      "role": "Cosmólogo",
      "affiliation": "Observatório Nacional",

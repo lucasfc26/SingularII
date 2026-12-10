@@ -76,13 +76,22 @@ export type TopicVisualKind =
   | 'darkmatter'
   | 'darkenergy';
 
+/** Public profile of a person: authors (articles/news) and event speakers. */
 export interface Author {
   id: ID;
+  slug: string;
   name: string;
   role: string;
   affiliation: string;
   bio: string;
   hue: string;
+  avatar?: string;
+  /** Contact e-mail (only visible to the team). */
+  email?: string;
+  links?: { label: string; url: string }[];
+  /** Linked platform account, if the person has one. */
+  userId?: ID;
+  createdById?: ID;
 }
 
 /* ---------- Rich content blocks ---------- */
@@ -194,6 +203,8 @@ export type EventStatus = 'open' | 'closed' | 'full' | 'completed';
 
 export interface Speaker {
   id: ID;
+  /** Public profile of the speaker (required). Name/affiliation are copied from it. */
+  profileId?: ID;
   name: string;
   role: string;
   affiliation: string;
@@ -315,6 +326,10 @@ export interface User {
   interests: string[];
   newsletter: boolean;
   hue: string;
+  /** Profile photo (small data: URL or https URL). */
+  avatar?: string;
+  /** When the e-mail address was confirmed (absent = not confirmed yet). */
+  emailVerifiedAt?: ISODate;
 }
 
 export interface Registration {

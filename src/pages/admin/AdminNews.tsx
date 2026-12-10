@@ -10,7 +10,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { categories, getCategory } from '@/data/taxonomy';
 import { LevelPicker, TopicChips } from '@/components/admin/TaxonomyPickers';
 import { isAdminRole } from '@/utils/permissions';
-import { authors } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { AdminPageHeader, Can, IconAction, RowActions, StatusBadge, Table, Td, Th } from '@/components/admin/AdminUI';
 import { BlockEditor, createBlock } from '@/components/admin/BlockEditor';
 import { AttachmentsEditor, CoverField } from '@/components/admin/Fields';
@@ -28,6 +28,7 @@ const blank = (): NewsItem => ({
 });
 
 export default function AdminNews() {
+  const { profiles: authors } = useProfiles();
   useDocumentTitle('Gerenciar notícias');
   const { can, user, role } = useAuth();
   const mine = isAdminRole(role) ? undefined : user?.id;

@@ -68,15 +68,41 @@ npm run dev                                # API — http://localhost:3333/api
 
 | Área | Rotas |
 |---|---|
-| Auth | `POST /auth/login`, `POST /auth/register`, `GET /auth/me` |
+| Auth | `POST /auth/login`, `POST /auth/register` (senha + confirmação), `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `POST /auth/change-password`, `GET /auth/me` |
+| Perfis públicos | CRUD em `/authors` (autores e palestrantes; página `/perfis/:slug`) |
 | Conteúdo | CRUD em `/articles`, `/news`, `/events`, `/media`, `/supporters`, `/categories`, `/authors` (filtros `q`, `topic`, `level`, `createdById`) |
 | Página inicial | `GET/PUT /home/carousel` — artigos e ordem do carrossel (admin) |
 | Temas | CRUD em `/topics`, `PUT /topics/reorder`, `GET/PUT /topics/:slug/content` (associa artigos, notícias e eventos) |
 | Níveis | CRUD em `/levels` (cor hex). Excluir um nível o remove dos conteúdos |
 | Inscrições | `GET/POST /events/:id/registrations`, `GET /registrations/mine`, `POST /registrations/:id/cancel`, `PATCH /registrations/:id/attended` |
 | Certificados | `POST /events/:id/certificates/config`, `GET /events/:id/certificates`, `POST /events/:id/certificates/issue-attended`, `POST /certificates/claim` (código ou QR), `POST /certificates/issue`, `GET /certificates/mine`, `GET /certificates/verify/:code`, `DELETE /certificates/:id` |
-| Usuários | `/users` (CRUD com guarda de papéis), `GET /users/:id/registrations` |
+| Usuários | `/users` (CRUD com guarda de papéis; `POST` cria a conta e envia convite), `POST /users/:id/send-password-reset`, `GET /users/:id/registrations` |
 | Outros | `/settings`, `POST /newsletter`, `/subscribers`, `GET /health` |
+
+## Contas, e-mail e senhas
+
+- **Cadastro:** senha (mín. 8 caracteres) digitada duas vezes. O campo de e-mail tem máscara: minúsculas, sem espaços nem acentos e um único `@`. A API confere o formato `nome@dominio.tld`.
+- **Confirmação de e-mail:** depois do cadastro, a pessoa recebe um código de 6 dígitos, válido por 30 minutos, com até 5 tentativas e reenvio a cada 60 s. Com `EMAIL_VERIFICATION_REQUIRED=true`, o login só funciona depois de confirmar o e-mail.
+- **Esqueci minha senha** (`/esqueci-senha`): envia por e-mail uma senha temporária aleatória, válida por 1 hora, e o link `/redefinir-senha`. Nessa página a pessoa informa a senha temporária e a nova senha duas vezes. A senha antiga continua valendo até a troca. Entrar pela tela de login com a senha temporária leva à redefinição. A resposta é a mesma para e-mails cadastrados ou não.
+- **Administração:** admin e superadmin criam contas, com convite contendo uma senha temporária, alteram nome e e-mail e enviam redefinição de senha. Contas da equipe só são geridas pelo superadmin.
+- **Foto de perfil:** em **Meu perfil**. A imagem é recortada em 256×256 no navegador e guardada no banco (até 400 KB).
+- **Autores e palestrantes** têm perfil público com foto, bio e links, em **Painel → Autores e palestrantes**. Cada palestrante de evento precisa apontar para um perfil.
+
+### SMTP
+
+Sem `SMTP_HOST`, os e-mails só aparecem no log da API. No Docker local (`MAIL_PREVIEW=1`, `NODE_ENV=development`) eles também aparecem na tela como **"E-mail simulado"**, para testar. Em produção isso nunca acontece. Para enviar de verdade, preencha no `.env`:
+
+```env
+APP_URL=https://seu-site
+SMTP_HOST=smtp.exemplo.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=usuario
+SMTP_PASS=senha
+MAIL_FROM=SingularII <no-reply@seu-dominio>
+EMAIL_VERIFICATION_REQUIRED=true
+NODE_ENV=production
+```
 
 ## Certificados de eventos
 

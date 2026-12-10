@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
 import { AttachmentList } from '@/components/content/Downloads';
@@ -25,6 +26,7 @@ import { LevelBadges } from '@/components/content/LevelBadges';
 import { formatHours, eventHours } from '@/utils/certificates';
 
 export default function EventDetail() {
+  const { getProfile } = useProfiles();
   const { slug = '' } = useParams();
   const { user } = useAuth();
   const confirm = useConfirm();
@@ -106,16 +108,24 @@ export default function EventDetail() {
           <section aria-labelledby="palestrantes">
             <h2 id="palestrantes" className="mb-6 font-display text-2xl font-semibold">Palestrantes</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              {event.speakers.map((s) => (
-                <div key={s.id} className="panel flex items-center gap-4 p-4">
-                  <Avatar name={s.name} hue={s.hue} size={52} />
-                  <div>
-                    <p className="font-medium">{s.name}</p>
-                    <p className="text-sm text-muted">{s.role}</p>
-                    <p className="font-mono text-[11px] text-muted">{s.affiliation}</p>
-                  </div>
-                </div>
-              ))}
+              {event.speakers.map((s) => {
+                const p = s.profileId ? getProfile(s.profileId) : undefined;
+                const body = (
+                  <>
+                    <Avatar name={s.name} hue={s.hue} src={p?.avatar} size={52} />
+                    <div>
+                      <p className="font-medium transition group-hover:text-primary">{s.name}</p>
+                      <p className="text-sm text-muted">{s.role}</p>
+                      <p className="font-mono text-[11px] text-muted">{s.affiliation}</p>
+                    </div>
+                  </>
+                );
+                return p?.slug ? (
+                  <Link key={s.id} to={`/perfis/${p.slug}`} className="group panel flex items-center gap-4 p-4 transition hover:border-line-strong">{body}</Link>
+                ) : (
+                  <div key={s.id} className="panel flex items-center gap-4 p-4">{body}</div>
+                );
+              })}
             </div>
           </section>
 

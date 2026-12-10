@@ -19,16 +19,17 @@ const LISTA_PALESTRA = textFile(`LEITURAS SUGERIDAS — ALÉM DO HORIZONTE
 - Hawking, S. W. (1975). Particle creation by black holes. Commun. Math. Phys. 43, 199.
 - Thorne, K. S. (1994). Black Holes and Time Warps: Einstein's Outrageous Legacy. W. W. Norton.`);
 
-const sp = (id: string, name: string, role: string, affiliation: string, hue: string): Speaker => ({ id, name, role, affiliation, hue });
+/** Speakers point to public profiles (src/data/authors.ts). */
+const sp = (id: string, profileId: string, name: string, role: string, affiliation: string, hue: string): Speaker => ({ id, profileId, name, role, affiliation, hue });
 
 const S = {
-  helena: sp('sp1', 'Helena Vasconcelos', 'Astrofísica', 'IAG-USP', '#6C8CFF'),
-  rafael: sp('sp2', 'Rafael Monteiro', 'Cosmólogo', 'Observatório Nacional', '#A78BFA'),
-  marina: sp('sp3', 'Marina Okabe', 'Física teórica', 'IFT-Unesp', '#53DDF5'),
-  daniel: sp('sp4', 'Daniel Ferraz', 'Físico de partículas', 'CBPF', '#F27A8A'),
-  beatriz: sp('sp5', 'Beatriz Lacerda', 'Engenheira aeroespacial', 'INPE', '#5FD3A0'),
-  joao: sp('sp6', 'João Pedro Saraiva', 'Astrônomo amador', 'Clube de Astronomia do Cerrado', '#F0A35E'),
-  luiza: sp('sp7', 'Luiza Andrade', 'Doutoranda em astrobiologia', 'UFRJ', '#E7C35A'),
+  helena: sp('sp1', 'a1', 'Helena Vasconcelos', 'Astrofísica', 'IAG-USP', '#6C8CFF'),
+  rafael: sp('sp2', 'a2', 'Rafael Monteiro', 'Cosmólogo', 'Observatório Nacional', '#A78BFA'),
+  marina: sp('sp3', 'a3', 'Marina Okabe', 'Física teórica', 'IFT-Unesp', '#53DDF5'),
+  daniel: sp('sp4', 'a6', 'Daniel Ferraz', 'Físico de partículas', 'CBPF', '#F27A8A'),
+  beatriz: sp('sp5', 'a5', 'Beatriz Lacerda', 'Engenheira aeroespacial', 'INPE', '#5FD3A0'),
+  joao: sp('sp6', 'a7', 'João Pedro Saraiva', 'Astrônomo amador', 'Clube de Astronomia do Cerrado', '#F0A35E'),
+  luiza: sp('sp7', 'a8', 'Luiza Andrade', 'Doutoranda em astrobiologia', 'UFRJ', '#E7C35A'),
 };
 
 const org = {

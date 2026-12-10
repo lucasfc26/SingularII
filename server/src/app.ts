@@ -10,13 +10,21 @@ import { homeRouter, levelsRouter, topicsRouter } from './routes/taxonomy.js';
 import { authRouter, usersRouter } from './routes/users.js';
 import { certificatesRouter, eventActionsRouter, registrationsRouter } from './routes/events.js';
 import { newsletterRouter, settingsRouter, subscribersRouter } from './routes/misc.js';
+import { commentsRouter, featuresRouter, statsRouter, uploadsRouter, viewsRouter } from './routes/platform.js';
+import { getSettings } from './lib/settings.js';
+import { isStaff } from './lib/permissions.js';
+
+/** Routes visitors still reach during maintenance (sign-in for the team, settings for the notice). */
+const MAINTENANCE_OPEN = ['/health', '/auth', '/settings', '/features', '/newsletter/unsubscribe'];
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  // behind nginx: use the real client IP (rate limiting)
+  app.set('trust proxy', 1);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({ origin: env.corsOrigin === '*' ? true : env.corsOrigin.split(','), credentials: false }));
-  // attachments up to 2 MB are stored inline as data: URLs
+  // files go to /api/uploads (raw body); JSON only carries small images
   app.use(express.json({ limit: '12mb' }));
   app.use(optionalAuth);
 
@@ -25,7 +33,22 @@ export function createApp() {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ status: 'ok', time: new Date().toISOString() });
   });
+  // Maintenance mode: only the team uses the API; visitors get 503 (the site shows the notice)
+  api.use(async (req, res, next) => {
+    try {
+      const s = await getSettings();
+      if (!s?.maintenanceMode || isStaff(req.user?.role) || MAINTENANCE_OPEN.some((p) => req.path === p || req.path.startsWith(`${p}/`))) return next();
+      res.status(503).setHeader('Retry-After', '600').json({ error: s.maintenanceMessage || 'Estamos em manutenção. Voltamos em breve.', code: 'MAINTENANCE' });
+    } catch (e) {
+      next(e);
+    }
+  });
   api.use('/auth', authRouter);
+  api.use('/features', featuresRouter);
+  api.use('/comments', commentsRouter);
+  api.use('/uploads', uploadsRouter);
+  api.use('/views', viewsRouter);
+  api.use('/stats', statsRouter);
   api.use('/users', usersRouter);
   api.use('/articles', articlesRouter);
   api.use('/news', newsRouter);

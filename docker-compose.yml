@@ -29,6 +29,21 @@ services:
       JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-em-producao}
       CORS_ORIGIN: ${CORS_ORIGIN:-*}
       PORT: 3333
+      # address used in the links sent by e-mail
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      # SMTP (leave SMTP_HOST empty to only log e-mails)
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-SingularII <no-reply@singularii.ciencia>}
+      # block login until the e-mail is confirmed (turn on once SMTP works)
+      EMAIL_VERIFICATION_REQUIRED: ${EMAIL_VERIFICATION_REQUIRED:-false}
+      # local stack: without SMTP, show the simulated e-mail on screen.
+      # The API never does this when NODE_ENV=production.
+      NODE_ENV: ${NODE_ENV:-development}
+      MAIL_PREVIEW: ${MAIL_PREVIEW:-1}
     depends_on:
       db: { condition: service_healthy }
     ports:

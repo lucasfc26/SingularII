@@ -30,7 +30,19 @@ export function SmartImage({ src, alt, className, imgClassName, priority, style 
   );
 }
 
-export function Avatar({ name, hue = '#6C8CFF', size = 36, className }: { name: string; hue?: string; size?: number; className?: string }) {
+export function Avatar({ name, hue = '#6C8CFF', size = 36, className, src }: { name: string; hue?: string; size?: number; className?: string; src?: string }) {
+  if (src)
+    return (
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        className={cn('inline-block shrink-0 rounded-full object-cover', className)}
+        style={{ width: size, height: size, boxShadow: `0 0 0 1px color-mix(in oklab, ${hue} 50%, transparent), 0 4px 14px -4px ${hue}` }}
+        aria-hidden
+      />
+    );
   return (
     <span
       className={cn('inline-grid shrink-0 place-items-center rounded-full font-display font-semibold text-white', className)}

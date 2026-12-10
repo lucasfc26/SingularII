@@ -7,7 +7,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { authors, getAuthor } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { LevelPicker, TopicChips } from '@/components/admin/TaxonomyPickers';
 import { BlockEditor, createBlock } from '@/components/admin/BlockEditor';
 import { AttachmentsEditor, CoverField, ReferencesEditor, TagInput } from '@/components/admin/Fields';
@@ -32,6 +32,7 @@ const SERIES = [
 ];
 
 export default function ArticleEditorPage() {
+  const { profiles: authors, getProfile } = useProfiles();
   const { id } = useParams();
   const isNew = !id;
   const { can } = useAuth();
@@ -118,7 +119,7 @@ export default function ArticleEditorPage() {
     toast({ title: 'Categoria criada', description: c.name });
   };
 
-  const author = getAuthor(draft.authorId);
+  const author = getProfile(draft.authorId);
 
   return (
     <>

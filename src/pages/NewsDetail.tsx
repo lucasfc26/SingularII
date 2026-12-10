@@ -5,7 +5,7 @@ import { newsService } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
 import { getCategory } from '@/data/taxonomy';
-import { getAuthor } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { BlockRenderer } from '@/components/content/BlockRenderer';
 import { NewsCard } from '@/components/content/Cards';
 import { ShareButtons } from '@/components/content/Share';
@@ -20,6 +20,7 @@ import NotFound from './NotFound';
 import { AttachmentList } from '@/components/content/Downloads';
 
 export default function NewsDetail() {
+  const { getProfile } = useProfiles();
   const { slug = '' } = useParams();
   const { data: item, loading, error, refetch } = useQuery(() => newsService.getBySlug(slug), [slug]);
   const related = useQuery(() => (item ? newsService.related(item) : Promise.resolve([])), [item?.id]);
@@ -29,7 +30,7 @@ export default function NewsDetail() {
   if (error && (error as { status?: number }).status === 404) return <NotFound />;
   if (error || !item) return <div className="shell pt-40"><ErrorState message={error?.message} onRetry={refetch} /></div>;
   const cat = getCategory(item.categoryId);
-  const author = getAuthor(item.authorId);
+  const author = getProfile(item.authorId);
 
   return (
     <article>
@@ -46,9 +47,9 @@ export default function NewsDetail() {
           <p className="mt-5 text-lg leading-relaxed text-muted">{item.excerpt}</p>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
             <div className="flex items-center gap-3">
-              <Avatar name={author.name} hue={author.hue} size={36} />
+              <Avatar name={author.name} hue={author.hue} src={author.avatar} size={36} />
               <div className="text-sm">
-                <p className="font-medium">{author.name}</p>
+                <p className="font-medium">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
                 <p className="font-mono text-[11px] text-muted">{formatDateLong(item.publishedAt)} · {formatTime(item.publishedAt)} · {item.readingTime} min</p>
               </div>
             </div>

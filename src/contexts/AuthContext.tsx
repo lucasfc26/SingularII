@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Role, User } from '@/types';
-import { authService, usersService } from '@/services';
+import { authService, usersService, type RegisterResult } from '@/services';
 import { API_MODE, tokenStore } from '@/services/http';
 import { session } from '@/services/session';
 import { can as canRole, type Permission } from '@/utils/permissions';
@@ -12,7 +12,9 @@ interface AuthCtx {
   simulatedRole: Role | null;
   simulateRole: (r: Role | null) => void;
   login: (email: string, password: string) => Promise<User>;
-  register: (input: { name: string; email: string; interests: string[]; newsletter: boolean; password?: string }) => Promise<User>;
+  register: (input: Parameters<typeof authService.register>[0]) => Promise<RegisterResult>;
+  /** Start a session with a user returned by verify-email / reset-password. */
+  signIn: (u: User) => void;
   logout: () => void;
   updateProfile: (patch: Partial<User>) => Promise<void>;
   can: (p: Permission) => boolean;
@@ -69,9 +71,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(async (input: Parameters<AuthCtx['register']>[0]) => {
-    const u = await authService.register(input);
+    const r = await authService.register(input);
+    if (r.user && !r.verificationRequired) setUser(r.user);
+    return r;
+  }, []);
+
+  const signIn = useCallback((u: User) => {
     setUser(u);
-    return u;
+    setSimulatedRole(null);
   }, []);
 
   const logout = useCallback(() => {
@@ -91,8 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const role = simulatedRole ?? user?.role;
   const value = useMemo<AuthCtx>(
-    () => ({ user, role, simulatedRole, simulateRole: setSimulatedRole, login, register, logout, updateProfile, can: (p) => canRole(role, p) }),
-    [user, role, simulatedRole, login, register, logout, updateProfile],
+    () => ({ user, role, simulatedRole, simulateRole: setSimulatedRole, login, register, signIn, logout, updateProfile, can: (p) => canRole(role, p) }),
+    [user, role, simulatedRole, login, register, signIn, logout, updateProfile],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

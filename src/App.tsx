@@ -17,6 +17,10 @@ const Downloads = lazy(() => import('@/pages/Multimedia'));
 const Profile = lazy(() => import('@/pages/Profile'));
 const Login = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Login })));
 const Register = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Register })));
+const VerifyEmail = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.VerifyEmail })));
+const ForgotPassword = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.ResetPassword })));
+const PublicProfile = lazy(() => import('@/pages/PublicProfile'));
 const StaticPage = lazy(() => import('@/pages/StaticPage'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
@@ -34,6 +38,7 @@ const AdminSupporters = lazy(() => import('@/pages/admin/AdminSupporters'));
 const AdminTopics = lazy(() => import('@/pages/admin/AdminTopics'));
 const AdminLevels = lazy(() => import('@/pages/admin/AdminLevels'));
 const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
+const AdminProfiles = lazy(() => import('@/pages/admin/AdminProfiles'));
 const Certificates = lazy(() => import('@/pages/Certificates'));
 const CertificateView = lazy(() => import('@/pages/CertificateView'));
 
@@ -58,6 +63,10 @@ const router = createBrowserRouter([
       { path: '/certificados/:code', element: <CertificateView /> },
       { path: '/login', element: <Login /> },
       { path: '/cadastro', element: <Register /> },
+      { path: '/verificar-email', element: <VerifyEmail /> },
+      { path: '/esqueci-senha', element: <ForgotPassword /> },
+      { path: '/redefinir-senha', element: <ResetPassword /> },
+      { path: '/perfis/:slug', element: <PublicProfile /> },
       { path: '/sobre', element: <StaticPage page="sobre" /> },
       { path: '/contato', element: <StaticPage page="contato" /> },
       { path: '/privacidade', element: <StaticPage page="privacidade" /> },
@@ -79,6 +88,7 @@ const router = createBrowserRouter([
       { path: 'multimidia', element: <Navigate to="/admin/downloads" replace /> },
       { path: 'apoiadores', element: <AdminSupporters /> },
       { path: 'pagina-inicial', element: <AdminHome /> },
+      { path: 'perfis', element: <AdminProfiles /> },
       { path: 'temas', element: <AdminTopics /> },
       { path: 'niveis', element: <AdminLevels /> },
       { path: 'usuarios', element: <AdminUsers /> },

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Clock, Eye, Globe2, MapPin, Play, Sparkles, Users, Video, Image as ImageIcon, Layers } from 'lucide-react';
 import type { Article, EventItem, EventStatus, MediaItem, NewsItem } from '@/types';
 import { getCategory } from '@/data/taxonomy';
-import { getAuthor } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { mediaCategories } from '@/data/media';
 import { eventStatus } from '@/services';
 import { formatCompact, formatDate, formatDay, formatMonth, formatTime, relativeTime } from '@/utils/format';
@@ -17,7 +17,8 @@ import { cn } from '@/utils/cn';
 
 export function ArticleCard({ article, variant = 'default', index }: { article: Article; variant?: 'default' | 'feature' | 'compact' | 'numbered' | 'carousel'; index?: number }) {
   const cat = getCategory(article.categoryId);
-  const author = getAuthor(article.authorId);
+  const { getProfile } = useProfiles();
+  const author = getProfile(article.authorId);
   const to = `/artigos/${article.slug}`;
 
   if (variant === 'numbered')

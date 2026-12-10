@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, History, LayoutDashboard, LogOut, Settings2, Star } from 'lucide-react';
-import { eventsService } from '@/services';
+import { BadgeCheck, CalendarCheck, History, LayoutDashboard, LogOut, MailWarning, Settings2, Star } from 'lucide-react';
+import { authService, eventsService } from '@/services';
 import { db } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
@@ -9,7 +9,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { useTopics } from '@/hooks/useTaxonomy';
-import { Avatar, Chip, Segmented, SmartImage } from '@/components/ui/Misc';
+import { Chip, Segmented, SmartImage } from '@/components/ui/Misc';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
+import { PasswordField } from '@/components/auth/AuthFields';
+import { confirmError, passwordError } from '@/utils/validation';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Textarea, Switch } from '@/components/ui/Form';
@@ -29,6 +32,9 @@ export default function Profile() {
   const [tab, setTab] = useState<'inscricoes' | 'historico' | 'conta'>('inscricoes');
   const [form, setForm] = useState({ name: '', location: '', bio: '', interests: [] as string[], newsletter: true });
   const [saving, setSaving] = useState(false);
+  const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
+  const [pwTouched, setPwTouched] = useState(false);
+  const [pwSaving, setPwSaving] = useState(false);
 
   useEffect(() => {
     if (user) setForm({ name: user.name, location: user.location ?? '', bio: user.bio ?? '', interests: user.interests, newsletter: user.newsletter });
@@ -58,9 +64,42 @@ export default function Profile() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    await updateProfile(form);
-    setSaving(false);
-    toast({ title: 'Perfil atualizado' });
+    try {
+      await updateProfile(form);
+      toast({ title: 'Perfil atualizado' });
+    } catch (err) {
+      toast({ title: 'Não foi possível salvar', description: (err as Error).message, variant: 'error' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const savePhoto = async (avatar: string | null) => {
+    try {
+      // undefined clears the photo (sent to the API as null)
+      await updateProfile({ avatar: avatar ?? undefined });
+      toast({ title: avatar ? 'Foto atualizada' : 'Foto removida' });
+    } catch (err) {
+      toast({ title: 'Não foi possível salvar a foto', description: (err as Error).message, variant: 'error' });
+    }
+  };
+
+  const pwErrs = { current: pw.current ? undefined : 'Informe a senha atual.', next: passwordError(pw.next), confirm: confirmError(pw.next, pw.confirm) };
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwTouched(true);
+    if (Object.values(pwErrs).some(Boolean)) return;
+    setPwSaving(true);
+    try {
+      await authService.changePassword({ currentPassword: pw.current, newPassword: pw.next, newPasswordConfirm: pw.confirm });
+      setPw({ current: '', next: '', confirm: '' });
+      setPwTouched(false);
+      toast({ title: 'Senha alterada' });
+    } catch (err) {
+      toast({ title: 'Não foi possível alterar a senha', description: (err as Error).message, variant: 'error' });
+    } finally {
+      setPwSaving(false);
+    }
   };
 
   const cancel = async (reg: Registration) => {
@@ -74,11 +113,19 @@ export default function Profile() {
       <header className="relative overflow-hidden rounded-[22px] border border-line bg-bg-2 p-6 md:p-10">
         <div className="nebula-bg absolute inset-0" aria-hidden />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
-          <Avatar name={user.name} hue={user.hue} size={84} />
+          <AvatarUpload name={user.name} hue={user.hue} value={user.avatar} onChange={savePhoto} size={84} />
           <div className="flex-1">
             <p className="eyebrow">{ROLE_LABEL[user.role]}</p>
             <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{user.name}</h1>
-            <p className="mt-1 text-sm text-muted">{user.email}{user.location && ` · ${user.location}`}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+              <span>{user.email}</span>
+              {user.emailVerifiedAt ? (
+                <span className="inline-flex items-center gap-1 text-success"><BadgeCheck className="size-4" /> confirmado</span>
+              ) : (
+                <Link to={`/verificar-email?email=${encodeURIComponent(user.email)}`} className="inline-flex items-center gap-1 text-warning hover:underline"><MailWarning className="size-4" /> confirmar e-mail</Link>
+              )}
+              {user.location && <span>· {user.location}</span>}
+            </p>
           </div>
           <div className="flex gap-2">
             {isStaff(user.role) && <Button to="/admin" variant="secondary" icon={<LayoutDashboard className="size-4" />}>Painel</Button>}
@@ -135,6 +182,19 @@ export default function Profile() {
           </div>
           <Switch checked={form.newsletter} onChange={(v) => setForm({ ...form, newsletter: v })} label="Newsletter semanal" description="Descobertas, artigos e eventos uma vez por semana." />
           <div className="flex justify-end"><Button type="submit" loading={saving}>Salvar alterações</Button></div>
+        </form>
+      )}
+
+      {tab === 'conta' && (
+        <form onSubmit={changePassword} noValidate className="panel mt-6 grid max-w-2xl gap-5 p-6">
+          <div>
+            <h2 className="font-display text-lg font-semibold">Alterar senha</h2>
+            <p className="text-sm text-muted">Esqueceu a senha atual? <Link to={`/esqueci-senha?email=${encodeURIComponent(user.email)}`} className="text-primary hover:underline">Receba uma senha temporária por e-mail</Link>.</p>
+          </div>
+          <PasswordField label="Senha atual" value={pw.current} onChange={(v) => setPw({ ...pw, current: v })} error={pwTouched ? pwErrs.current : undefined} />
+          <PasswordField label="Nova senha" value={pw.next} onChange={(v) => setPw({ ...pw, next: v })} autoComplete="new-password" meter error={pwTouched ? pwErrs.next : undefined} />
+          <PasswordField label="Repita a nova senha" value={pw.confirm} onChange={(v) => setPw({ ...pw, confirm: v })} autoComplete="new-password" error={pwTouched ? pwErrs.confirm : undefined} />
+          <div className="flex justify-end"><Button type="submit" variant="secondary" loading={pwSaving}>Alterar senha</Button></div>
         </form>
       )}
     </div>

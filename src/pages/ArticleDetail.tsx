@@ -6,7 +6,7 @@ import { articlesService } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
 import { getCategory } from '@/data/taxonomy';
-import { getAuthor } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { BlockRenderer, headingId } from '@/components/content/BlockRenderer';
 import { ArticleCard } from '@/components/content/Cards';
 import { ShareButtons } from '@/components/content/Share';
@@ -42,6 +42,7 @@ function useScrollSpy(ids: string[]) {
 }
 
 export default function ArticleDetail() {
+  const { getProfile } = useProfiles();
   const { slug = '' } = useParams();
   const { data: article, loading, error, refetch } = useQuery(() => articlesService.getBySlug(slug), [slug]);
   const related = useQuery(() => (article ? articlesService.related(article) : Promise.resolve([])), [article?.id]);
@@ -56,7 +57,7 @@ export default function ArticleDetail() {
   if (error || !article) return <div className="shell pt-40"><ErrorState message={error?.message} onRetry={refetch} /></div>;
 
   const cat = getCategory(article.categoryId);
-  const author = getAuthor(article.authorId);
+  const author = getProfile(article.authorId);
 
   return (
     <article>
@@ -76,9 +77,9 @@ export default function ArticleDetail() {
             <p className="mt-6 max-w-3xl text-lg leading-relaxed text-muted md:text-xl">{article.subtitle}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-y border-line py-5">
               <div className="flex items-center gap-3">
-                <Avatar name={author.name} hue={author.hue} size={40} />
+                <Avatar name={author.name} hue={author.hue} src={author.avatar} size={40} />
                 <div>
-                  <p className="text-sm font-medium">{author.name}</p>
+                  <p className="text-sm font-medium">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
                   <p className="text-xs text-muted">{author.role} · {author.affiliation}</p>
                 </div>
               </div>
@@ -150,10 +151,10 @@ export default function ArticleDetail() {
             </section>
           ) : null}
           <section className="panel mt-14 flex flex-col gap-5 p-6 sm:flex-row" aria-label="Sobre o autor">
-            <Avatar name={author.name} hue={author.hue} size={64} />
+            <Avatar name={author.name} hue={author.hue} src={author.avatar} size={64} />
             <div>
               <p className="eyebrow">Sobre o autor</p>
-              <p className="mt-2 font-display text-xl font-semibold">{author.name}</p>
+              <p className="mt-2 font-display text-xl font-semibold">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
               <p className="text-sm text-muted">{author.role} · {author.affiliation}</p>
               <p className="mt-3 text-sm leading-relaxed text-fg/85">{author.bio}</p>
             </div>

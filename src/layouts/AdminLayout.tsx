@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarDays, ExternalLink, Handshake, FileText, Images, LayoutDashboard, LogOut, Menu, Newspaper, Settings, ShieldCheck, Users, X, Eye, GalleryHorizontal, Shapes, Gauge } from 'lucide-react';
+import { CalendarDays, ExternalLink, Handshake, FileText, Images, LayoutDashboard, LogOut, Menu, Newspaper, Settings, ShieldCheck, Users, X, Eye, GalleryHorizontal, Shapes, Gauge, Contact } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/layout/Logo';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -20,6 +20,7 @@ const NAV: { to: string; label: string; icon: typeof FileText; end?: boolean; pe
   { to: '/admin/eventos', label: 'Eventos', icon: CalendarDays, perm: 'events:manage' },
   { to: '/admin/downloads', label: 'Downloads', icon: Images, perm: 'media:upload' },
   { to: '/admin/apoiadores', label: 'Apoiadores', icon: Handshake, perm: 'events:manage' },
+  { to: '/admin/perfis', label: 'Autores e palestrantes', icon: Contact, perm: 'content:edit' },
   { to: '/admin/pagina-inicial', label: 'Página inicial', icon: GalleryHorizontal, perm: 'home:manage' },
   { to: '/admin/temas', label: 'Temas', icon: Shapes, perm: 'topics:manage' },
   { to: '/admin/niveis', label: 'Níveis', icon: Gauge, perm: 'levels:manage' },
@@ -158,7 +159,7 @@ export default function AdminLayout() {
           </label>
           <ThemeToggle />
           <div className="flex items-center gap-2.5">
-            <Avatar name={user.name} hue={user.hue} size={32} />
+            <Avatar name={user.name} hue={user.hue} src={user.avatar} size={32} />
             <div className="hidden text-xs leading-tight md:block">
               <p className="font-medium text-fg">{user.name}</p>
               <p className="text-muted">{ROLE_LABEL[role!]}{simulatedRole && ' (simulado)'}</p>
