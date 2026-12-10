@@ -86,7 +86,7 @@ export function Footer() {
         <section aria-labelledby="realizacao-portal" className="mt-16 flex flex-col items-center gap-5 border-t border-line pt-10 sm:flex-row sm:justify-between">
           <p id="realizacao-portal" className="max-w-xs text-center text-sm text-muted sm:text-left">
             <span className="eyebrow mb-1.5 block text-muted">Realização</span>
-            Portal gerenciado pela Física da Universidade Federal do Ceará e da Universidade Estadual do Ceará.
+            Portal gerenciado pela Física da Universidade Federal do Ceará.
           </p>
           <ul className="flex flex-wrap items-center justify-center gap-3">
             {INSTITUTION_LOGOS.map((l) => (
