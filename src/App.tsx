@@ -1,4 +1,4 @@
-import { lazy, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -87,7 +87,8 @@ const router = createBrowserRouter([
   },
   {
     path: '/admin',
-    element: <AdminLayout />,
+    // the panel's code loads on demand: show a loader instead of failing (React error #426)
+    element: <Suspense fallback={<BlackHoleLoader fullscreen={false} />}><AdminLayout /></Suspense>,
     children: [
       { index: true, element: <Dashboard /> },
       { path: 'artigos', element: <AdminArticles /> },
@@ -133,7 +134,8 @@ export default function App() {
   }, []);
   return (
     <>
-      <RouterProvider router={router} />
+      {/* navigations run as transitions: the current page stays until the next one has loaded */}
+      <RouterProvider router={router} future={{ v7_startTransition: true }} />
       <AnimatePresence>{booting && <BlackHoleLoader key="boot" onDone={done} />}</AnimatePresence>
     </>
   );
