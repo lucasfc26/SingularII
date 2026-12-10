@@ -207,7 +207,9 @@ certificatesRouter.get('/verify/:code', ah(async (req, res) => {
   const code = req.params.code!;
   const cert = await prisma.certificate.findFirst({ where: { OR: [{ id: code }, { verificationCode: { equals: code.toUpperCase(), mode: 'insensitive' } }] } });
   if (!cert) throw notFound('Certificado não encontrado.');
-  res.json(clean(cert));
+  // public answer: what is printed on the certificate, never the participant's e-mail or ids
+  const { participantEmail: _e, userId: _u, registrationId: _r, ...printed } = cert;
+  res.json(clean(printed));
 }));
 
 certificatesRouter.delete('/:id', ah(async (req, res) => {

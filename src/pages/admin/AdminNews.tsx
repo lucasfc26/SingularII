@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, Flame, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Copy, ExternalLink, Flame, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import type { NewsItem, PublishStatus } from '@/types';
 import { newsService } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
@@ -21,6 +21,7 @@ import { Segmented } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { formatDate, fromLocalInput, readingTimeFromText, slugify, toLocalInput, uid } from '@/utils/format';
 import { useSiteSettings } from '@/contexts/SettingsContext';
+import { duplicateNews } from '@/utils/duplicate';
 
 const blank = (): NewsItem => ({
   id: uid('news'), slug: '', title: '', excerpt: '', cover: '', categoryId: 'cat-astronomia', topics: [], authorId: 'a4',
@@ -80,6 +81,14 @@ export default function AdminNews() {
     toast({ title: st === 'published' ? 'Notícia publicada' : st === 'scheduled' ? 'Notícia agendada' : 'Rascunho salvo', description: payload.title });
   };
 
+  const duplicate = async (n: NewsItem) => {
+    try {
+      await newsService.create(duplicateNews(n));
+      toast({ title: 'Cópia criada como rascunho', description: 'Só o conteúdo foi copiado; visualizações e comentários ficam no original.' });
+    } catch (e) {
+      toast({ title: 'Não foi possível duplicar', description: (e as Error).message, variant: 'error' });
+    }
+  };
   const remove = async (n: NewsItem) => {
     if (!(await confirm({ title: 'Excluir notícia?', description: `“${n.title}” será removida.`, confirmLabel: 'Excluir' }))) return;
     try {
@@ -128,6 +137,7 @@ export default function AdminNews() {
                     <IconAction label={n.highlight ? 'Remover destaque' : 'Destacar'} disabled={!can('content:publish')} onClick={async () => { await newsService.update(n.id, { highlight: !n.highlight }); toast({ title: n.highlight ? 'Destaque removido' : 'Notícia destacada' }); }}><Flame className={n.highlight ? 'size-4 text-danger' : 'size-4'} /></IconAction>
                     <IconAction label="Ver no site" onClick={() => window.open(`/noticias/${n.slug}`, '_blank')}><ExternalLink className="size-4" /></IconAction>
                     <IconAction label="Editar" disabled={!can('content:edit')} onClick={() => open(n)}><Pencil className="size-4" /></IconAction>
+                    <IconAction label="Duplicar" disabled={!can('content:create')} onClick={() => duplicate(n)}><Copy className="size-4" /></IconAction>
                     <IconAction label="Excluir" danger disabled={!can('content:delete')} onClick={() => remove(n)}><Trash2 className="size-4" /></IconAction>
                   </RowActions>
                 </Td>

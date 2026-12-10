@@ -91,6 +91,28 @@ describe('inscrições em eventos (configuração global)', () => {
   });
 });
 
+describe('duplicar evento', () => {
+  it('a copy sent with the original counters keeps only the content, none of the people', async () => {
+    const h = await bearer('admin');
+    const src = await prisma.event.findFirst({ where: { registeredCount: { gt: 0 } } });
+    await prisma.event.update({ where: { id: src!.id }, data: { views: 77, certificateEnabled: true, certificateCode: 'CODIGO-ORIGINAL' } });
+    const original = (await api().get(`/api/events/${src!.id}`).set(h).expect(200)).body;
+    // what the panel sends: the whole event with a new id/slug/title
+    const copy = { ...original, id: `${original.id}-copia`, slug: `${original.slug}-copia`, title: `${original.title} (cópia)`, registeredCount: 0, views: 0, certificateEnabled: false, certificateCode: undefined };
+    // even a client that forgets to reset the counters can't carry them over
+    const tampered = { ...copy, id: `${original.id}-copia2`, slug: `${original.slug}-copia2`, registeredCount: 999, views: 999, certificateCode: 'CODIGO-ORIGINAL' };
+    for (const body of [copy, tampered]) {
+      const r = await api().post('/api/events').set(h).send(body).expect(201);
+      expect(r.body.registeredCount).toBe(0);
+      expect(r.body.views).toBe(0);
+      expect(r.body.certificateCode ?? null).toBeNull();
+      expect(r.body.description).toBe(original.description);
+      expect(await prisma.registration.count({ where: { eventId: r.body.id } })).toBe(0);
+      expect(await prisma.certificate.count({ where: { eventId: r.body.id } })).toBe(0);
+    }
+  });
+});
+
 describe('comentários', () => {
   let articleId = '';
   beforeAll(async () => {

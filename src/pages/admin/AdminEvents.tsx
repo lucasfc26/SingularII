@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Award, Download, ExternalLink, Pencil, Plus, Search, Trash2, UserCheck, UserPlus, Users, X } from 'lucide-react';
+import { Award, Copy, Download, ExternalLink, Pencil, Plus, Search, Trash2, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import type { Certificate, EventItem, EventStatus, Registration, Speaker } from '@/types';
 import { certificatesService, eventsService, eventStatus, supportersService } from '@/services';
 import { CertificatesPanel } from '@/components/admin/CertificatesPanel';
@@ -24,6 +24,7 @@ import { EmptyState, Skeleton } from '@/components/ui/States';
 import { downloadFile, toCSV } from '@/utils/files';
 import { formatDate, formatTime, fromLocalInput, slugify, toLocalInput, uid } from '@/utils/format';
 import { useSiteSettings } from '@/contexts/SettingsContext';
+import { duplicateEvent } from '@/utils/duplicate';
 
 const blank = (): EventItem => ({
   id: uid('ev'), slug: '', title: '', summary: '', description: '', cover: '', type: 'palestra', modality: 'presencial',
@@ -120,6 +121,7 @@ export default function AdminEvents() {
   const sups = useQuery(() => supportersService.list(), [], ['supporters']);
   const [editing, setEditing] = useState<EventItem | null>(null);
   const [isNew, setIsNew] = useState(false);
+  const [copiedFrom, setCopiedFrom] = useState<string | null>(null);
   const [attendees, setAttendees] = useState<EventItem | null>(null);
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -129,7 +131,15 @@ export default function AdminEvents() {
   const open = (e?: EventItem) => {
     setEditing(e ? structuredClone(e) : blank());
     setIsNew(!e);
+    setCopiedFrom(null);
     setTouched(false);
+  };
+  /** Opens the editor with a copy of the content (no participants); nothing is saved until "Salvar". */
+  const duplicate = (e: EventItem) => {
+    setEditing(duplicateEvent(e));
+    setIsNew(true);
+    setTouched(false);
+    setCopiedFrom(e.title);
   };
   const set = <K extends keyof EventItem>(k: K, v: EventItem[K]) => setEditing((e) => (e ? { ...e, [k]: v } : e));
 
@@ -161,7 +171,8 @@ export default function AdminEvents() {
     }
     setSaving(false);
     setEditing(null);
-    toast({ title: isNew ? 'Evento criado' : 'Evento atualizado', description: payload.title });
+    toast({ title: copiedFrom ? 'Cópia do evento criada' : isNew ? 'Evento criado' : 'Evento atualizado', description: copiedFrom ? `${payload.title} — sem inscritos, com o conteúdo de “${copiedFrom}”.` : payload.title });
+    setCopiedFrom(null);
   };
 
   const remove = async (e: EventItem) => {
@@ -225,6 +236,7 @@ export default function AdminEvents() {
                     <IconAction label="Inscritos e certificados" onClick={() => setAttendees(ev)}><Users className="size-4" /></IconAction>
                     <IconAction label="Ver no site" onClick={() => window.open(`/eventos/${ev.slug}`, '_blank')}><ExternalLink className="size-4" /></IconAction>
                     <IconAction label="Editar" onClick={() => open(ev)}><Pencil className="size-4" /></IconAction>
+                    <IconAction label="Duplicar (sem inscritos)" onClick={() => duplicate(ev)}><Copy className="size-4" /></IconAction>
                     <IconAction label="Excluir" danger disabled={!can('events:delete')} onClick={() => remove(ev)}><Trash2 className="size-4" /></IconAction>
                   </RowActions>
                 </Td>
@@ -236,9 +248,14 @@ export default function AdminEvents() {
 
       <AttendeesDrawer event={attendees} onClose={() => setAttendees(null)} />
 
-      <Modal open={!!editing} onClose={() => setEditing(null)} side title={isNew ? 'Novo evento' : 'Editar evento'} footer={<><Button variant="ghost" onClick={() => setEditing(null)}>Cancelar</Button><Button loading={saving} onClick={save}>{isNew ? 'Criar evento' : 'Salvar alterações'}</Button></>}>
+      <Modal open={!!editing} onClose={() => setEditing(null)} side title={copiedFrom ? 'Duplicar evento' : isNew ? 'Novo evento' : 'Editar evento'} footer={<><Button variant="ghost" onClick={() => setEditing(null)}>Cancelar</Button><Button loading={saving} onClick={save}>{isNew ? 'Criar evento' : 'Salvar alterações'}</Button></>}>
         {editing && (
           <div className="space-y-5">
+            {copiedFrom && (
+              <p className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-[13px] leading-relaxed">
+                Cópia de <strong>{copiedFrom}</strong>: programação, palestrantes, local, apoiadores e anexos foram copiados. <strong>Inscritos, presenças e certificados não</strong> (os certificados começam desligados e ganham um código novo ao serem ativados). Confira as datas e o nome; nada é salvo até você clicar em Criar evento.
+              </p>
+            )}
             <Field label="Nome do evento" required error={e('title')}>{(id) => <Input id={id} value={editing.title} onChange={(x) => set('title', x.target.value)} />}</Field>
             <Field label="Descrição curta" required error={e('summary')}>{(id) => <Textarea id={id} value={editing.summary} onChange={(x) => set('summary', x.target.value)} className="min-h-16" />}</Field>
             <Field label="Descrição detalhada" hint="Separe parágrafos com uma linha em branco.">{(id) => <Textarea id={id} value={editing.description} onChange={(x) => set('description', x.target.value)} className="min-h-32" />}</Field>

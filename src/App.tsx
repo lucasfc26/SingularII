@@ -22,6 +22,8 @@ const ForgotPassword = lazy(() => import('@/pages/Auth').then((m) => ({ default:
 const ResetPassword = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.ResetPassword })));
 const PublicProfile = lazy(() => import('@/pages/PublicProfile'));
 const StaticPage = lazy(() => import('@/pages/StaticPage'));
+const PrivacyPolicy = lazy(() => import('@/pages/legal/PrivacyPolicy'));
+const TermsOfUse = lazy(() => import('@/pages/legal/TermsOfUse'));
 const Unsubscribe = lazy(() => import('@/pages/Unsubscribe'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
@@ -73,8 +75,8 @@ const router = createBrowserRouter([
       { path: '/newsletter/cancelar', element: <Unsubscribe /> },
       { path: '/sobre', element: <StaticPage page="sobre" /> },
       { path: '/contato', element: <StaticPage page="contato" /> },
-      { path: '/privacidade', element: <StaticPage page="privacidade" /> },
-      { path: '/termos', element: <StaticPage page="termos" /> },
+      { path: '/privacidade', element: <PrivacyPolicy /> },
+      { path: '/termos', element: <TermsOfUse /> },
       { path: '*', element: <NotFound /> },
     ],
   },

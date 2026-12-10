@@ -87,7 +87,11 @@ describe('certificates', () => {
     await db.registrations.update(reg.id, { attended: true });
     const cert = await certificatesService.claim(ev.certificateCode!.toLowerCase(), user);
     expect(cert).toMatchObject({ participantName: 'Ana Teste', hours: 4, eventTitle: ev.title, speakers: ev.speakers.map((s) => s.name) });
-    expect(await certificatesService.verify(cert.verificationCode)).toMatchObject({ id: cert.id });
+    const checked = await certificatesService.verify(cert.verificationCode);
+    expect(checked).toMatchObject({ id: cert.id });
+    // public check: no e-mail or internal ids, same as the API
+    expect(checked).not.toHaveProperty('participantEmail');
+    expect(checked).not.toHaveProperty('registrationId');
     // claiming twice returns the same certificate instead of duplicating
     expect((await certificatesService.claim(ev.certificateCode!, user)).id).toBe(cert.id);
   });

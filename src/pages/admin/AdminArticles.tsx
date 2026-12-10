@@ -15,9 +15,10 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Form';
 import { Segmented } from '@/components/ui/Misc';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
-import { formatCompact, formatDate, uid } from '@/utils/format';
+import { formatCompact, formatDate } from '@/utils/format';
 import { isAdminRole } from '@/utils/permissions';
 import { LevelBadges } from '@/components/content/LevelBadges';
+import { duplicateArticle } from '@/utils/duplicate';
 
 export default function AdminArticles() {
   const { getProfile } = useProfiles();
@@ -46,9 +47,12 @@ export default function AdminArticles() {
     }
   };
   const duplicate = async (a: Article) => {
-    const copy = { ...a, id: uid('art'), slug: `${a.slug}-copia-${Date.now().toString(36)}`, title: `${a.title} (cópia)`, status: 'draft' as const, featured: false, featuredOrder: undefined, views: 0 };
-    await articlesService.create(copy);
-    toast({ title: 'Cópia criada como rascunho' });
+    try {
+      await articlesService.create(duplicateArticle(a));
+      toast({ title: 'Cópia criada como rascunho', description: 'Só o conteúdo foi copiado; visualizações e comentários ficam no original.' });
+    } catch (e) {
+      toast({ title: 'Não foi possível duplicar', description: (e as Error).message, variant: 'error' });
+    }
   };
   const toggleFeatured = async (a: Article) => {
     await articlesService.update(a.id, { featured: !a.featured, featuredOrder: a.featured ? undefined : 999 });

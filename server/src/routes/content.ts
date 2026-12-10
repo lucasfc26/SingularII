@@ -64,7 +64,7 @@ export const eventsRouter = resource({
   perms: { create: 'events:manage', update: 'events:manage', remove: 'events:delete' },
   owned: true,
   // certificate code and counters are managed by dedicated endpoints
-  protect: ['certificateCode', 'registeredCount'],
+  protect: ['certificateCode', 'registeredCount', 'views'],
   beforeWrite: async (data) => {
     if (typeof data.workloadHours === 'number' && (data.workloadHours < 0 || data.workloadHours > 1000)) throw new HttpError(400, 'Carga horária inválida.');
     if ('speakers' in data) await linkSpeakers(data);

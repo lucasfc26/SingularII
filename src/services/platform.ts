@@ -12,6 +12,7 @@ import { byDate } from './query';
 import { ALL_FEATURES, defaultFeatures, FEATURES, can, type FeatureDef } from '@/utils/permissions';
 import { compressImage, readFileAsDataURL } from '@/utils/files';
 import { uid } from '@/utils/format';
+import { allowed } from '@/utils/consent';
 
 const isLive = (x: { status: string; publishedAt: string }) =>
   x.status === 'published' || (x.status === 'scheduled' && new Date(x.publishedAt) <= new Date());
@@ -245,7 +246,8 @@ export const viewsService = {
   /** Count one view per page load (the server also ignores repeats for 30 min). */
   async track(kind: CommentTarget, id: string) {
     const key = `${kind}:${id}`;
-    if (counted.has(key)) return;
+    // anonymous statistics: only with consent (Preferências de cookies)
+    if (counted.has(key) || !allowed('statistics')) return;
     counted.add(key);
     try {
       if (API_MODE) {

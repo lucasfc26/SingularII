@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Mail } from 'lucide-react';
 import { useSiteSettings } from '@/contexts/SettingsContext';
 
-type PageKey = 'sobre' | 'contato' | 'privacidade' | 'termos';
+type PageKey = 'sobre' | 'contato';
 
 type Emails = ReturnType<typeof useSiteSettings>['email'];
 
@@ -28,26 +28,6 @@ const PAGES = (email: Emails): Record<PageKey, { eyebrow: string; title: string;
       ['Redação', `${email('editorial')} — sugestões de temas, entrevistas e correções.`],
       ['Eventos', `${email('events')} — propostas de palestras, observações e parcerias com escolas.`],
       ['Imprensa e institucional', email('press')],
-    ],
-  },
-  privacidade: {
-    eyebrow: 'Documento',
-    title: 'Política de privacidade',
-    intro: 'Esta é uma versão demonstrativa. Coletamos apenas os dados necessários para oferecer nossos serviços, em conformidade com a LGPD (Lei nº 13.709/2018).',
-    sections: [
-      ['Dados coletados', 'Nome e e-mail ao criar conta, se inscrever em eventos ou na newsletter. Interesses temáticos são opcionais e usados apenas para personalizar recomendações.'],
-      ['Uso dos dados', 'Enviar confirmações de inscrição, lembretes de eventos e a newsletter, quando autorizada. Nunca vendemos ou compartilhamos dados com terceiros para fins publicitários.'],
-      ['Seus direitos', `Você pode solicitar acesso, correção ou exclusão dos seus dados a qualquer momento pelo e-mail ${email('privacy')}.`],
-    ],
-  },
-  termos: {
-    eyebrow: 'Documento',
-    title: 'Termos de uso',
-    intro: 'Versão demonstrativa dos termos que regem o uso da plataforma SingularII.',
-    sections: [
-      ['Conteúdo', 'Os textos publicados podem ser compartilhados com atribuição e link para a fonte. Imagens seguem as condições de uso de suas instituições de origem.'],
-      ['Eventos', 'Inscrições são pessoais. Em eventos com vagas limitadas, pedimos que cancele a inscrição caso não possa comparecer, liberando a vaga para outra pessoa.'],
-      ['Conduta', 'Esperamos respeito em todos os espaços da comunidade, presenciais e online. Condutas abusivas resultam em suspensão da conta.'],
     ],
   },
 });

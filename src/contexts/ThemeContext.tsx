@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { allowed } from '@/utils/consent';
 
 export type Theme = 'dark' | 'light';
 interface ThemeCtx {
@@ -18,7 +19,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute('data-theme', theme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#05060A' : '#F5F7FC');
     try {
-      localStorage.setItem(KEY, theme);
+      // the theme is a "preferences" item: only remembered with consent
+      if (allowed('preferences')) localStorage.setItem(KEY, theme);
     } catch {
       /* noop */
     }

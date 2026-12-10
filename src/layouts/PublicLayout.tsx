@@ -9,6 +9,7 @@ import { useSiteSettings } from '@/contexts/SettingsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { isStaff } from '@/utils/permissions';
 import { MaintenancePage } from '@/pages/Maintenance';
+import { CookieConsent } from '@/components/legal/CookieConsent';
 
 /** Pages visitors can still open during maintenance (the team signs in through them). */
 const OPEN_DURING_MAINTENANCE = ['/login', '/esqueci-senha', '/redefinir-senha', '/verificar-email', '/newsletter/cancelar'];
@@ -53,6 +54,7 @@ export function PublicLayout() {
         </motion.main>
       </AnimatePresence>
       <Footer />
+      <CookieConsent />
     </div>
   );
 }

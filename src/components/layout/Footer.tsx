@@ -6,6 +6,7 @@ import { NewsletterForm } from '../home/NewsletterForm';
 import { categories } from '@/data/taxonomy';
 import { NAV } from './Header';
 import { useSiteSettings } from '@/contexts/SettingsContext';
+import { openConsentPreferences } from '@/utils/consent';
 
 const social = [
   { label: 'YouTube', href: 'https://www.youtube.com/', icon: Youtube },
@@ -86,9 +87,10 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} SingularII · {INSTITUTION.sector} da {INSTITUTION.name} ({INSTITUTION.shortName}), {INSTITUTION.city}/{INSTITUTION.state}. Imagens: NASA Image and Video Library (domínio público).
           </p>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link to="/privacidade" className="transition hover:text-fg">Política de privacidade</Link>
             <Link to="/termos" className="transition hover:text-fg">Termos de uso</Link>
+            <button type="button" onClick={openConsentPreferences} className="transition hover:text-fg">Preferências de cookies</button>
           </div>
         </div>
       </div>

@@ -31,8 +31,8 @@ Portas e segredos ficam em `.env` (veja `.env.example`). Em produção, defina `
 ### Testes
 
 ```bash
-docker compose --profile test run --rm api-test   # backend: 143 testes (unitários + integração/regressão)
-docker compose --profile test run --rm web-test   # frontend: 60 testes (unitários + regressão da camada de dados)
+docker compose --profile test run --rm api-test   # backend: 144 testes (unitários + integração/regressão)
+docker compose --profile test run --rm web-test   # frontend: 67 testes (unitários + regressão da camada de dados)
 ```
 
 Os testes de integração rodam contra um PostgreSQL real e recriam os dados a cada arquivo. Eles só aceitam bancos com "test" no nome.
@@ -90,6 +90,16 @@ As páginas do painel e as ações ficam nas tabelas `Feature` e `RoleFeature`. 
 ## Comentários
 
 Exigem conta. A pessoa pode excluir os próprios comentários. **Painel → Comentários** lista tudo, com busca, e permite ocultar (some do site sem apagar) ou excluir. O e-mail de quem comenta nunca é público.
+
+## Duplicar conteúdo
+
+Artigos e notícias têm o botão **Duplicar**, que cria uma cópia em rascunho. Em eventos, **Duplicar (sem inscritos)** abre o formulário já preenchido: só o conteúdo é copiado (programação, palestrantes, local, apoiadores, anexos). Inscritos, presenças, certificados, visualizações e comentários ficam no original, e a API ignora esses campos mesmo que sejam enviados.
+
+## Cookies e documentos legais
+
+- O site não usa cookies de publicidade nem rastreadores. O aviso de cookies separa **necessários** (login), **preferências** (tema) e **estatísticas** (contagem anônima de visualizações); os opcionais só funcionam depois de aceitos. O link "Preferências de cookies" no rodapé reabre a escolha.
+- `/privacidade` e `/termos` descrevem o que a plataforma realmente faz e usam os e-mails de Configurações. Revise os textos com o jurídico da instituição antes de publicar.
+- A verificação pública de certificados mostra só o que está impresso (nome, evento, data, carga horária), nunca o e-mail do participante.
 
 ## Números do site
 

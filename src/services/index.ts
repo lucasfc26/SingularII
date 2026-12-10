@@ -320,7 +320,11 @@ export const certificatesService = {
   async verify(code: string) {
     if (API_MODE) return request<Certificate>(`/certificates/verify/${encodeURIComponent(code)}`);
     const norm = code.trim().toUpperCase();
-    return db.certificates.find((c) => c.id === code || c.verificationCode.toUpperCase() === norm);
+    const cert = await db.certificates.find((c) => c.id === code || c.verificationCode.toUpperCase() === norm);
+    if (!cert) return cert;
+    // same as the API: the public check never reveals the e-mail or ids
+    const { participantEmail: _e, userId: _u, registrationId: _r, ...printed } = cert;
+    return printed as Certificate;
   },
   async revoke(id: string) {
     if (API_MODE) {
