@@ -10,11 +10,13 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { ConfirmProvider } from '@/contexts/ConfirmContext';
 import { TaxonomyProvider } from '@/contexts/TaxonomyContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <AuthProvider>
+        <SettingsProvider>
         <TaxonomyProvider>
           <ToastProvider>
             <ConfirmProvider>
@@ -22,6 +24,7 @@ createRoot(document.getElementById('root')!).render(
             </ConfirmProvider>
           </ToastProvider>
         </TaxonomyProvider>
+        </SettingsProvider>
       </AuthProvider>
     </ThemeProvider>
   </StrictMode>,

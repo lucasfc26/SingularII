@@ -1,0 +1,238 @@
+import express, { Router, type Request } from 'express';
+import { createReadStream } from 'node:fs';
+import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
+import { extname, join, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { prisma } from '../db.js';
+import { env } from '../env.js';
+import { ah, forbidden, HttpError, notFound } from '../lib/errors.js';
+import { requireAuth, requirePerm } from '../lib/auth.js';
+import { ALL_FEATURES, can, featuresOf, LOCKED_FOR_SUPERADMIN, loadGrants, ROLES } from '../lib/permissions.js';
+import { createLimiter } from '../lib/rateLimit.js';
+import { getSettings } from '../lib/settings.js';
+import { liveWhere } from '../lib/domain.js';
+import { clean } from '../lib/serialize.js';
+import { dashboardStats, publicStats } from '../lib/stats.js';
+
+const limited = (max: number, windowMs: number, message: string) => {
+  const hit = createLimiter(max, windowMs);
+  return (req: Request, key = '') => {
+    if (env.nodeEnv === 'test') return;
+    const r = hit(`${req.ip}|${req.user?.id ?? ''}|${key}`);
+    if (!r.ok) throw new HttpError(429, message);
+  };
+};
+
+/* ================================================================ features */
+export const featuresRouter = Router();
+
+/** What the signed-in person may see in the panel (sidebar is built from this). */
+featuresRouter.get('/mine', ah(async (req, res) => {
+  const user = requireAuth(req);
+  const granted = new Set(featuresOf(user.role));
+  const pages = await prisma.feature.findMany({ where: { kind: 'page', key: { in: [...granted] } }, orderBy: { position: 'asc' } });
+  res.json({ role: user.role, permissions: [...granted], pages: pages.map((p) => ({ key: p.key, label: p.label, path: p.path, icon: p.icon })) });
+}));
+
+/** Full matrix (superadmin): every feature and the roles that have it. */
+featuresRouter.get('/', ah(async (req, res) => {
+  requirePerm(req, 'admins:manage');
+  const [features, grants] = await Promise.all([prisma.feature.findMany({ orderBy: { position: 'asc' } }), prisma.roleFeature.findMany()]);
+  res.json({
+    roles: ROLES,
+    locked: { superadmin: ALL_FEATURES, leitor: [] },
+    features: features.map((f) => ({ ...clean(f), roles: grants.filter((g) => g.featureKey === f.key).map((g) => g.role) })),
+  });
+}));
+
+/** Replace the features of a role. The superadmin keeps everything. */
+featuresRouter.put('/roles/:role', ah(async (req, res) => {
+  requirePerm(req, 'admins:manage');
+  const role = req.params.role!;
+  if (!(ROLES as string[]).includes(role)) throw new HttpError(400, 'Papel inválido.');
+  if (role === 'superadmin') throw new HttpError(400, 'O superadministrador sempre tem todas as funcionalidades.');
+  const { features } = z.object({ features: z.array(z.string()).max(200) }).parse(req.body);
+  const unknown = features.filter((f) => !ALL_FEATURES.includes(f));
+  if (unknown.length) throw new HttpError(400, `Funcionalidade desconhecida: ${unknown.join(', ')}`);
+  if (role === 'leitor' && features.some((f) => f.startsWith('page:') || LOCKED_FOR_SUPERADMIN.includes(f))) throw new HttpError(400, 'Leitores não acessam o painel.');
+  await prisma.$transaction([
+    prisma.roleFeature.deleteMany({ where: { role } }),
+    prisma.roleFeature.createMany({ data: [...new Set(features)].map((featureKey) => ({ role, featureKey })) }),
+  ]);
+  await loadGrants(prisma);
+  res.json({ role, features: featuresOf(role) });
+}));
+
+
+/* ================================================================ comments */
+export const commentsRouter = Router();
+const TARGETS = ['article', 'news', 'event'] as const;
+type Target = (typeof TARGETS)[number];
+
+async function findTarget(type: Target, id: string) {
+  if (type === 'article') return prisma.article.findFirst({ where: { id, ...liveWhere() }, select: { id: true, title: true, slug: true, allowComments: true, createdById: true } });
+  if (type === 'news') return prisma.news.findFirst({ where: { id, ...liveWhere() }, select: { id: true, title: true, slug: true, allowComments: true, createdById: true } });
+  return prisma.event.findUnique({ where: { id }, select: { id: true, title: true, slug: true, allowComments: true, createdById: true } });
+}
+
+const author = { select: { id: true, name: true, hue: true, avatar: true } } as const;
+const commentLimit = limited(6, 60_000, 'Você está comentando rápido demais. Aguarde um minuto.');
+
+/** Public list for one article/news/event, and whether new comments are accepted. */
+commentsRouter.get('/', ah(async (req, res) => {
+  const q = z.object({ type: z.enum(TARGETS), id: z.string().min(1) }).parse(req.query);
+  const [settings, target] = await Promise.all([getSettings(), findTarget(q.type, q.id)]);
+  if (!target) throw notFound();
+  const rows = await prisma.comment.findMany({ where: { targetType: q.type, targetId: q.id, status: 'visible' }, orderBy: { createdAt: 'asc' }, include: { user: author }, take: 500 });
+  const moderator = can(req.user?.role, 'comments:moderate');
+  res.json({
+    enabled: !!settings?.commentsEnabled && target.allowComments,
+    globalEnabled: !!settings?.commentsEnabled,
+    itemEnabled: target.allowComments,
+    items: rows.map((c) => ({ id: c.id, body: c.body, createdAt: c.createdAt, user: c.user, canDelete: moderator || c.userId === req.user?.id })),
+  });
+}));
+
+commentsRouter.post('/', ah(async (req, res) => {
+  const user = requireAuth(req);
+  const input = z.object({ type: z.enum(TARGETS), id: z.string().min(1), body: z.string().trim().min(2, 'Escreva um comentário.').max(2000, 'Use até 2000 caracteres.') }).parse(req.body);
+  const [settings, target] = await Promise.all([getSettings(), findTarget(input.type, input.id)]);
+  if (!target) throw notFound();
+  if (!settings?.commentsEnabled) throw new HttpError(403, 'Os comentários estão desativados na plataforma.', 'COMMENTS_DISABLED');
+  if (!target.allowComments) throw new HttpError(403, 'Os comentários estão desativados para este conteúdo.', 'COMMENTS_DISABLED');
+  if (env.emailVerificationRequired) {
+    const u = await prisma.user.findUnique({ where: { id: user.id }, select: { emailVerifiedAt: true } });
+    if (!u?.emailVerifiedAt) throw new HttpError(403, 'Confirme seu e-mail para comentar.', 'EMAIL_NOT_VERIFIED');
+  }
+  commentLimit(req);
+  const c = await prisma.comment.create({ data: { targetType: input.type, targetId: input.id, userId: user.id, body: input.body }, include: { user: author } });
+  res.status(201).json({ id: c.id, body: c.body, createdAt: c.createdAt, user: c.user, canDelete: true });
+}));
+
+/** Moderation list: every comment with the title of what it refers to. */
+commentsRouter.get('/moderation', ah(async (req, res) => {
+  requirePerm(req, 'comments:moderate');
+  const q = z.object({ status: z.enum(['visible', 'hidden', 'all']).default('all'), q: z.string().optional() }).parse(req.query);
+  const rows = await prisma.comment.findMany({
+    where: { ...(q.status !== 'all' && { status: q.status }), ...(q.q && { body: { contains: q.q, mode: 'insensitive' as const } }) },
+    orderBy: { createdAt: 'desc' },
+    include: { user: { select: { id: true, name: true, email: true, hue: true, avatar: true } } },
+    take: 300,
+  });
+  const ids = (t: Target) => [...new Set(rows.filter((r) => r.targetType === t).map((r) => r.targetId))];
+  const [a, n, e] = await Promise.all([
+    prisma.article.findMany({ where: { id: { in: ids('article') } }, select: { id: true, title: true, slug: true } }),
+    prisma.news.findMany({ where: { id: { in: ids('news') } }, select: { id: true, title: true, slug: true } }),
+    prisma.event.findMany({ where: { id: { in: ids('event') } }, select: { id: true, title: true, slug: true } }),
+  ]);
+  const titles = new Map([...a.map((x) => [`article:${x.id}`, x]), ...n.map((x) => [`news:${x.id}`, x]), ...e.map((x) => [`event:${x.id}`, x])] as [string, { title: string; slug: string }][]);
+  res.json(rows.map((r) => ({ ...clean(r), target: titles.get(`${r.targetType}:${r.targetId}`) ?? null })));
+}));
+
+commentsRouter.patch('/:id', ah(async (req, res) => {
+  requirePerm(req, 'comments:moderate');
+  const { status } = z.object({ status: z.enum(['visible', 'hidden']) }).parse(req.body);
+  res.json(clean(await prisma.comment.update({ where: { id: req.params.id }, data: { status } })));
+}));
+
+commentsRouter.delete('/:id', ah(async (req, res) => {
+  const user = requireAuth(req);
+  const c = await prisma.comment.findUnique({ where: { id: req.params.id } });
+  if (!c) throw notFound();
+  if (c.userId !== user.id && !can(user.role, 'comments:moderate')) throw forbidden('Você só pode excluir os seus comentários.');
+  await prisma.comment.delete({ where: { id: c.id } });
+  res.status(204).end();
+}));
+
+/* ================================================================ uploads */
+export const uploadsRouter = Router();
+const uploadDir = resolve(env.uploadDir);
+// types the browser would run as a page: always downloaded, never shown inline
+const ACTIVE = /^(text\/html|application\/xhtml|image\/svg|text\/xml|application\/xml|application\/javascript|text\/javascript)/i;
+const INLINE = /^(image\/(png|jpe?g|gif|webp|avif)|video\/|audio\/|application\/pdf)/i;
+
+uploadsRouter.post('/', express.raw({ type: () => true, limit: `${env.uploadMaxMb}mb` }), ah(async (req, res) => {
+  const user = requirePerm(req, 'media:upload');
+  const body = req.body as Buffer;
+  if (!Buffer.isBuffer(body) || body.length === 0) throw new HttpError(400, 'Envie o arquivo no corpo da requisição.');
+  const name = decodeURIComponent(String(req.headers['x-file-name'] ?? 'arquivo')).replace(/[\\/\u0000-\u001f]/g, '_').slice(0, 200) || 'arquivo';
+  const mime = String(req.headers['content-type'] ?? 'application/octet-stream').split(';')[0]!.slice(0, 120);
+  const ext = extname(name).toLowerCase().replace(/[^.a-z0-9]/g, '').slice(0, 10);
+  const id = randomUUID();
+  const day = new Date().toISOString().slice(0, 7);
+  await mkdir(join(uploadDir, day), { recursive: true });
+  const rel = `${day}/${id}${ext}`;
+  await writeFile(join(uploadDir, rel), body);
+  const f = await prisma.storedFile.create({ data: { id, name, mime, size: body.length, path: rel, createdById: user.id } });
+  res.status(201).json({ id: f.id, name: f.name, mime: f.mime, size: f.size, url: `/api/uploads/${f.id}` });
+}));
+
+uploadsRouter.get('/:id', ah(async (req, res) => {
+  const f = await prisma.storedFile.findUnique({ where: { id: req.params.id } });
+  if (!f) throw notFound();
+  const full = join(uploadDir, f.path);
+  if (!full.startsWith(uploadDir)) throw notFound();
+  const st = await stat(full).catch(() => null);
+  if (!st) throw notFound();
+  const inline = INLINE.test(f.mime) && !ACTIVE.test(f.mime);
+  res.setHeader('Content-Type', inline ? f.mime : ACTIVE.test(f.mime) ? 'application/octet-stream' : f.mime);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(f.name)}`);
+  // Range support so videos can be seeked
+  const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+  if (range && (range[1] || range[2])) {
+    const start = range[1] ? Number(range[1]) : Math.max(0, st.size - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), st.size - 1) : st.size - 1;
+    if (start >= st.size || start > end) return res.status(416).setHeader('Content-Range', `bytes */${st.size}`).end();
+    res.status(206).setHeader('Content-Range', `bytes ${start}-${end}/${st.size}`);
+    res.setHeader('Content-Length', String(end - start + 1));
+    return createReadStream(full, { start, end }).pipe(res);
+  }
+  res.setHeader('Content-Length', String(st.size));
+  createReadStream(full).pipe(res);
+}));
+
+uploadsRouter.delete('/:id', ah(async (req, res) => {
+  const user = requirePerm(req, 'media:delete');
+  const f = await prisma.storedFile.findUnique({ where: { id: req.params.id } });
+  if (!f) throw notFound();
+  if (f.createdById !== user.id && !can(user.role, 'settings:manage')) throw forbidden();
+  await rm(join(uploadDir, f.path), { force: true });
+  await prisma.storedFile.delete({ where: { id: f.id } });
+  res.status(204).end();
+}));
+
+/* ================================================================ views */
+export const viewsRouter = Router();
+const seen = createLimiter(1, 30 * 60_000);
+
+/** Count a page view (once per visitor and item every 30 min). */
+viewsRouter.post('/', ah(async (req, res) => {
+  const { kind, id } = z.object({ kind: z.enum(TARGETS), id: z.string().min(1).max(64) }).parse(req.body);
+  if (env.nodeEnv !== 'test' && !seen(`${req.ip}|${kind}|${id}`).ok) return res.json({ counted: false });
+  const day = new Date(new Date().toISOString().slice(0, 10));
+  const delegate = { article: prisma.article, news: prisma.news, event: prisma.event }[kind] as unknown as { updateMany(a: unknown): Promise<{ count: number }> };
+  const { count } = await delegate.updateMany({ where: { id }, data: { views: { increment: 1 } } });
+  if (!count) throw notFound();
+  await prisma.dailyView.upsert({ where: { day_kind_targetId: { day, kind, targetId: id } }, create: { day, kind, targetId: id, count: 1 }, update: { count: { increment: 1 } } });
+  res.json({ counted: true });
+}));
+
+/* ================================================================ stats */
+export const statsRouter = Router();
+let pubCache: { at: number; value: Awaited<ReturnType<typeof publicStats>> } | null = null;
+
+/** Site numbers (public, cached for 1 minute). */
+statsRouter.get('/public', ah(async (_req, res) => {
+  if (!pubCache || Date.now() - pubCache.at > 60_000 || env.nodeEnv === 'test') pubCache = { at: Date.now(), value: await publicStats() };
+  res.json(pubCache.value);
+}));
+
+statsRouter.get('/dashboard', ah(async (req, res) => {
+  requirePerm(req, 'dashboard:view');
+  res.json(await dashboardStats());
+}));

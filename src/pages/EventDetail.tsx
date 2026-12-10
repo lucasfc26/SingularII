@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useProfiles } from '@/hooks/useTaxonomy';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
 import { AttachmentList } from '@/components/content/Downloads';
@@ -23,14 +25,21 @@ import { EASE } from '@/animations/variants';
 import NotFound from './NotFound';
 import { LevelBadges } from '@/components/content/LevelBadges';
 import { formatHours, eventHours } from '@/utils/certificates';
+import { Comments } from '@/components/content/Comments';
+import { viewsService } from '@/services/platform';
 
 export default function EventDetail() {
+  const regsOn = useSiteSettings().settings.registrationsEnabled;
+  const { getProfile } = useProfiles();
   const { slug = '' } = useParams();
   const { user } = useAuth();
   const confirm = useConfirm();
   const toast = useToast();
   const [mode, setMode] = useState<'confirmed' | 'interested' | null>(null);
   const { data: event, loading, error, refetch } = useQuery(() => eventsService.getBySlug(slug), [slug], ['events']);
+  useEffect(() => {
+    if (event) viewsService.track('event', event.id);
+  }, [event?.id]);
   const regs = useQuery(() => (event ? eventsService.registrations(event.id) : Promise.resolve([] as Registration[])), [event?.id], ['registrations']);
   useDocumentTitle(event?.title);
 
@@ -106,16 +115,24 @@ export default function EventDetail() {
           <section aria-labelledby="palestrantes">
             <h2 id="palestrantes" className="mb-6 font-display text-2xl font-semibold">Palestrantes</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              {event.speakers.map((s) => (
-                <div key={s.id} className="panel flex items-center gap-4 p-4">
-                  <Avatar name={s.name} hue={s.hue} size={52} />
-                  <div>
-                    <p className="font-medium">{s.name}</p>
-                    <p className="text-sm text-muted">{s.role}</p>
-                    <p className="font-mono text-[11px] text-muted">{s.affiliation}</p>
-                  </div>
-                </div>
-              ))}
+              {event.speakers.map((s) => {
+                const p = s.profileId ? getProfile(s.profileId) : undefined;
+                const body = (
+                  <>
+                    <Avatar name={s.name} hue={s.hue} src={p?.avatar} size={52} />
+                    <div>
+                      <p className="font-medium transition group-hover:text-primary">{s.name}</p>
+                      <p className="text-sm text-muted">{s.role}</p>
+                      <p className="font-mono text-[11px] text-muted">{s.affiliation}</p>
+                    </div>
+                  </>
+                );
+                return p?.slug ? (
+                  <Link key={s.id} to={`/perfis/${p.slug}`} className="group panel flex items-center gap-4 p-4 transition hover:border-line-strong">{body}</Link>
+                ) : (
+                  <div key={s.id} className="panel flex items-center gap-4 p-4">{body}</div>
+                );
+              })}
             </div>
           </section>
 
@@ -165,6 +182,8 @@ export default function EventDetail() {
             <p className="mt-2 text-sm text-muted">{event.organizer.about}</p>
             <a href={`mailto:${event.organizer.contact}`} className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline"><Mail className="size-4" /> {event.organizer.contact}</a>
           </section>
+
+          <Comments type="event" id={event.id} />
         </div>
 
         <aside className="lg:-mt-24">
@@ -189,10 +208,11 @@ export default function EventDetail() {
               </div>
             ) : (
               <div className="space-y-2">
-                <Button className="w-full" size="lg" disabled={status !== 'open'} onClick={() => setMode('confirmed')}>
-                  {status === 'open' ? 'Participar do evento' : status === 'full' ? 'Evento lotado' : status === 'completed' ? 'Evento concluído' : 'Inscrições encerradas'}
+                <Button className="w-full" size="lg" disabled={status !== 'open' || !regsOn} onClick={() => setMode('confirmed')}>
+                  {!regsOn && status !== 'completed' ? 'Inscrições desativadas' : status === 'open' ? 'Participar do evento' : status === 'full' ? 'Evento lotado' : status === 'completed' ? 'Evento concluído' : 'Inscrições encerradas'}
                 </Button>
-                {status !== 'completed' && (
+                {!regsOn && status !== 'completed' && <p className="pt-1 text-center text-xs text-muted">As inscrições estão temporariamente desativadas pela organização.</p>}
+                {status !== 'completed' && regsOn && (
                   <Button className="w-full" variant="secondary" icon={<Star className={mine?.status === 'interested' ? 'size-4 fill-warning text-warning' : 'size-4'} />} disabled={mine?.status === 'interested'} onClick={() => setMode('interested')}>
                     {mine?.status === 'interested' ? 'Interesse registrado' : status === 'full' ? 'Entrar na lista de espera' : 'Tenho interesse'}
                   </Button>

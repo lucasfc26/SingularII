@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, Library, X } from 'lucide-react';
-import { compressImage, readFileAsDataURL } from '@/utils/files';
+import { readFileAsDataURL } from '@/utils/files';
 import { MediaPicker } from './MediaPicker';
 import { useToast } from '@/contexts/ToastContext';
 import { cn } from '@/utils/cn';
+import { storeFile, storeImage } from '@/services/platform';
 
 export function CoverField({ value, onChange, invalid, transparent }: { value: string; onChange: (v: string) => void; invalid?: boolean; transparent?: boolean }) {
   const [picker, setPicker] = useState(false);
@@ -14,8 +15,12 @@ export function CoverField({ value, onChange, invalid, transparent }: { value: s
     if (!f.type.startsWith('image/')) return toast({ title: 'Formato inválido', description: 'Envie JPG, PNG ou WebP.', variant: 'error' });
     if (f.size > 12 * 1024 * 1024) return toast({ title: 'Arquivo muito grande', description: 'O limite é 12 MB.', variant: 'error' });
     if (transparent && f.type === 'image/svg+xml') return onChange(await readFileAsDataURL(f));
-    const { dataUrl } = await compressImage(f, transparent ? 640 : 1400, 0.9, transparent ? 'image/png' : 'image/jpeg');
-    onChange(dataUrl);
+    try {
+      const { url } = await storeImage(f, transparent ? 640 : 1400, 0.9, transparent ? 'image/png' : 'image/jpeg');
+      onChange(url);
+    } catch (e) {
+      toast({ title: 'Não foi possível enviar a imagem', description: (e as Error).message, variant: 'error' });
+    }
   };
   return (
     <div>
@@ -115,7 +120,6 @@ export function ReferencesEditor({ value, onChange }: { value: { id: string; aut
 /* ------------------------------------------------------------------
    Attachments, external links and supporters (events / articles / news)
 ------------------------------------------------------------------- */
-const MAX_INLINE = 2 * 1024 * 1024; // files up to 2 MB are stored with the content
 
 export function AttachmentsEditor({ value, onChange }: { value: import('@/types').Attachment[]; onChange: (v: import('@/types').Attachment[]) => void }) {
   const file = useRef<HTMLInputElement>(null);
@@ -128,14 +132,13 @@ export function AttachmentsEditor({ value, onChange }: { value: import('@/types'
     setBusy(true);
     const next = [...value];
     for (const f of Array.from(files)) {
-      let src: string;
-      if (f.type.startsWith('image/')) src = (await compressImage(f)).dataUrl;
-      else if (f.size <= MAX_INLINE) src = await readFileAsDataURL(f);
-      else {
-        src = URL.createObjectURL(f);
-        toast({ title: `${f.name}: pré-visualização local`, description: 'Arquivos acima de 2 MB ficam disponíveis só nesta sessão. Para mantê-los, adicione um link (Drive, Zenodo, site da UFC…).', variant: 'warning' });
+      try {
+        // stored on the server (database record + disk), so it survives reloads
+        const stored = await storeFile(f);
+        next.push({ id: `att_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: f.name, url: stored.url, mime: stored.mime, size: stored.size });
+      } catch (e) {
+        toast({ title: `${f.name} não foi enviado`, description: (e as Error).message, variant: 'error' });
       }
-      next.push({ id: `att_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: f.name, url: src, mime: f.type, size: f.size });
     }
     onChange(next);
     setBusy(false);

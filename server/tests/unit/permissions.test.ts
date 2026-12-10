@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { can, canManage, isAdmin, ROLE_PERMISSIONS } from '../../src/lib/permissions.js';
+import { can, canManage, featuresOf, FEATURES, isAdmin, LOCKED_FOR_SUPERADMIN } from '../../src/lib/permissions.js';
 import { clean, pickFields } from '../../src/lib/serialize.js';
 
 describe('role permissions', () => {
@@ -16,9 +16,29 @@ describe('role permissions', () => {
   });
   it('editors can issue certificates, readers cannot do anything in the panel', () => {
     expect(can('editor', 'certificates:manage')).toBe(true);
-    expect(ROLE_PERMISSIONS.leitor).toEqual([]);
+    expect(featuresOf('leitor')).toEqual([]);
   });
   it('unknown roles have no permission', () => expect(can('hacker', 'content:create')).toBe(false));
+});
+
+describe('feature catalog', () => {
+  it('keys are unique and pages have a route and an icon', () => {
+    expect(new Set(FEATURES.map((f) => f.key)).size).toBe(FEATURES.length);
+    for (const f of FEATURES.filter((x) => x.kind === 'page')) {
+      expect(f.path).toMatch(/^\/admin/);
+      expect(f.icon).toBeTruthy();
+    }
+  });
+  it('the superadmin has every feature, including the ones that cannot be removed', () => {
+    expect(featuresOf('superadmin')).toHaveLength(FEATURES.length);
+    for (const k of LOCKED_FOR_SUPERADMIN) expect(can('superadmin', k)).toBe(true);
+  });
+  it('defaults: colaborador sees only content pages, never settings or users', () => {
+    expect(can('colaborador', 'page:articles')).toBe(true);
+    expect(can('colaborador', 'page:settings')).toBe(false);
+    expect(can('colaborador', 'page:users')).toBe(false);
+    expect(can('colaborador', 'content:publish')).toBe(false);
+  });
 });
 
 describe('canManage (ownership)', () => {

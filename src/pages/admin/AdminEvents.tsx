@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Award, Download, ExternalLink, Pencil, Plus, Search, Trash2, UserCheck, Users, X } from 'lucide-react';
+import { Award, Download, ExternalLink, Pencil, Plus, Search, Trash2, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import type { Certificate, EventItem, EventStatus, Registration, Speaker } from '@/types';
 import { certificatesService, eventsService, eventStatus, supportersService } from '@/services';
 import { CertificatesPanel } from '@/components/admin/CertificatesPanel';
+import { ProfileEditor } from '@/components/admin/ProfileEditor';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { LevelPicker, TopicChips } from '@/components/admin/TaxonomyPickers';
 import { isAdminRole } from '@/utils/permissions';
 import { Link } from 'react-router-dom';
@@ -16,11 +18,12 @@ import { AttachmentsEditor, CoverField, LinksEditor, SupporterPicker, TagInput }
 import { CapacityBar, EVENT_TYPE_LABEL, EventStatusBadge, MODALITY_LABEL, STATUS_META } from '@/components/content/Cards';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Field, Input, Select, Textarea } from '@/components/ui/Form';
+import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
 import { Avatar } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { downloadFile, toCSV } from '@/utils/files';
 import { formatDate, formatTime, fromLocalInput, slugify, toLocalInput, uid } from '@/utils/format';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 const blank = (): EventItem => ({
   id: uid('ev'), slug: '', title: '', summary: '', description: '', cover: '', type: 'palestra', modality: 'presencial',
@@ -101,6 +104,10 @@ function AttendeesDrawer({ event, onClose }: { event: EventItem | null; onClose:
 }
 
 export default function AdminEvents() {
+  const { settings } = useSiteSettings();
+  const { profiles, getProfile } = useProfiles();
+  // index of the speaker row waiting for a new profile (-1 = add a new row)
+  const [newProfileFor, setNewProfileFor] = useState<number | null>(null);
   useDocumentTitle('Gerenciar eventos');
   const { can, user, role } = useAuth();
   const mine = isAdminRole(role) ? undefined : user?.id;
@@ -135,6 +142,7 @@ export default function AdminEvents() {
         stream: editing.modality !== 'presencial' && !editing.streamUrl?.trim() ? 'Informe o link da transmissão.' : undefined,
         capacity: editing.capacity < 1 ? 'Defina ao menos 1 vaga.' : undefined,
         cover: !editing.cover ? 'Escolha uma imagem de capa.' : undefined,
+        speakers: editing.speakers.some((s) => !s.profileId) ? 'Escolha o perfil de cada palestrante (ou crie um novo).' : undefined,
       }
     : {};
 
@@ -167,6 +175,11 @@ export default function AdminEvents() {
   };
 
   const setSpeaker = (i: number, patch: Partial<Speaker>) => editing && set('speakers', editing.speakers.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  /** Copy name/affiliation from the chosen public profile (kept in sync by the API). */
+  const pickSpeakerProfile = (i: number, profileId: string) => {
+    const p = profiles.find((x) => x.id === profileId);
+    setSpeaker(i, p ? { profileId: p.id, name: p.name, role: p.role, affiliation: p.affiliation, hue: p.hue } : { profileId: undefined });
+  };
   const e = (k: keyof typeof errors) => (touched ? errors[k] : undefined);
 
   return (
@@ -258,19 +271,32 @@ export default function AdminEvents() {
             <div className="rounded-xl border border-line p-4">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-[13px] font-medium">Palestrantes</p>
-                <Button size="sm" variant="secondary" onClick={() => set('speakers', [...editing.speakers, { id: uid('sp'), name: '', role: '', affiliation: '', hue: '#6C8CFF' }])} icon={<Plus className="size-3.5" />}>Adicionar</Button>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="ghost" onClick={() => setNewProfileFor(-1)} icon={<UserPlus className="size-3.5" />}>Novo perfil</Button>
+                  <Button size="sm" variant="secondary" onClick={() => set('speakers', [...editing.speakers, { id: uid('sp'), name: '', role: '', affiliation: '', hue: '#6C8CFF' }])} icon={<Plus className="size-3.5" />}>Adicionar</Button>
+                </div>
               </div>
+              <p className="mb-3 text-xs text-muted">Cada palestrante tem um perfil público (foto, biografia e links). Escolha um perfil existente ou crie um novo.</p>
               {editing.speakers.length === 0 && <p className="text-xs text-muted">Nenhum palestrante adicionado.</p>}
               <div className="space-y-2">
                 {editing.speakers.map((s, i) => (
-                  <div key={s.id} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
-                    <Input value={s.name} placeholder="Nome" onChange={(x) => setSpeaker(i, { name: x.target.value })} className="h-8 text-xs" aria-label="Nome do palestrante" />
-                    <Input value={s.role} placeholder="Função" onChange={(x) => setSpeaker(i, { role: x.target.value })} className="h-8 text-xs" aria-label="Função" />
-                    <Input value={s.affiliation} placeholder="Instituição" onChange={(x) => setSpeaker(i, { affiliation: x.target.value })} className="h-8 text-xs" aria-label="Instituição" />
+                  <div key={s.id} className="grid grid-cols-[1fr_1fr_auto_auto] items-center gap-2">
+                    <Select value={s.profileId ?? ''} onChange={(x) => (x.target.value === '__new' ? setNewProfileFor(i) : pickSpeakerProfile(i, x.target.value))} className={`h-8 text-xs ${touched && !s.profileId ? "border-danger" : ""}`} aria-label="Perfil do palestrante">
+                      <option value="">{s.name ? `Escolha o perfil de ${s.name}…` : 'Escolha o perfil…'}</option>
+                      {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}{p.affiliation ? ` — ${p.affiliation}` : ''}</option>)}
+                      <option value="__new">+ Criar novo perfil…</option>
+                    </Select>
+                    <Input value={s.role} placeholder="Função neste evento (opcional)" onChange={(x) => setSpeaker(i, { role: x.target.value })} className="h-8 text-xs" aria-label="Função neste evento" />
+                    {s.profileId ? <Avatar name={s.name} hue={s.hue} src={getProfile(s.profileId).avatar} size={28} /> : <span className="size-7" />}
                     <button onClick={() => set('speakers', editing.speakers.filter((_, j) => j !== i))} className="px-1 text-muted hover:text-danger" aria-label="Remover palestrante"><X className="size-4" /></button>
                   </div>
                 ))}
               </div>
+              {e('speakers') && <p className="mt-2 text-xs text-danger">{e('speakers')}</p>}
+            </div>
+
+            <div className="rounded-xl border border-line p-4">
+              <Switch checked={editing.allowComments !== false} onChange={(v) => set('allowComments', v)} label="Permitir comentários" description={settings.commentsEnabled ? 'Leitores com conta podem comentar neste conteúdo.' : 'Os comentários estão desligados em Configurações; esta opção vale quando forem ligados.'} />
             </div>
 
             <div className="rounded-xl border border-line p-4">
@@ -349,6 +375,17 @@ export default function AdminEvents() {
           </div>
         )}
       </Modal>
+      <ProfileEditor
+        open={newProfileFor !== null}
+        onClose={() => setNewProfileFor(null)}
+        onSaved={(p) => {
+          if (!editing) return;
+          const sp = { profileId: p.id, name: p.name, role: p.role, affiliation: p.affiliation, hue: p.hue };
+          // -1: add a new speaker row with the profile just created
+          if (newProfileFor === -1 || newProfileFor === null) set('speakers', [...editing.speakers, { id: uid('sp'), ...sp }]);
+          else setSpeaker(newProfileFor, sp);
+        }}
+      />
     </>
   );
 }

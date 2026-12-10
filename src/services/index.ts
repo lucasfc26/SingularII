@@ -1,8 +1,11 @@
 import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
-  Topic, Level, Certificate,
+  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign,
 } from '@/types';
+import { authors as authorSeed } from '@/data/authors';
+import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
+import { assertPasswordRules, normalizeEmail, slugify } from './rules';
 import { supporters as supporterSeed } from '@/data/supporters';
 import { fileFamily } from '@/utils/files';
 import { articles as articleSeed, news as newsSeed, events as eventSeed } from '@/data/seed';
@@ -32,10 +35,21 @@ export const db = {
   topics: createCollection<Topic>('topics', topicSeed),
   levels: createCollection<Level>('levels', levelSeed),
   certificates: createCollection<Certificate>('certificates', []),
+  authors: createCollection<Author>('authors', authorSeed),
+  /** Demo mode only: salted password hashes and one-time e-mail secrets. */
+  credentials: createCollection<{ id: string; salt: string; hash: string }>('credentials', []),
+  authTokens: createCollection<DemoToken>('authTokens', []),
+  /** Demo mode only — in API mode these go through dedicated endpoints (services/platform.ts). */
+  comments: createCollection<StoredComment>('comments', []),
+  campaigns: createCollection<NewsletterCampaign>('campaigns', []),
+  roleFeatures: createCollection<{ id: Role; features: string[] }>('roleFeatures', []),
+  dailyViews: createCollection<{ id: string; day: string; kind: string; targetId: string; count: number }>('dailyViews', []),
   settings: createCollection<PlatformSettings>('settings', [
     {
       id: 'settings', name: 'SingularII', tagline: 'Observatório digital de divulgação científica',
-      contactEmail: 'contato@singularii.ciencia', defaultTheme: 'dark', registrationsEnabled: true,
+      contactEmail: 'contato@singularii.ciencia', editorialEmail: 'pautas@singularii.ciencia', eventsEmail: 'eventos@singularii.ciencia',
+      pressEmail: 'contato@singularii.ciencia', privacyEmail: 'privacidade@singularii.ciencia', maintenanceMessage: '',
+      defaultTheme: 'dark', registrationsEnabled: true,
       newsletterEnabled: true, commentsEnabled: false, maintenanceMode: false,
     },
   ]),
@@ -426,6 +440,100 @@ export const supportersService = {
 };
 
 /* ---------------- Users & auth ---------------- */
+export type { MailPreview } from './secrets';
+
+interface DemoToken {
+  id: string;
+  userId: string;
+  kind: 'verify' | 'reset';
+  salt: string;
+  hash: string;
+  expiresAt: string;
+  usedAt?: string;
+  attempts: number;
+  createdAt: string;
+}
+const TOKEN_TTL_MIN = { verify: 30, reset: 60 } as const;
+const MAX_ATTEMPTS = 5;
+const COOLDOWN_S = 60;
+const GENERIC_RESET = 'Se houver uma conta com este e-mail, enviamos uma senha temporária. Confira a caixa de entrada e o spam.';
+
+/** Result of the account e-mails. `preview` is the simulated e-mail (demo / dev without SMTP). */
+export interface MailResult {
+  message?: string;
+  preview?: MailPreview;
+}
+export interface RegisterResult extends MailResult {
+  user?: User;
+  verificationRequired: boolean;
+  email: string;
+}
+
+const findUserByEmail = (email: string) => db.users.snapshot().find((u) => u.email.toLowerCase() === normalizeEmail(email));
+
+/* demo-mode mirror of server/src/lib/accounts.ts */
+const demo = {
+  async setPassword(userId: string, password: string) {
+    const salt = crypto.randomUUID();
+    const row = { id: userId, salt, hash: await hashSecret(password, salt) };
+    if (db.credentials.snapshot().some((c) => c.id === userId)) await db.credentials.update(userId, row);
+    else await db.credentials.create(row);
+  },
+  async checkPassword(userId: string, password: string) {
+    const c = db.credentials.snapshot().find((x) => x.id === userId);
+    // demo accounts without a stored password keep the shared demo password
+    return c ? c.hash === (await hashSecret(password, c.salt)) : password === DEMO_PASSWORD;
+  },
+  active: (userId: string, kind: DemoToken['kind']) =>
+    db.authTokens.snapshot().filter((t) => t.userId === userId && t.kind === kind && !t.usedAt && new Date(t.expiresAt) > new Date()).sort(byDate((t) => t.createdAt))[0],
+  cooldown(userId: string, kind: DemoToken['kind']) {
+    const last = db.authTokens.snapshot().filter((t) => t.userId === userId && t.kind === kind).sort(byDate((t) => t.createdAt))[0];
+    const wait = last ? COOLDOWN_S - Math.floor((Date.now() - new Date(last.createdAt).getTime()) / 1000) : 0;
+    if (wait > 0) throw new ApiError(`Aguarde ${wait} s para pedir outro e-mail.`, 429, 'COOLDOWN');
+  },
+  async issue(userId: string, kind: DemoToken['kind'], secret: string) {
+    for (const t of db.authTokens.snapshot().filter((x) => x.userId === userId && x.kind === kind && !x.usedAt)) await db.authTokens.update(t.id, { usedAt: new Date().toISOString() });
+    const salt = crypto.randomUUID();
+    await db.authTokens.create({ id: uid('tok'), userId, kind, salt, hash: await hashSecret(secret, salt), expiresAt: new Date(Date.now() + TOKEN_TTL_MIN[kind] * 60_000).toISOString(), attempts: 0, createdAt: new Date().toISOString() });
+  },
+  async consume(userId: string, kind: DemoToken['kind'], secret: string) {
+    const t = demo.active(userId, kind);
+    if (!t) throw new ApiError(kind === 'verify' ? 'Código expirado ou inexistente. Peça um novo código.' : 'Senha temporária expirada ou inexistente. Peça uma nova em "Esqueci minha senha".', 400, 'TOKEN_EXPIRED');
+    if (t.attempts >= MAX_ATTEMPTS) throw new ApiError('Muitas tentativas erradas. Peça um novo e-mail.', 429, 'TOO_MANY_ATTEMPTS');
+    if (t.hash !== (await hashSecret(secret.trim(), t.salt))) {
+      await db.authTokens.update(t.id, { attempts: t.attempts + 1 });
+      throw new ApiError(kind === 'verify' ? 'Código incorreto.' : 'Senha temporária incorreta.', 400, 'TOKEN_INVALID');
+    }
+    await db.authTokens.update(t.id, { usedAt: new Date().toISOString() });
+  },
+  async matchesReset(userId: string, secret: string) {
+    const t = demo.active(userId, 'reset');
+    return !!t && t.hash === (await hashSecret(secret.trim(), t.salt));
+  },
+  async sendVerification(user: User, cooldown = true): Promise<MailPreview> {
+    if (cooldown) demo.cooldown(user.id, 'verify');
+    const code = numericCode();
+    await demo.issue(user.id, 'verify', code);
+    return { to: user.email, subject: `Seu código de verificação: ${code}`, text: `Olá, ${user.name}!\n\nUse o código ${code} para confirmar seu e-mail. Ele vale por 30 minutos.` };
+  },
+  async sendReset(user: User, invited = false, cooldown = true): Promise<MailPreview> {
+    if (cooldown) demo.cooldown(user.id, 'reset');
+    const temp = temporaryPassword();
+    await demo.issue(user.id, 'reset', temp);
+    const link = `${window.location.origin}/redefinir-senha?email=${encodeURIComponent(user.email)}`;
+    return {
+      to: user.email,
+      subject: invited ? 'Sua conta no SingularII' : 'Redefinição de senha do SingularII',
+      text: `Olá, ${user.name}!\n\n${invited ? 'Uma conta foi criada para você.' : 'Recebemos um pedido para redefinir sua senha.'}\n\nSenha temporária: ${temp}\n\nEla vale por 1 hora. Acesse: ${link}`,
+    };
+  },
+  assertCanManageUser(target: User) {
+    const role = session.get().role;
+    if (!isAdminRole(role)) throw new ApiError('Você não tem permissão para esta ação.', 403);
+    if (target.role !== 'leitor' && role !== 'superadmin' && target.id !== session.get().userId) throw new ApiError('Apenas o superadministrador gerencia contas da equipe.', 403);
+  },
+};
+
 export const usersService = {
   async list(params: { q?: string; role?: string; status?: string } = {}) {
     let items = await db.users.list();
@@ -434,8 +542,54 @@ export const usersService = {
     return items.filter((u) => matches(params.q, u.name, u.email, u.location)).sort(byDate((u) => u.createdAt));
   },
   get: (id: string) => db.users.get(id),
-  update: (id: string, patch: Partial<User>) => db.users.update(id, patch),
-  create: (u: User) => db.users.create(u),
+  async update(id: string, patch: Partial<User>) {
+    if (API_MODE) return db.users.update(id, patch);
+    const target = await db.users.get(id);
+    const me = session.get();
+    const self = me.userId === id;
+    if (!self) demo.assertCanManageUser(target);
+    const clean: Partial<User> = { ...patch };
+    if (!isAdminRole(me.role)) {
+      delete clean.email;
+      delete clean.role;
+      delete clean.status;
+    }
+    if (clean.email !== undefined) {
+      const email = normalizeEmail(clean.email);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new ApiError('Informe um e-mail válido.', 400);
+      if (email !== target.email && findUserByEmail(email)) throw new ApiError('Já existe uma conta com este e-mail.', 409);
+      clean.email = email;
+    }
+    if (clean.name !== undefined && clean.name.trim().length < 2) throw new ApiError('Informe um nome com ao menos 2 caracteres.', 400);
+    return db.users.update(id, clean);
+  },
+  /** Admin creates an account; without a password the person gets an invite with a temporary password. */
+  async create(input: { name: string; email: string; role: Role; sendInvite?: boolean }): Promise<User & MailResult> {
+    if (API_MODE) {
+      const u = await request<User & MailResult>('/users', { method: 'POST', body: { ...input, sendInvite: input.sendInvite ?? true } });
+      emitChange('users');
+      return u;
+    }
+    const role = session.get().role;
+    if (!isAdminRole(role)) throw new ApiError('Você não tem permissão para esta ação.', 403);
+    if (input.role !== 'leitor' && role !== 'superadmin') throw new ApiError('Apenas o superadministrador gerencia contas da equipe.', 403);
+    const email = normalizeEmail(input.email);
+    if (findUserByEmail(email)) throw new ApiError('Já existe uma conta com este e-mail.', 409);
+    const now = new Date().toISOString();
+    const user = await db.users.create({ id: uid('u'), name: input.name.trim(), email, role: input.role, status: 'pending', createdAt: now, lastSeenAt: now, interests: [], newsletter: false, hue: '#6C8CFF', emailVerifiedAt: now });
+    await demo.setPassword(user.id, temporaryPassword(24));
+    const preview = input.sendInvite === false ? undefined : await demo.sendReset(user, true, false);
+    return { ...user, preview };
+  },
+  /** Admin: e-mail a temporary password to someone. */
+  async sendPasswordReset(id: string): Promise<MailResult> {
+    if (API_MODE) return request<MailResult>(`/users/${id}/send-password-reset`, { method: 'POST' });
+    const target = await db.users.get(id);
+    demo.assertCanManageUser(target);
+    if (target.status === 'suspended') throw new ApiError('Reative a conta antes de enviar a redefinição.', 409);
+    const preview = await demo.sendReset(target, target.status === 'pending', false);
+    return { message: `Enviamos uma senha temporária para ${target.email}.`, preview };
+  },
   remove: (id: string) => db.users.remove(id),
 };
 
@@ -447,40 +601,169 @@ export const authService = {
       return r.user;
     }
     await delay(400, 800);
-    const user = db.users.snapshot().find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
-    if (!user || password !== DEMO_PASSWORD) throw new ApiError('E-mail ou senha incorretos.', 401);
+    const user = findUserByEmail(email);
+    if (!user) throw new ApiError('E-mail ou senha incorretos.', 401);
+    if (!(await demo.checkPassword(user.id, password))) {
+      if (await demo.matchesReset(user.id, password)) throw new ApiError('Esta é uma senha temporária: defina sua nova senha.', 409, 'PASSWORD_RESET_REQUIRED', { email: user.email });
+      throw new ApiError('E-mail ou senha incorretos.', 401);
+    }
     if (user.status === 'suspended') throw new ApiError('Esta conta está suspensa. Entre em contato com a equipe.', 403);
-    return user;
+    return db.users.update(user.id, { lastSeenAt: new Date().toISOString() });
   },
-  async register(input: { name: string; email: string; interests: string[]; newsletter: boolean; password?: string }) {
+  async register(input: { name: string; email: string; interests: string[]; newsletter: boolean; password: string; passwordConfirm: string }): Promise<RegisterResult> {
     if (API_MODE) {
-      const r = await request<{ token: string; user: User }>('/auth/register', { method: 'POST', body: input });
+      const r = await request<{ token?: string; user?: User; verificationRequired: boolean; email?: string; preview?: MailPreview }>('/auth/register', { method: 'POST', body: input });
+      if (r.token) tokenStore.set(r.token);
+      return { user: r.user, verificationRequired: r.verificationRequired, email: r.user?.email ?? r.email ?? input.email, preview: r.preview };
+    }
+    await delay(500, 900);
+    assertPasswordRules(input.password, input.passwordConfirm);
+    const email = normalizeEmail(input.email);
+    if (findUserByEmail(email)) throw new ApiError('Já existe uma conta com este e-mail.', 409);
+    const now = new Date().toISOString();
+    const user = await db.users.create({ id: uid('u'), name: input.name.trim(), email, role: 'leitor', status: 'active', createdAt: now, lastSeenAt: now, interests: input.interests, newsletter: input.newsletter, hue: '#6C8CFF' });
+    await demo.setPassword(user.id, input.password);
+    const preview = await demo.sendVerification(user, false);
+    return { user, verificationRequired: false, email, preview };
+  },
+  async verifyEmail(email: string, code: string) {
+    if (API_MODE) {
+      const r = await request<{ token: string; user: User }>('/auth/verify-email', { method: 'POST', body: { email, code } });
       tokenStore.set(r.token);
       return r.user;
     }
-    await delay(500, 900);
-    if (db.users.snapshot().some((u) => u.email.toLowerCase() === input.email.toLowerCase())) {
-      throw new ApiError('Já existe uma conta com este e-mail.', 409);
+    const user = findUserByEmail(email);
+    if (!user) throw new ApiError('Código expirado ou inexistente. Peça um novo código.', 400, 'TOKEN_EXPIRED');
+    if (!user.emailVerifiedAt) await demo.consume(user.id, 'verify', code);
+    return db.users.update(user.id, { emailVerifiedAt: user.emailVerifiedAt ?? new Date().toISOString(), lastSeenAt: new Date().toISOString() });
+  },
+  async resendVerification(email: string): Promise<MailResult> {
+    if (API_MODE) return request<MailResult>('/auth/resend-verification', { method: 'POST', body: { email } });
+    const user = findUserByEmail(email);
+    const preview = user && !user.emailVerifiedAt && user.status !== 'suspended' ? await demo.sendVerification(user) : undefined;
+    return { message: 'Se este e-mail tiver uma conta não confirmada, enviamos um novo código.', preview };
+  },
+  async forgotPassword(email: string): Promise<MailResult> {
+    if (API_MODE) return request<MailResult>('/auth/forgot-password', { method: 'POST', body: { email } });
+    await delay(400, 700);
+    const user = findUserByEmail(email);
+    let preview: MailPreview | undefined;
+    if (user && user.status !== 'suspended') {
+      try {
+        preview = await demo.sendReset(user);
+      } catch (e) {
+        if (!(e instanceof ApiError && e.code === 'COOLDOWN')) throw e;
+      }
     }
+    return { message: GENERIC_RESET, preview };
+  },
+  async resetPassword(input: { email: string; tempPassword: string; newPassword: string; newPasswordConfirm: string }) {
+    if (API_MODE) {
+      const r = await request<{ token: string; user: User }>('/auth/reset-password', { method: 'POST', body: input });
+      tokenStore.set(r.token);
+      return r.user;
+    }
+    assertPasswordRules(input.newPassword, input.newPasswordConfirm);
+    const user = findUserByEmail(input.email);
+    if (!user) throw new ApiError('Senha temporária expirada ou inexistente. Peça uma nova em "Esqueci minha senha".', 400, 'TOKEN_EXPIRED');
+    if (user.status === 'suspended') throw new ApiError('Esta conta está suspensa. Entre em contato com a equipe.', 403);
+    await demo.consume(user.id, 'reset', input.tempPassword);
+    await demo.setPassword(user.id, input.newPassword);
     const now = new Date().toISOString();
-    const user: User = {
-      id: uid('u'), name: input.name, email: input.email.trim().toLowerCase(), role: 'leitor', status: 'active',
-      createdAt: now, lastSeenAt: now, interests: input.interests, newsletter: input.newsletter, hue: '#6C8CFF',
-    };
-    return db.users.create(user);
+    return db.users.update(user.id, { emailVerifiedAt: user.emailVerifiedAt ?? now, status: user.status === 'pending' ? 'active' : user.status, lastSeenAt: now });
+  },
+  async changePassword(input: { currentPassword: string; newPassword: string; newPasswordConfirm: string }) {
+    if (API_MODE) {
+      await request('/auth/change-password', { method: 'POST', body: input });
+      return;
+    }
+    assertPasswordRules(input.newPassword, input.newPasswordConfirm);
+    const { userId } = session.get();
+    if (!userId) throw new ApiError('Entre na sua conta para continuar.', 401);
+    if (!(await demo.checkPassword(userId, input.currentPassword))) throw new ApiError('A senha atual está incorreta.', 400);
+    await demo.setPassword(userId, input.newPassword);
   },
   /** Current user from the stored token (API mode). */
   me: () => request<User>('/auth/me'),
   logout: () => tokenStore.set(null),
 };
 
+/* ---------------- Public profiles (authors & speakers) ---------------- */
+export const profilesService = {
+  list: async () => (await db.authors.list()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+  get: (id: string) => db.authors.get(id),
+  getBySlug: (slug: string) => db.authors.find((a) => a.slug === slug || a.id === slug),
+  async create(p: Omit<Author, 'id' | 'slug'> & { id?: string; slug?: string }) {
+    if (API_MODE) return db.authors.create(p as Author);
+    const all = await db.authors.list();
+    return db.authors.create(stamp({ ...p, id: p.id ?? uid('a'), slug: uniqueSlug(p.slug || p.name, all) } as Author));
+  },
+  async update(id: string, patch: Partial<Author>) {
+    if (API_MODE) return db.authors.update(id, patch);
+    await assertCanManage(() => db.authors.get(id));
+    const all = await db.authors.list();
+    const next = { ...patch };
+    if (patch.slug !== undefined) next.slug = uniqueSlug(patch.slug || patch.name || id, all.filter((a) => a.id !== id));
+    const updated = await db.authors.update(id, next);
+    // keep the copies inside events in sync
+    for (const ev of (await db.events.list()).filter((e) => e.speakers.some((s) => s.profileId === id))) {
+      await db.events.update(ev.id, { speakers: ev.speakers.map((s) => (s.profileId === id ? { ...s, name: updated.name, hue: updated.hue, role: s.role || updated.role, affiliation: s.affiliation || updated.affiliation } : s)) });
+    }
+    return updated;
+  },
+  /** Public page: published articles/news by the person and events where they speak. */
+  async content(id: string) {
+    const [a, n, e] = await Promise.all([db.articles.list(), db.news.list(), db.events.list()]);
+    return {
+      articles: a.filter((x) => x.authorId === id && isLive(x)).sort(byDate((x) => x.publishedAt)),
+      news: n.filter((x) => x.authorId === id && isLive(x)).sort(byDate((x) => x.publishedAt)),
+      events: e.filter((x) => x.speakers.some((s) => s.profileId === id)).sort(byDate((x) => x.startsAt)),
+    };
+  },
+  /** Where a profile is used (blocks deletion). */
+  async usage(id: string) {
+    const [a, n, e] = await Promise.all([db.articles.list(), db.news.list(), db.events.list()]);
+    return { articles: a.filter((x) => x.authorId === id), news: n.filter((x) => x.authorId === id), events: e.filter((x) => x.speakers.some((s) => s.profileId === id)) };
+  },
+  async remove(id: string) {
+    if (!API_MODE) {
+      await assertCanManage(() => db.authors.get(id));
+      const u = await profilesService.usage(id);
+      const total = u.articles.length + u.news.length + u.events.length;
+      if (total) throw new ApiError(`Este perfil está em uso (${u.articles.length} artigo(s), ${u.news.length} notícia(s), ${u.events.length} evento(s)). Troque o autor/palestrante antes de excluir.`, 409);
+    }
+    return db.authors.remove(id);
+  },
+};
+
+function uniqueSlug(source: string, others: Author[]) {
+  const base = slugify(source) || 'perfil';
+  let slug = base;
+  for (let i = 2; others.some((a) => a.slug === slug); i++) slug = `${base}-${i}`;
+  return slug;
+}
+
 /* ---------------- Newsletter ---------------- */
 export const newsletterService = {
   async subscribe(email: string) {
-    if (API_MODE) return request<Subscriber>('/newsletter', { method: 'POST', body: { email } });
-    const all = await db.subscribers.list();
-    if (all.some((s) => s.email === email.toLowerCase())) throw new ApiError('Este e-mail já está inscrito na newsletter.', 409);
-    return db.subscribers.create({ id: uid('sub'), email: email.toLowerCase(), createdAt: new Date().toISOString() });
+    if (API_MODE) return request<Subscriber & { message?: string; preview?: MailPreview }>('/newsletter', { method: 'POST', body: { email } });
+    const settings = await db.settings.get('settings');
+    if (!settings.newsletterEnabled) throw new ApiError('A newsletter está temporariamente desativada.', 403);
+    const norm = email.trim().toLowerCase();
+    const existing = (await db.subscribers.list()).find((s) => s.email === norm);
+    if (existing && !existing.unsubscribedAt) throw new ApiError('Este e-mail já está inscrito na newsletter.', 409);
+    const sub = existing
+      ? await db.subscribers.update(existing.id, { unsubscribedAt: undefined, createdAt: new Date().toISOString() })
+      : await db.subscribers.create({ id: uid('sub'), email: norm, createdAt: new Date().toISOString(), unsubscribeToken: uid('unsub') });
+    const link = `${window.location.origin}/newsletter/cancelar?token=${sub.unsubscribeToken}`;
+    return { ...sub, preview: { to: norm, subject: `Inscrição confirmada na newsletter do ${settings.name}`, text: `Sua inscrição está confirmada.\n\nPara cancelar a inscrição: ${link}` } };
+  },
+  async unsubscribe(token: string) {
+    if (API_MODE) return request<{ ok: true; email: string }>('/newsletter/unsubscribe', { method: 'POST', body: { token } });
+    const sub = (await db.subscribers.list()).find((s) => s.unsubscribeToken === token);
+    if (!sub) throw new ApiError('Link de cancelamento inválido ou expirado.', 404);
+    if (!sub.unsubscribedAt) await db.subscribers.update(sub.id, { unsubscribedAt: new Date().toISOString() });
+    return { ok: true as const, email: sub.email };
   },
 };
 
@@ -597,46 +880,3 @@ export async function searchAll(q: string): Promise<SearchHit[]> {
     ...m.slice(0, 5).map((x) => ({ kind: 'mídia' as const, title: x.fileName ?? x.title, subtitle: x.sources?.length ? `Em: ${x.sources.map((s) => s.title).join(' · ')}` : x.description, to: `/downloads?item=${encodeURIComponent(x.id)}`, image: x.thumb || undefined })),
   ];
 }
-
-/* ---------------- Dashboard ---------------- */
-export const statsService = {
-  async dashboard() {
-    const [arts, nws, evs, usr, regs, med] = await Promise.all([
-      // users/registrations need extra permissions in API mode: degrade gracefully
-      db.articles.list(), db.news.list(), db.events.list(), db.users.list().catch(() => [] as User[]), db.registrations.list().catch(() => [] as Registration[]), db.media.list(),
-    ]);
-    const views = [...arts, ...nws].reduce((s, x) => s + x.views, 0);
-    const months = Array.from({ length: 12 }, (_, i) => {
-      const d = new Date();
-      d.setMonth(d.getMonth() - (11 - i));
-      return d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-    });
-    // deterministic growth curves for charts
-    const growth = months.map((m, i) => ({ label: m, views: Math.round(62000 + i * 9800 + Math.sin(i * 1.3) * 7000), users: Math.round(820 + i * 140 + Math.cos(i) * 60) }));
-    return {
-      totals: {
-        articles: arts.length,
-        news: nws.length,
-        events: evs.length,
-        users: usr.length + 12480,
-        registrations: evs.reduce((s, e) => s + e.registeredCount, 0),
-        views,
-        media: med.length,
-      },
-      growth,
-      registrationsByEvent: evs
-        .filter((e) => new Date(e.endsAt) >= new Date())
-        .slice(0, 6)
-        .map((e) => ({ label: e.title.split(':')[0]!.slice(0, 22), value: e.registeredCount, capacity: e.capacity })),
-      contentByCategory: categorySeed.map((c) => ({
-        label: c.name, hue: c.hue,
-        value: arts.filter((a) => a.categoryId === c.id).length + nws.filter((n) => n.categoryId === c.id).length,
-      })),
-      recent: [...arts.map((a) => ({ kind: 'Artigo', id: a.id, title: a.title, status: a.status, date: a.updatedAt })),
-        ...nws.map((n) => ({ kind: 'Notícia', id: n.id, title: n.title, status: n.status, date: n.publishedAt }))]
-        .sort(byDate((x) => x.date)).slice(0, 7),
-      upcoming: evs.filter((e) => new Date(e.startsAt) > new Date()).sort(byDate((e) => e.startsAt, 'oldest')).slice(0, 5),
-      recentRegistrations: regs.sort(byDate((r) => r.createdAt)).slice(0, 5),
-    };
-  },
-};

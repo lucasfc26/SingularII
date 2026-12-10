@@ -29,6 +29,8 @@ export interface ResourceConfig {
   beforeWrite?: (data: Record<string, unknown>, ctx: { req: Request; user: AuthUser; existing?: Record<string, unknown> }) => void | Promise<void>;
   /** Shape a row before sending it (e.g. hide secrets). */
   present?: (row: Record<string, unknown>, user: AuthUser | undefined) => Record<string, unknown>;
+  /** Throw to refuse a delete (e.g. the row is still referenced). */
+  beforeRemove?: (row: Record<string, unknown>) => Promise<void>;
   afterRemove?: (row: Record<string, unknown>) => Promise<void>;
 }
 
@@ -74,6 +76,7 @@ export function resource(cfg: ResourceConfig) {
     const existing = await cfg.delegate.findUnique({ where: { id: req.params.id } });
     if (!existing) throw notFound();
     if (cfg.owned && !canManage(user, existing as { createdById?: string | null })) throw forbidden('Você só pode excluir conteúdos criados por você.');
+    await cfg.beforeRemove?.(existing);
     await cfg.delegate.delete({ where: { id: req.params.id } });
     await cfg.afterRemove?.(existing);
     res.status(204).end();

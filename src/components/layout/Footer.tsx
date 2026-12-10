@@ -5,6 +5,7 @@ import { Logo } from './Logo';
 import { NewsletterForm } from '../home/NewsletterForm';
 import { categories } from '@/data/taxonomy';
 import { NAV } from './Header';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 const social = [
   { label: 'YouTube', href: 'https://www.youtube.com/', icon: Youtube },
@@ -21,6 +22,7 @@ const institutional = [
 ];
 
 export function Footer() {
+  const { email, settings } = useSiteSettings();
   return (
     <footer className="relative z-10 mt-24 overflow-hidden border-t border-line bg-bg">
       <div className="nebula-bg absolute inset-0 opacity-80" aria-hidden />
@@ -41,10 +43,12 @@ export function Footer() {
                 <span className="mt-1 flex items-center gap-1 font-mono text-xs text-accent">{INSTITUTION.urlLabel} <ExternalLink className="size-3" aria-hidden /></span>
               </span>
             </a>
-            <div className="mt-6">
-              <p className="mb-3 text-sm font-medium">Newsletter semanal</p>
-              <NewsletterForm compact />
-            </div>
+            {settings.newsletterEnabled && (
+              <div className="mt-6">
+                <p className="mb-3 text-sm font-medium">Newsletter semanal</p>
+                <NewsletterForm compact />
+              </div>
+            )}
             <ul className="mt-6 flex gap-2">
               {social.map(({ label, href, icon: Icon }) => (
                 <li key={label}>
@@ -64,7 +68,7 @@ export function Footer() {
               <ul className="space-y-3 text-sm text-muted [overflow-wrap:anywhere]">
                 <li className="flex items-start gap-2">
                   <Mail className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  <a href="mailto:contato@singularii.ciencia" className="transition hover:text-fg">contato@singularii.ciencia</a>
+                  <a href={`mailto:${email('contact')}`} className="transition hover:text-fg">{email('contact')}</a>
                 </li>
                 <li className="flex items-start gap-2">
                   <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />

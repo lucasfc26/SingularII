@@ -13,28 +13,55 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         String   @default("leitor") // superadmin | admin | editor | colaborador | leitor
-  status       String   @default("active") // active | pending | suspended
-  createdAt    DateTime @default(now())
-  lastSeenAt   DateTime @default(now())
-  location     String?
-  bio          String?
-  interests    String[] @default([])
-  newsletter   Boolean  @default(false)
-  hue          String   @default("#6C8CFF")
+  id              String      @id @default(cuid())
+  name            String
+  email           String      @unique
+  passwordHash    String
+  role            String      @default("leitor") // superadmin | admin | editor | colaborador | leitor
+  status          String      @default("active") // active | pending | suspended
+  createdAt       DateTime    @default(now())
+  lastSeenAt      DateTime    @default(now())
+  location        String?
+  bio             String?
+  interests       String[]    @default([])
+  newsletter      Boolean     @default(false)
+  hue             String      @default("#6C8CFF")
+  avatar          String? // data: URL (resized on the client) or https URL
+  emailVerifiedAt DateTime?
+  authTokens      AuthToken[]
+  comments        Comment[]
 }
 
+/// One-time secrets sent by e-mail: account verification codes and temporary
+/// passwords for "esqueci minha senha". Only bcrypt hashes are stored.
+model AuthToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // verify | reset
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  attempts  Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, kind])
+}
+
+/// Public profile of a person: article/news authors and event speakers.
 model Author {
-  id          String @id @default(cuid())
+  id          String  @id @default(cuid())
+  slug        String  @unique
   name        String
-  role        String
-  affiliation String
-  bio         String
-  hue         String
+  email       String?
+  role        String  @default("")
+  affiliation String  @default("")
+  bio         String  @default("")
+  hue         String  @default("#6C8CFF")
+  avatar      String?
+  links       Json? // [{ label, url }]
+  userId      String? // linked platform account (optional)
+  createdById String?
 }
 
 model Category {
@@ -83,6 +110,7 @@ model Article {
   tags          String[]  @default([])
   levels        String[]  @default([])
   authorId      String
+  allowComments Boolean   @default(true)
   createdById   String?
   publishedAt   DateTime  @default(now())
   updatedAt     DateTime  @default(now())
@@ -102,25 +130,26 @@ model Article {
 }
 
 model News {
-  id           String    @id @default(cuid())
-  slug         String    @unique
-  title        String
-  excerpt      String    @default("")
-  cover        String    @default("")
-  categoryId   String
-  topics       String[]  @default([])
-  levels       String[]  @default([])
-  authorId     String
-  createdById  String?
-  publishedAt  DateTime  @default(now())
-  readingTime  Int       @default(1)
-  highlight    Boolean   @default(false)
-  views        Int       @default(0)
-  source       Json
-  status       String    @default("draft")
-  scheduledFor DateTime?
-  body         Json
-  attachments  Json?
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  title         String
+  excerpt       String    @default("")
+  cover         String    @default("")
+  categoryId    String
+  topics        String[]  @default([])
+  levels        String[]  @default([])
+  authorId      String
+  allowComments Boolean   @default(true)
+  createdById   String?
+  publishedAt   DateTime  @default(now())
+  readingTime   Int       @default(1)
+  highlight     Boolean   @default(false)
+  views         Int       @default(0)
+  source        Json
+  status        String    @default("draft")
+  scheduledFor  DateTime?
+  body          Json
+  attachments   Json?
 
   @@index([status, publishedAt])
   @@index([createdById])
@@ -154,6 +183,8 @@ model Event {
   links                         Json?
   organizers                    String[]       @default([])
   supporters                    String[]       @default([])
+  allowComments                 Boolean        @default(true)
+  views                         Int            @default(0)
   createdById                   String?
   workloadHours                 Float?
   certificateEnabled            Boolean        @default(false)
@@ -226,9 +257,86 @@ model Certificate {
 }
 
 model Subscriber {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id               String    @id @default(cuid())
+  email            String    @unique
+  createdAt        DateTime  @default(now())
+  /// secret used in the "cancelar inscrição" link of every newsletter
+  unsubscribeToken String    @unique @default(cuid())
+  unsubscribedAt   DateTime?
+}
+
+/// Newsletter edition sent by e-mail (SMTP) to the active subscribers.
+model NewsletterCampaign {
+  id          String    @id @default(cuid())
+  subject     String
+  intro       String    @default("")
+  /// selected contents: [{ kind: article|news|event, id }]
+  items       Json      @default("[]")
+  status      String    @default("draft") // draft | sending | sent | failed
+  recipients  Int       @default(0)
+  sentCount   Int       @default(0)
+  failedCount Int       @default(0)
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+  createdById String?
+}
+
+/// Comments on articles, news and events.
+model Comment {
+  id         String   @id @default(cuid())
+  targetType String // article | news | event
+  targetId   String
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body       String
+  status     String   @default("visible") // visible | hidden
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId, createdAt])
+}
+
+/// Panel features (pages and actions). Which role gets which feature is in
+/// RoleFeature — the API only allows, and the panel only shows, what is granted.
+model Feature {
+  key         String        @id // page:articles, content:publish…
+  kind        String        @default("action") // page (sidebar item / route) | action (API permission)
+  label       String
+  description String        @default("")
+  group       String        @default("")
+  position    Int           @default(0)
+  path        String? // pages: route in the panel, e.g. /admin/artigos
+  icon        String? // pages: icon name used by the sidebar
+  roles       RoleFeature[]
+}
+
+model RoleFeature {
+  role       String
+  featureKey String
+  feature    Feature @relation(fields: [featureKey], references: [key], onDelete: Cascade)
+
+  @@id([role, featureKey])
+}
+
+/// Uploaded files (downloads, videos, images); bytes live in UPLOAD_DIR.
+model StoredFile {
+  id          String   @id @default(cuid())
+  name        String
+  mime        String
+  size        Int
+  path        String
+  createdById String?
+  createdAt   DateTime @default(now())
+}
+
+/// Views per day and item (articles, news, events) for the statistics.
+model DailyView {
+  day      DateTime @db.Date
+  kind     String // article | news | event
+  targetId String
+  count    Int      @default(0)
+
+  @@id([day, kind, targetId])
+  @@index([day])
 }
 
 model Supporter {
@@ -245,6 +353,11 @@ model Settings {
   name                 String
   tagline              String
   contactEmail         String
+  editorialEmail       String  @default("")
+  eventsEmail          String  @default("")
+  pressEmail           String  @default("")
+  privacyEmail         String  @default("")
+  maintenanceMessage   String  @default("")
   defaultTheme         String  @default("dark")
   registrationsEnabled Boolean @default(true)
   newsletterEnabled    Boolean @default(true)

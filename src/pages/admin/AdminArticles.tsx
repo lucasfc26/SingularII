@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { useToast } from '@/contexts/ToastContext';
 import { getCategory } from '@/data/taxonomy';
-import { getAuthor } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { AdminPageHeader, Can, IconAction, RowActions, StatusBadge, Table, Td, Th } from '@/components/admin/AdminUI';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Form';
@@ -20,6 +20,7 @@ import { isAdminRole } from '@/utils/permissions';
 import { LevelBadges } from '@/components/content/LevelBadges';
 
 export default function AdminArticles() {
+  const { getProfile } = useProfiles();
   useDocumentTitle('Gerenciar artigos');
   const { can, user, role } = useAuth();
   // editors/colaboradores only see (and manage) what they created
@@ -89,7 +90,7 @@ export default function AdminArticles() {
                   </div>
                 </Td>
                 <Td><StatusBadge status={a.status} /></Td>
-                <Td className="text-[13px] whitespace-nowrap">{getAuthor(a.authorId).name}</Td>
+                <Td className="text-[13px] whitespace-nowrap">{getProfile(a.authorId).name}</Td>
                 <Td className="font-mono text-xs whitespace-nowrap text-muted">{formatDate(a.status === 'scheduled' ? a.scheduledFor ?? a.publishedAt : a.publishedAt)}</Td>
                 <Td className="text-right font-mono text-xs">{formatCompact(a.views)}</Td>
                 <Td>

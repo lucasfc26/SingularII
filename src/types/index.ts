@@ -62,6 +62,8 @@ export interface Owned {
   createdById?: ID;
   /** Difficulty levels (Level ids). */
   levels?: ID[];
+  /** Comments on this item (also needs the global switch in Configurações). Default true. */
+  allowComments?: boolean;
 }
 
 export type TopicVisualKind =
@@ -76,13 +78,22 @@ export type TopicVisualKind =
   | 'darkmatter'
   | 'darkenergy';
 
+/** Public profile of a person: authors (articles/news) and event speakers. */
 export interface Author {
   id: ID;
+  slug: string;
   name: string;
   role: string;
   affiliation: string;
   bio: string;
   hue: string;
+  avatar?: string;
+  /** Contact e-mail (only visible to the team). */
+  email?: string;
+  links?: { label: string; url: string }[];
+  /** Linked platform account, if the person has one. */
+  userId?: ID;
+  createdById?: ID;
 }
 
 /* ---------- Rich content blocks ---------- */
@@ -194,6 +205,8 @@ export type EventStatus = 'open' | 'closed' | 'full' | 'completed';
 
 export interface Speaker {
   id: ID;
+  /** Public profile of the speaker (required). Name/affiliation are copied from it. */
+  profileId?: ID;
   name: string;
   role: string;
   affiliation: string;
@@ -210,6 +223,7 @@ export interface ScheduleItem {
 
 export interface EventItem extends Owned {
   id: ID;
+  views?: number;
   slug: string;
   title: string;
   summary: string;
@@ -315,6 +329,12 @@ export interface User {
   interests: string[];
   newsletter: boolean;
   hue: string;
+  /** Profile photo (small data: URL or https URL). */
+  avatar?: string;
+  /** When the e-mail address was confirmed (absent = not confirmed yet). */
+  emailVerifiedAt?: ISODate;
+  /** Panel features granted to the role (sent by the server for the signed-in person). */
+  permissions?: string[];
 }
 
 export interface Registration {
@@ -333,6 +353,45 @@ export interface Subscriber {
   id: ID;
   email: string;
   createdAt: ISODate;
+  unsubscribedAt?: ISODate;
+  unsubscribeToken?: string;
+}
+
+export type CommentTarget = 'article' | 'news' | 'event';
+
+export interface CommentItem {
+  id: ID;
+  body: string;
+  createdAt: ISODate;
+  user: { id: ID; name: string; hue: string; avatar?: string };
+  canDelete?: boolean;
+}
+
+/** Comment as stored (demo mode) / as listed in moderation. */
+export interface StoredComment {
+  id: ID;
+  targetType: CommentTarget;
+  targetId: ID;
+  userId: ID;
+  body: string;
+  status: 'visible' | 'hidden';
+  createdAt: ISODate;
+  user?: { id: ID; name: string; email?: string; hue: string; avatar?: string };
+  target?: { title: string; slug: string } | null;
+}
+
+export interface NewsletterCampaign {
+  id: ID;
+  subject: string;
+  intro: string;
+  items: { kind: CommentTarget; id: ID }[];
+  status: 'draft' | 'sending' | 'sent' | 'failed';
+  recipients: number;
+  sentCount: number;
+  failedCount: number;
+  sentAt?: ISODate;
+  createdAt: ISODate;
+  createdById?: ID;
 }
 
 export interface PlatformSettings {
@@ -340,6 +399,12 @@ export interface PlatformSettings {
   name: string;
   tagline: string;
   contactEmail: string;
+  /** Addresses shown on the contact page and footer (configurable). */
+  editorialEmail?: string;
+  eventsEmail?: string;
+  pressEmail?: string;
+  privacyEmail?: string;
+  maintenanceMessage?: string;
   defaultTheme: 'dark' | 'light';
   registrationsEnabled: boolean;
   newsletterEnabled: boolean;

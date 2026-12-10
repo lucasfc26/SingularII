@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Clock, Eye, Globe2, MapPin, Play, Sparkles, Users, Video, Image as ImageIcon, Layers } from 'lucide-react';
 import type { Article, EventItem, EventStatus, MediaItem, NewsItem } from '@/types';
 import { getCategory } from '@/data/taxonomy';
-import { getAuthor } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { mediaCategories } from '@/data/media';
 import { eventStatus } from '@/services';
 import { formatCompact, formatDate, formatDay, formatMonth, formatTime, relativeTime } from '@/utils/format';
@@ -12,12 +12,14 @@ import { SmartImage, Avatar } from '../ui/Misc';
 import { Badge, HueTag } from '../ui/Badge';
 import { LevelBadges } from './LevelBadges';
 import { cn } from '@/utils/cn';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 /* ------------------------------------------------------------------ Articles */
 
 export function ArticleCard({ article, variant = 'default', index }: { article: Article; variant?: 'default' | 'feature' | 'compact' | 'numbered' | 'carousel'; index?: number }) {
   const cat = getCategory(article.categoryId);
-  const author = getAuthor(article.authorId);
+  const { getProfile } = useProfiles();
+  const author = getProfile(article.authorId);
   const to = `/artigos/${article.slug}`;
 
   if (variant === 'numbered')
@@ -206,6 +208,7 @@ export function CapacityBar({ registered, capacity }: { registered: number; capa
 }
 
 export function EventCard({ event, onJoin, variant = 'default' }: { event: EventItem; onJoin?: (e: EventItem) => void; variant?: 'default' | 'wide' }) {
+  const regsOn = useSiteSettings().settings.registrationsEnabled;
   const status = eventStatus(event);
   const to = `/eventos/${event.slug}`;
   const ModIcon = event.modality === 'online' ? Globe2 : MapPin;
@@ -255,10 +258,11 @@ export function EventCard({ event, onJoin, variant = 'default' }: { event: Event
             </Link>
             <button
               onClick={() => onJoin?.(event)}
-              disabled={status !== 'open'}
+              disabled={status !== 'open' || !regsOn}
+              title={!regsOn ? 'Inscrições temporariamente desativadas' : undefined}
               className="h-9 flex-1 rounded-[10px] bg-fg text-[13px] font-medium text-bg transition hover:opacity-90 active:scale-[0.97] disabled:bg-fg/10 disabled:text-muted"
             >
-              {status === 'open' ? 'Participar' : status === 'full' ? 'Lotado' : status === 'completed' ? 'Encerrado' : 'Fechado'}
+              {!regsOn && status !== 'completed' ? 'Inscrições pausadas' : status === 'open' ? 'Participar' : status === 'full' ? 'Lotado' : status === 'completed' ? 'Encerrado' : 'Fechado'}
             </button>
           </div>
         </div>

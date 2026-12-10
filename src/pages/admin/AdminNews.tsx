@@ -10,7 +10,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { categories, getCategory } from '@/data/taxonomy';
 import { LevelPicker, TopicChips } from '@/components/admin/TaxonomyPickers';
 import { isAdminRole } from '@/utils/permissions';
-import { authors } from '@/data/authors';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { AdminPageHeader, Can, IconAction, RowActions, StatusBadge, Table, Td, Th } from '@/components/admin/AdminUI';
 import { BlockEditor, createBlock } from '@/components/admin/BlockEditor';
 import { AttachmentsEditor, CoverField } from '@/components/admin/Fields';
@@ -20,6 +20,7 @@ import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
 import { Segmented } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { formatDate, fromLocalInput, readingTimeFromText, slugify, toLocalInput, uid } from '@/utils/format';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 const blank = (): NewsItem => ({
   id: uid('news'), slug: '', title: '', excerpt: '', cover: '', categoryId: 'cat-astronomia', topics: [], authorId: 'a4',
@@ -28,6 +29,8 @@ const blank = (): NewsItem => ({
 });
 
 export default function AdminNews() {
+  const { settings } = useSiteSettings();
+  const { profiles: authors } = useProfiles();
   useDocumentTitle('Gerenciar notícias');
   const { can, user, role } = useAuth();
   const mine = isAdminRole(role) ? undefined : user?.id;
@@ -175,6 +178,7 @@ export default function AdminNews() {
               <LevelPicker value={editing.levels} onChange={(v) => set('levels', v)} />
             </div>
             <Switch checked={editing.highlight} onChange={(v) => set('highlight', v)} label="Notícia importante" description="Recebe destaque visual na listagem e na home." disabled={!can('content:publish')} />
+            <Switch checked={editing.allowComments !== false} onChange={(v) => set('allowComments', v)} label="Permitir comentários" description={settings.commentsEnabled ? 'Leitores com conta podem comentar neste conteúdo.' : 'Os comentários estão desligados em Configurações; esta opção vale quando forem ligados.'} />
             <div>
               <p className="mb-2 text-[13px] font-medium">Downloads (anexos)</p>
               <AttachmentsEditor value={editing.attachments ?? []} onChange={(v) => set('attachments', v)} />

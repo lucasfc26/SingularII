@@ -23,7 +23,7 @@ docker compose stop              # desliga (os dados ficam no volume)
 | Serviço | Imagem | O que faz |
 |---|---|---|
 | `db` | postgres:16-alpine | Banco `singularii`, mais o `singularii_test` usado pelos testes |
-| `api` | `server/Dockerfile` | Aplica as migrações, popula o banco se estiver vazio (seed) e sobe a API |
+| `api` | `server/Dockerfile` | Aplica as migrações, popula o banco se estiver vazio (seed) e sobe a API. Arquivos enviados ficam no volume `uploads` |
 | `web` | `Dockerfile` | Build do Vite em modo `api`, servido pelo nginx; `/api` é repassado para `api` |
 
 Portas e segredos ficam em `.env` (veja `.env.example`). Em produção, defina `JWT_SECRET`.
@@ -31,8 +31,8 @@ Portas e segredos ficam em `.env` (veja `.env.example`). Em produção, defina `
 ### Testes
 
 ```bash
-docker compose --profile test run --rm api-test   # backend: 31 unitários + 55 de integração/regressão
-docker compose --profile test run --rm web-test   # frontend: 18 unitários + 9 de regressão da camada de dados
+docker compose --profile test run --rm api-test   # backend: 143 testes (unitários + integração/regressão)
+docker compose --profile test run --rm web-test   # frontend: 60 testes (unitários + regressão da camada de dados)
 ```
 
 Os testes de integração rodam contra um PostgreSQL real e recriam os dados a cada arquivo. Eles só aceitam bancos com "test" no nome.
@@ -64,19 +64,88 @@ npm run dev                                # API — http://localhost:3333/api
 - **Editor e colaborador** veem e gerenciam só o que criaram (`createdById`). O colaborador não publica.
 - **Leitor** lê, favorita, se inscreve em eventos, comenta e emite certificados.
 
+### Permissões no banco (tabela de features)
+
+As páginas do painel e as ações ficam nas tabelas `Feature` e `RoleFeature`. Ao subir, a API cadastra as features novas com os papéis padrão e mantém o que já foi alterado.
+
+- O menu lateral é montado com `GET /features/mine`: páginas sem permissão nem chegam ao navegador como item de menu, e abrir a URL direto mostra "sem permissão".
+- A API confere a mesma tabela em cada rota, então esconder ou mostrar algo no frontend não dá acesso.
+- **Painel → Equipe e permissões** edita a matriz (só o superadmin). O superadmin sempre tem tudo e leitores nunca recebem páginas do painel.
+- A antiga simulação de papéis no cabeçalho foi removida.
+
+## Configurações da plataforma
+
+| Opção | Efeito |
+|---|---|
+| E-mails do site | Principal, redação, eventos, imprensa e privacidade aparecem em Contato, no rodapé, na política de privacidade e no aviso de manutenção |
+| Inscrições em eventos | Desligado: os botões mostram "Inscrições desativadas" e a API recusa novas inscrições |
+| Newsletter | Mostra os formulários e libera o envio de edições em **Painel → Newsletter** |
+| Comentários | Liga os comentários em artigos, notícias e eventos. Cada conteúdo também tem "Permitir comentários"; os dois precisam estar ligados |
+| Modo de manutenção | Visitantes veem só o aviso (com a mensagem configurada) e a API responde 503. A equipe continua usando tudo. Login, recuperação de senha, cancelamento da newsletter e os arquivos enviados continuam acessíveis |
+
+## Newsletter
+
+**Painel → Newsletter** cria edições (assunto, texto de abertura e conteúdos escolhidos), mostra a prévia, envia um teste para você e depois envia para todos os inscritos ativos via SMTP. Cada e-mail tem um link individual de cancelamento (`/newsletter/cancelar`). O envio roda em segundo plano e a tela mostra enviados e falhas.
+
+## Comentários
+
+Exigem conta. A pessoa pode excluir os próprios comentários. **Painel → Comentários** lista tudo, com busca, e permite ocultar (some do site sem apagar) ou excluir. O e-mail de quem comenta nunca é público.
+
+## Números do site
+
+Os números da página inicial e a linha "Números do site" do dashboard vêm da mesma consulta (`GET /stats/public`):
+
+- **Artigos publicados**: artigos no ar.
+- **Eventos realizados**: eventos já encerrados.
+- **Pessoas alcançadas**: e-mails distintos entre contas ativas, inscritos na newsletter e participantes de eventos.
+- **Conteúdos disponíveis**: artigos e notícias no ar, eventos e itens da biblioteca.
+
+As visualizações são contadas por dia (uma por pessoa e conteúdo a cada 30 minutos). As tendências dos cartões comparam os últimos 30 dias com os 30 anteriores.
+
 ## Endpoints (`/api`)
 
 | Área | Rotas |
 |---|---|
-| Auth | `POST /auth/login`, `POST /auth/register`, `GET /auth/me` |
+| Auth | `POST /auth/login`, `POST /auth/register` (senha + confirmação), `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `POST /auth/change-password`, `GET /auth/me` |
+| Perfis públicos | CRUD em `/authors` (autores e palestrantes; página `/perfis/:slug`) |
 | Conteúdo | CRUD em `/articles`, `/news`, `/events`, `/media`, `/supporters`, `/categories`, `/authors` (filtros `q`, `topic`, `level`, `createdById`) |
 | Página inicial | `GET/PUT /home/carousel` — artigos e ordem do carrossel (admin) |
 | Temas | CRUD em `/topics`, `PUT /topics/reorder`, `GET/PUT /topics/:slug/content` (associa artigos, notícias e eventos) |
 | Níveis | CRUD em `/levels` (cor hex). Excluir um nível o remove dos conteúdos |
 | Inscrições | `GET/POST /events/:id/registrations`, `GET /registrations/mine`, `POST /registrations/:id/cancel`, `PATCH /registrations/:id/attended` |
 | Certificados | `POST /events/:id/certificates/config`, `GET /events/:id/certificates`, `POST /events/:id/certificates/issue-attended`, `POST /certificates/claim` (código ou QR), `POST /certificates/issue`, `GET /certificates/mine`, `GET /certificates/verify/:code`, `DELETE /certificates/:id` |
-| Usuários | `/users` (CRUD com guarda de papéis), `GET /users/:id/registrations` |
-| Outros | `/settings`, `POST /newsletter`, `/subscribers`, `GET /health` |
+| Usuários | `/users` (CRUD com guarda de papéis; `POST` cria a conta e envia convite), `POST /users/:id/send-password-reset`, `GET /users/:id/registrations` |
+| Permissões | `GET /features/mine`, `GET /features`, `PUT /features/roles/:role` |
+| Comentários | `GET /comments?type&id`, `POST /comments`, `GET /comments/moderation`, `PATCH /comments/:id`, `DELETE /comments/:id` |
+| Newsletter | `POST /newsletter`, `POST /newsletter/unsubscribe`, CRUD em `/newsletter/campaigns`, `GET …/:id/preview`, `POST …/:id/test`, `POST …/:id/send`, `/subscribers` |
+| Arquivos | `POST /uploads` (corpo binário, cabeçalho `X-File-Name`), `GET /uploads/:id` (aceita Range), `DELETE /uploads/:id` |
+| Estatísticas | `GET /stats/public`, `GET /stats/dashboard`, `POST /views` |
+| Outros | `/settings`, `GET /health` |
+
+## Contas, e-mail e senhas
+
+- **Cadastro:** senha (mín. 8 caracteres) digitada duas vezes. O campo de e-mail tem máscara: minúsculas, sem espaços nem acentos e um único `@`. A API confere o formato `nome@dominio.tld`.
+- **Confirmação de e-mail:** depois do cadastro, a pessoa recebe um código de 6 dígitos, válido por 30 minutos, com até 5 tentativas e reenvio a cada 60 s. Com `EMAIL_VERIFICATION_REQUIRED=true`, o login só funciona depois de confirmar o e-mail.
+- **Esqueci minha senha** (`/esqueci-senha`): envia por e-mail uma senha temporária aleatória, válida por 1 hora, e o link `/redefinir-senha`. Nessa página a pessoa informa a senha temporária e a nova senha duas vezes. A senha antiga continua valendo até a troca. Entrar pela tela de login com a senha temporária leva à redefinição. A resposta é a mesma para e-mails cadastrados ou não.
+- **Administração:** admin e superadmin criam contas, com convite contendo uma senha temporária, alteram nome e e-mail e enviam redefinição de senha. Contas da equipe só são geridas pelo superadmin.
+- **Foto de perfil:** em **Meu perfil**. A imagem é recortada em 256×256 no navegador e guardada no banco (até 400 KB).
+- **Autores e palestrantes** têm perfil público com foto, bio e links, em **Painel → Autores e palestrantes**. Cada palestrante de evento precisa apontar para um perfil.
+
+### SMTP
+
+Sem `SMTP_HOST`, os e-mails só aparecem no log da API. No Docker local (`MAIL_PREVIEW=1`, `NODE_ENV=development`) eles também aparecem na tela como **"E-mail simulado"**, para testar. Em produção isso nunca acontece. Para enviar de verdade, preencha no `.env`:
+
+```env
+APP_URL=https://seu-site
+SMTP_HOST=smtp.exemplo.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=usuario
+SMTP_PASS=senha
+MAIL_FROM=SingularII <no-reply@seu-dominio>
+EMAIL_VERIFICATION_REQUIRED=true
+NODE_ENV=production
+```
 
 ## Certificados de eventos
 
@@ -105,7 +174,7 @@ Em **Configurações → Restaurar dados originais** o estado de demonstração 
 ## Downloads e apoiadores
 
 - **Downloads** (`/downloads`, antes Multimídia) reúne automaticamente toda imagem, vídeo e arquivo publicado em artigos, notícias e eventos, junto com a biblioteca do painel. Cada item mostra onde apareceu, e a busca aceita o nome do arquivo ou o título do artigo/evento.
-- Eventos, artigos e notícias têm uma seção **Downloads (anexos)** no painel. Arquivos de até 2 MB ficam salvos com o conteúdo; maiores devem ser adicionados por link.
+- Eventos, artigos e notícias têm uma seção **Downloads (anexos)** no painel. Os arquivos (até `UPLOAD_MAX_MB`, padrão 200 MB) vão para o servidor: ficam em disco (`UPLOAD_DIR`, no Docker o volume `uploads`) com um registro na tabela `StoredFile`. HTML, SVG e scripts enviados são sempre baixados, nunca abertos como página.
 - **Painel → Apoiadores** cadastra instituições (nome, descrição, logo e link). No formulário do evento elas são escolhidas em **Realização** e **Apoio**, e aparecem na página do evento com a logo levando ao link. As logos de exemplo são provisórias: envie as oficiais pelo painel.
 
 ## Estrutura

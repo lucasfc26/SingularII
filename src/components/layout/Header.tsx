@@ -39,7 +39,7 @@ function ProfileMenu() {
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen((o) => !o)} className="rounded-full p-0.5 transition hover:ring-2 hover:ring-line-strong" aria-haspopup="menu" aria-expanded={open} aria-label="Menu da conta">
-        <Avatar name={user.name} hue={user.hue} size={32} />
+        <Avatar name={user.name} hue={user.hue} src={user.avatar} size={32} />
       </button>
       <AnimatePresence>
         {open && (

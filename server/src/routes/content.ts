@@ -1,8 +1,10 @@
+import { z } from 'zod';
 import { prisma } from '../db.js';
 import { resource } from '../lib/resource.js';
 import { forbidden, HttpError } from '../lib/errors.js';
 import { can, canManage, isAdmin, isStaff } from '../lib/permissions.js';
-import { liveWhere } from '../lib/domain.js';
+import { isHexColor, liveWhere } from '../lib/domain.js';
+import { assertAvatar } from '../lib/accounts.js';
 import type { AuthUser } from '../lib/auth.js';
 
 /**
@@ -63,8 +65,9 @@ export const eventsRouter = resource({
   owned: true,
   // certificate code and counters are managed by dedicated endpoints
   protect: ['certificateCode', 'registeredCount'],
-  beforeWrite: (data) => {
+  beforeWrite: async (data) => {
     if (typeof data.workloadHours === 'number' && (data.workloadHours < 0 || data.workloadHours > 1000)) throw new HttpError(400, 'Carga horária inválida.');
+    if ('speakers' in data) await linkSpeakers(data);
   },
   // the claim code is only visible to who manages the event
   present: (row, user) => (canManage(user, row as { createdById?: string | null }) ? row : { ...row, certificateCode: null }),
@@ -99,9 +102,70 @@ export const categoriesRouter = resource({
   perms: { create: 'taxonomy:manage', update: 'taxonomy:manage', remove: 'taxonomy:manage' },
 });
 
+/**
+ * Public profiles (authors and speakers). Editors create the profiles they need
+ * and manage the ones they created; admins manage all of them.
+ */
 export const authorsRouter = resource({
   model: 'Author',
   delegate: prisma.author as never,
   orderBy: { name: 'asc' },
-  perms: { create: 'taxonomy:manage', update: 'taxonomy:manage', remove: 'taxonomy:manage' },
+  perms: { create: 'content:edit', update: 'content:edit', remove: 'content:edit' },
+  owned: true,
+  beforeWrite: async (data, { existing }) => {
+    if ('name' in data || !existing) {
+      if (typeof data.name !== 'string' || data.name.trim().length < 2) throw new HttpError(400, 'Informe o nome do perfil.');
+      data.name = data.name.trim();
+    }
+    if ('email' in data && data.email) {
+      const e = z.string().trim().email().safeParse(data.email);
+      if (!e.success) throw new HttpError(400, 'Informe um e-mail válido.');
+      data.email = e.data.toLowerCase();
+    }
+    if ('avatar' in data) assertAvatar(data.avatar);
+    if ('hue' in data && data.hue && !isHexColor(data.hue)) throw new HttpError(400, 'Cor inválida.');
+    if ('links' in data && data.links != null) {
+      const links = z.array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().trim().url().refine((u) => /^https?:\/\//i.test(u), 'Use links http(s).') })).max(8).safeParse(data.links);
+      if (!links.success) throw new HttpError(400, links.error.issues[0]?.message ?? 'Links inválidos.');
+      data.links = links.data;
+    }
+    if ('userId' in data && data.userId && !(await prisma.user.findUnique({ where: { id: String(data.userId) } }))) throw new HttpError(400, 'Conta vinculada não encontrada.');
+    // readable, unique address: /perfis/helena-vasconcelos
+    if (!existing || 'slug' in data || ('name' in data && !existing.slug)) {
+      const base = slugify(String(data.slug || data.name || existing?.name || 'perfil')) || 'perfil';
+      let slug = base;
+      for (let i = 2; await prisma.author.findFirst({ where: { slug, NOT: existing ? { id: String(existing.id) } : undefined } }); i++) slug = `${base}-${i}`;
+      data.slug = slug;
+    }
+  },
+  beforeRemove: async (row) => {
+    const id = String(row.id);
+    const [a, n, events] = await Promise.all([
+      prisma.article.count({ where: { authorId: id } }),
+      prisma.news.count({ where: { authorId: id } }),
+      prisma.event.findMany({ select: { speakers: true } }),
+    ]);
+    const talks = events.filter((e) => (e.speakers as { profileId?: string }[] | null)?.some((s) => s.profileId === id)).length;
+    if (a + n + talks) throw new HttpError(409, `Este perfil está em uso (${a} artigo(s), ${n} notícia(s), ${talks} evento(s)). Troque o autor/palestrante antes de excluir.`);
+  },
+  // contact e-mail is only shown to the team
+  present: (row, user) => (user && can(user.role, 'content:edit') ? row : { ...row, email: null }),
 });
+
+/** Every speaker must point to a public profile; name/role/affiliation are copied from it. */
+async function linkSpeakers(data: Record<string, unknown>) {
+  const speakers = (Array.isArray(data.speakers) ? data.speakers : []) as Record<string, unknown>[];
+  const missing = speakers.filter((s) => !s.profileId);
+  if (missing.length) throw new HttpError(400, 'Cada palestrante precisa de um perfil. Escolha ou crie o perfil de cada um.');
+  const ids = [...new Set(speakers.map((s) => String(s.profileId)))];
+  const profiles = await prisma.author.findMany({ where: { id: { in: ids } } });
+  if (profiles.length !== ids.length) throw new HttpError(400, 'Perfil de palestrante não encontrado.');
+  const byId = new Map(profiles.map((p) => [p.id, p]));
+  data.speakers = speakers.map((s) => {
+    const p = byId.get(String(s.profileId))!;
+    return { ...s, id: s.id ?? p.id, profileId: p.id, name: p.name, role: s.role || p.role, affiliation: s.affiliation || p.affiliation, hue: p.hue };
+  });
+}
+
+export const slugify = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);

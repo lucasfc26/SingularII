@@ -5,6 +5,8 @@ import { ArrowRight } from 'lucide-react';
 import type { EventItem, MediaItem } from '@/types';
 import { articlesService, eventsService, mediaService, newsService } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
+import { statsService } from '@/services/platform';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 import { useTopics } from '@/hooks/useTaxonomy';
 import { Button } from '../ui/Button';
 import { SectionHeader } from '../ui/Misc';
@@ -166,11 +168,14 @@ function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
 }
 
 export function CommunitySection() {
-  const stats = [
-    { label: 'Artigos publicados', value: 1284 },
-    { label: 'Eventos realizados', value: 326 },
-    { label: 'Pessoas alcançadas', value: 2400000, suffix: '+' },
-    { label: 'Conteúdos disponíveis', value: 5170 },
+  // real numbers from the database (same source as the admin dashboard)
+  const { data } = useQuery(() => statsService.publicStats(), [], ['articles', 'news', 'events', 'media', 'users', 'subscribers', 'registrations']);
+  const { settings } = useSiteSettings();
+  const stats: { label: string; value: number; suffix?: string }[] = [
+    { label: 'Artigos publicados', value: data?.articlesPublished ?? 0 },
+    { label: 'Eventos realizados', value: data?.eventsHeld ?? 0 },
+    { label: 'Pessoas alcançadas', value: data?.peopleReached ?? 0 },
+    { label: 'Conteúdos disponíveis', value: data?.contentsAvailable ?? 0 },
   ];
   return (
     <section className="relative py-24 md:py-32" aria-labelledby="comunidade">
@@ -185,8 +190,14 @@ export function CommunitySection() {
                 Receba descobertas, artigos, eventos e novidades do universo científico diretamente no seu e-mail.
               </p>
               <div className="mt-8 max-w-md">
-                <NewsletterForm />
-                <p className="mt-3 text-xs text-muted">Uma edição por semana. Sem spam — cancele quando quiser.</p>
+                {settings.newsletterEnabled ? (
+                  <>
+                    <NewsletterForm />
+                    <p className="mt-3 text-xs text-muted">Uma edição por semana. Sem spam — cancele quando quiser.</p>
+                  </>
+                ) : (
+                  <p className="rounded-xl border border-line p-4 text-sm text-muted">As inscrições na newsletter estão pausadas no momento.</p>
+                )}
               </div>
             </div>
             <dl className="grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
@@ -194,7 +205,7 @@ export function CommunitySection() {
                 <div key={s.label} className="min-w-0 bg-bg-2/90 p-4 backdrop-blur sm:p-6 md:p-8">
                   <dt className="font-mono text-[10px] tracking-[0.12em] text-muted uppercase sm:text-[10.5px] sm:tracking-[0.14em]">{s.label}</dt>
                   <dd className="mt-3 font-display text-[clamp(1.35rem,6.5vw,1.875rem)] font-semibold tabular-nums sm:text-3xl md:text-[2.6rem]">
-                    <Counter to={s.value} suffix={s.suffix} />
+                    {data ? <Counter key={s.value} to={s.value} suffix={s.suffix} /> : <span className="text-muted">—</span>}
                   </dd>
                 </div>
               ))}

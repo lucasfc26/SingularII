@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Check, Mail } from 'lucide-react';
-import { newsletterService } from '@/services';
+import { newsletterService, type MailPreview } from '@/services';
+import { MailPreviewNotice } from '@/components/auth/AuthFields';
+import { isEmail, maskEmail } from '@/utils/validation';
 import { useToast } from '@/contexts/ToastContext';
 import { cn } from '@/utils/cn';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function NewsletterForm({ compact }: { compact?: boolean }) {
   const [email, setEmail] = useState('');
@@ -13,7 +14,8 @@ export function NewsletterForm({ compact }: { compact?: boolean }) {
   const [state, setState] = useState<'idle' | 'loading' | 'success'>('idle');
   const [serverError, setServerError] = useState<string | null>(null);
   const toast = useToast();
-  const valid = EMAIL_RE.test(email);
+  const valid = isEmail(email);
+  const [preview, setPreview] = useState<MailPreview | null>(null);
   const error = serverError ?? (touched && email && !valid ? 'Digite um e-mail válido, como nome@dominio.com' : null);
 
   const submit = async (e: React.FormEvent) => {
@@ -23,7 +25,8 @@ export function NewsletterForm({ compact }: { compact?: boolean }) {
     if (!valid) return;
     setState('loading');
     try {
-      await newsletterService.subscribe(email);
+      const r = await newsletterService.subscribe(email);
+      setPreview(r.preview ?? null);
       setState('success');
       toast({ title: 'Inscrição confirmada', description: 'A próxima edição chega na sua caixa de entrada.' });
     } catch (err) {
@@ -49,6 +52,7 @@ export function NewsletterForm({ compact }: { compact?: boolean }) {
             <span>
               <strong className="block font-medium text-fg">Você está na órbita.</strong>
               <span className="text-muted">Enviamos uma confirmação para {email}.</span>
+              {preview && <span className="mt-3 block"><MailPreviewNotice preview={preview} /></span>}
             </span>
           </motion.div>
         ) : (
@@ -72,7 +76,7 @@ export function NewsletterForm({ compact }: { compact?: boolean }) {
                 placeholder="seu@email.com"
                 value={email}
                 onChange={(e) => {
-                  setEmail(e.target.value);
+                  setEmail(maskEmail(e.target.value));
                   setServerError(null);
                 }}
                 onBlur={() => setTouched(true)}
