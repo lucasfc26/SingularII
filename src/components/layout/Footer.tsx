@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ExternalLink, Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Youtube } from 'lucide-react';
-import { INSTITUTION } from '@/data/institution';
+import { INSTITUTION, INSTITUTION_LOGOS } from '@/data/institution';
 import { Logo } from './Logo';
 import { NewsletterForm } from '../home/NewsletterForm';
 import { categories } from '@/data/taxonomy';
@@ -83,9 +83,24 @@ export function Footer() {
             </div>
           </div>
         </div>
-        <div className="mt-16 flex flex-col gap-4 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <section aria-labelledby="realizacao-portal" className="mt-16 flex flex-col items-center gap-5 border-t border-line pt-10 sm:flex-row sm:justify-between">
+          <p id="realizacao-portal" className="max-w-xs text-center text-sm text-muted sm:text-left">
+            <span className="eyebrow mb-1.5 block text-muted">Realização</span>
+            Um portal da Física da Universidade Federal do Ceará e da Universidade Estadual do Ceará.
+          </p>
+          <ul className="flex flex-wrap items-center justify-center gap-3">
+            {INSTITUTION_LOGOS.map((l) => (
+              <li key={l.src}>
+                <a href={l.href} target="_blank" rel="noopener noreferrer" title={l.name} className="flex h-24 items-center rounded-xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md">
+                  <img src={l.src} alt={l.name} width={l.width} height={l.height} loading="lazy" decoding="async" className="h-full w-auto object-contain" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} SingularII · {INSTITUTION.sector} da {INSTITUTION.name} ({INSTITUTION.shortName}), {INSTITUTION.city}/{INSTITUTION.state}. Imagens: NASA Image and Video Library (domínio público).
+            © {new Date().getFullYear()} SingularII · Física da UFC e da UECE, {INSTITUTION.city}/{INSTITUTION.state}. Imagens: NASA Image and Video Library (domínio público).
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link to="/privacidade" className="transition hover:text-fg">Política de privacidade</Link>
