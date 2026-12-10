@@ -29,7 +29,7 @@ const ROOM_REFRESH_MS = 20_000;
 export default function LiveRoom() {
   const { slug = '' } = useParams();
   const { pathname } = useLocation();
-  const { user, can } = useAuth();
+  const { user } = useAuth();
   const toast = useToast();
   const now = useNow();
   // comments sit beside the player on wide screens and below it on phones (one copy only)
@@ -54,11 +54,11 @@ export default function LiveRoom() {
   const startsIn = Date.parse(event.startsAt) - now;
   const onAir = now >= Date.parse(event.startsAt) && now <= Date.parse(event.endsAt);
   const current = currentScheduleIndex(event.schedule, event.startsAt, event.endsAt, now);
-  const manager = !!user && can('content:edit') && can('page:events');
+  const manager = !!r.canRun;
 
   const toggleCertificate = async (open: boolean) => {
     try {
-      await eventsService.update(event.id, { liveCertificateOpen: open });
+      await liveService.controls(event.id, { certificateOpen: open });
       room.refetch();
       toast({ title: open ? 'QR Code do certificado liberado na sala' : 'QR Code do certificado recolhido', variant: 'info' });
     } catch (e) {
@@ -114,11 +114,11 @@ export default function LiveRoom() {
             </section>
           )}
 
-          {!wide && <Comments type="event" id={event.id} compact />}
+          {!wide && <LiveChat room={r} eventId={event.id} />}
         </div>
 
         <aside className="space-y-5">
-          <CertificateCard room={r} manager={manager} certificateEnabled={!!event.certificateEnabled} onToggle={toggleCertificate} pathname={pathname} signedIn={!!user} eventSlug={event.slug} />
+          <CertificateCard room={r} manager={manager} certificateEnabled={!!r.certificateEnabled} onToggle={toggleCertificate} pathname={pathname} signedIn={!!user} eventSlug={event.slug} />
 
           {!!event.attachments?.length && (
             <section className="panel p-5" aria-labelledby="materiais">
@@ -141,7 +141,7 @@ export default function LiveRoom() {
             </section>
           )}
 
-          {wide && <div className="panel max-h-[80vh] overflow-y-auto p-5"><Comments type="event" id={event.id} compact /></div>}
+          {wide && <LiveChat room={r} eventId={event.id} />}
         </aside>
       </div>
     </div>
@@ -149,6 +149,41 @@ export default function LiveRoom() {
 }
 
 type Room = Awaited<ReturnType<typeof liveService.room>>;
+
+/** Chat of the room: opened and closed by the event's team or speakers. */
+function LiveChat({ room, eventId }: { room: Room; eventId: string }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(!!room.chatOpen);
+  const [busy, setBusy] = useState(false);
+  // reloads the chat once the server has saved the change
+  const [version, setVersion] = useState(0);
+  useEffect(() => setOpen(!!room.chatOpen), [room.chatOpen]);
+  if (!room.canWatch) return null;
+  const toggle = async (v: boolean) => {
+    setBusy(true);
+    setOpen(v);
+    try {
+      await liveService.controls(eventId, { chatOpen: v });
+      setVersion((n) => n + 1);
+      toast({ title: v ? 'Chat aberto para o público' : 'Chat fechado', variant: 'info' });
+    } catch (e) {
+      setOpen(!v);
+      toast({ title: 'Não foi possível alterar o chat', description: (e as Error).message, variant: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="panel flex max-h-[80vh] flex-col overflow-hidden p-5" aria-label="Chat da transmissão">
+      {room.canRun && (
+        <div className="mb-4 rounded-lg border border-dashed border-line p-3">
+          <Switch checked={open} onChange={toggle} disabled={busy} label="Chat aberto" description="Só você e a organização veem esta opção. Fechar o chat mantém as mensagens visíveis, mas impede novas." />
+        </div>
+      )}
+      <div className="min-h-0 flex-1 overflow-y-auto"><Comments key={version} type="live" id={eventId} compact chat /></div>
+    </section>
+  );
+}
 type Ev = NonNullable<Awaited<ReturnType<typeof eventsService.getBySlug>>>;
 
 function Player({ event, room, startsIn, pathname }: { event: Ev; room: Room; startsIn: number; pathname: string }) {

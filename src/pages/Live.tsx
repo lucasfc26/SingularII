@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, GridSkeleton } from '@/components/ui/States';
 import { fadeUp } from '@/animations/variants';
 import { formatDate, formatTime } from '@/utils/format';
 import { countdown, useNow } from '@/utils/live';
+import { cn } from '@/utils/cn';
 
 const REFRESH_MS = 30_000;
 
@@ -73,9 +74,10 @@ export default function Live() {
 function LiveCard({ event: e, now, index, big }: { event: LiveEvent; now: number; index: number; big?: boolean }) {
   const startsIn = Date.parse(e.startsAt) - now;
   return (
-    <motion.div variants={fadeUp} initial="hidden" animate="show" transition={{ delay: index * 0.06 }}>
-      <Link to={`/ao-vivo/${e.slug}`} className="group panel block overflow-hidden transition hover:border-line-strong">
-        <div className={big ? 'relative aspect-video' : 'relative aspect-[16/9]'}>
+    <motion.div variants={fadeUp} initial="hidden" animate="show" transition={{ delay: index * 0.06 }} className="h-full">
+      {/* every card has the same shape: 16:9 photo, fixed text area */}
+      <Link to={`/ao-vivo/${e.slug}`} className="group panel flex h-full flex-col overflow-hidden transition hover:border-line-strong">
+        <div className="relative aspect-video shrink-0 overflow-hidden">
           <SmartImage src={e.cover} alt="" size="card" className="absolute inset-0 transition duration-700 group-hover:scale-[1.03]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           <div className="absolute top-3 left-3 flex gap-2">
@@ -87,13 +89,13 @@ function LiveCard({ event: e, now, index, big }: { event: LiveEvent; now: number
             {e.liveVisibility === 'registered' && <span className="inline-flex items-center gap-1 rounded-md bg-black/60 px-2 py-1 text-[11px] text-white backdrop-blur"><Lock className="size-3" /> Inscritos</span>}
           </div>
           <div className="absolute inset-x-4 bottom-4 text-white">
-            <p className={big ? 'font-display text-2xl leading-tight font-semibold' : 'font-display text-lg leading-tight font-semibold'}>{e.title}</p>
+            <p className={cn('line-clamp-2 font-display leading-tight font-semibold', big ? 'text-2xl' : 'text-lg')}>{e.title}</p>
             <p className="mt-1 text-xs text-white/75">{formatDate(e.startsAt)} · {formatTime(e.startsAt)}–{formatTime(e.endsAt)}</p>
           </div>
         </div>
         {big && (
-          <div className="flex items-center justify-between gap-3 p-4">
-            <p className="line-clamp-2 text-sm text-muted">{e.summary}</p>
+          <div className="flex flex-1 items-center justify-between gap-3 p-4">
+            <p className="line-clamp-2 min-h-[2.5rem] text-sm text-muted">{e.summary}</p>
             <Badge tone="secondary" className="shrink-0">{EVENT_TYPE_LABEL[e.type]}</Badge>
           </div>
         )}

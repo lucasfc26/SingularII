@@ -176,3 +176,27 @@ describe('Ao Vivo', () => {
     expect(currentScheduleIndex([{ time: '19:00' }], start.toISOString(), end.toISOString(), start.getTime() - 1)).toBe(-1);
   });
 });
+
+describe('chat do Ao Vivo', () => {
+  const live = async () => {
+    const ev = (await db.events.list())[0]!;
+    const now = Date.now();
+    await db.events.update(ev.id, { startsAt: new Date(now - 60_000).toISOString(), endsAt: new Date(now + 3600_000).toISOString(), streamUrl: 'https://youtu.be/dQw4w9WgXcQ', liveChatOpen: false, liveVisibility: 'public' });
+    return ev;
+  };
+  it('closed until the team opens it; independent of the comments setting', async () => {
+    const ev = await live();
+    await db.settings.update('settings', { commentsEnabled: false });
+    await as(READER);
+    expect((await commentsService.list('live', ev.id)).enabled).toBe(false);
+    await expect(commentsService.create('live', ev.id, 'Oi pessoal')).rejects.toMatchObject({ status: 403, code: 'CHAT_CLOSED' });
+    await expect(liveService.controls(ev.id, { chatOpen: true })).rejects.toMatchObject({ status: 403 });
+    await as(EDITOR);
+    expect((await liveService.room(ev.slug)).canRun).toBe(true);
+    await liveService.controls(ev.id, { chatOpen: true });
+    await as(READER);
+    const m = await commentsService.create('live', ev.id, 'Pergunta pelo chat');
+    expect((await commentsService.list('live', ev.id)).items.map((c) => c.id)).toContain(m.id);
+    expect((await liveService.room(ev.slug)).chatOpen).toBe(true);
+  });
+});

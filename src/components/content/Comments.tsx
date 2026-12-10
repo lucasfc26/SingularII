@@ -21,13 +21,20 @@ const MAX = 2000;
  * heart and thumbs-up. Shown only when comments are on in Configurações and on the
  * item itself; earlier comments stay readable.
  */
-export function Comments({ type, id, compact }: { type: CommentTarget; id: string; compact?: boolean }) {
+export function Comments({ type, id, compact, chat }: { type: CommentTarget; id: string; compact?: boolean; /** live-room chat: "Chat" labels, refreshes every 5 s, always shown */ chat?: boolean }) {
   const { user } = useAuth();
   const { pathname, hash } = useLocation();
   const toast = useToast();
   const confirm = useConfirm();
   const { data, loading, refetch } = useQuery(() => commentsService.list(type, id), [type, id, user?.id], ['comments', 'settings']);
   const [replyTo, setReplyTo] = useState<string | null>(null);
+
+  // the chat refreshes itself while the tab is visible
+  useEffect(() => {
+    if (!chat) return;
+    const t = window.setInterval(() => document.visibilityState === 'visible' && refetch(), 5000);
+    return () => window.clearInterval(t);
+  }, [chat, refetch]);
 
   // notification links end in #comentario-<id>: scroll to it once loaded and highlight it
   // (waits for the page transition, which scrolls to the top, to finish first)
@@ -49,7 +56,7 @@ export function Comments({ type, id, compact }: { type: CommentTarget; id: strin
   }, [data, hash]);
 
   if (loading || !data) return null;
-  if (!data.enabled && data.items.length === 0) return null;
+  if (!chat && !data.enabled && data.items.length === 0) return null;
   const total = data.total ?? data.items.length;
 
   const remove = async (commentId: string) => {
@@ -87,7 +94,7 @@ export function Comments({ type, id, compact }: { type: CommentTarget; id: strin
         </div>
         {replyTo === c.id && (
           <Composer
-            type={type} id={id} replyTo={c.id} autoFocus
+            type={type} id={id} replyTo={c.id} autoFocus chat={chat}
             placeholder={`Responder a ${c.user.name.split(' ')[0]}…`}
             initial={reply ? `@${c.user.name.split(' ')[0]} ` : ''}
             onDone={() => { setReplyTo(null); refetch(); }}
@@ -106,7 +113,10 @@ export function Comments({ type, id, compact }: { type: CommentTarget; id: strin
   return (
     <section className={cn('border-t border-line', compact ? 'mt-0 border-t-0 pt-0' : 'mt-14 pt-10')} aria-labelledby={`comentarios-${id}`}>
       <h2 id={`comentarios-${id}`} className={cn('mb-6 flex items-center gap-2 font-display font-semibold', compact ? 'text-lg' : 'text-2xl')}>
-        <MessageSquare className="size-5 text-accent" /> Comentários <span className="font-mono text-sm text-muted">({total})</span>
+        <MessageSquare className="size-5 text-accent" /> {chat ? 'Chat' : 'Comentários'} <span className="font-mono text-sm text-muted">({total})</span>
+        {chat && (data.enabled
+          ? <span className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-success/15 px-2 py-0.5 font-mono text-[10px] tracking-widest text-success uppercase"><span className="size-1.5 animate-pulse rounded-full bg-success" /> Aberto</span>
+          : <span className="ml-auto rounded-md border border-line px-2 py-0.5 font-mono text-[10px] tracking-widest text-muted uppercase">Fechado</span>)}
       </h2>
 
       {data.enabled ? (
@@ -114,20 +124,20 @@ export function Comments({ type, id, compact }: { type: CommentTarget; id: strin
           <div className="panel mb-8 p-4">
             <div className="flex gap-3">
               <Avatar name={user.name} hue={user.hue} src={user.avatar} size={36} />
-              <Composer type={type} id={id} placeholder="Escreva um comentário respeitoso…" onDone={refetch} />
+              <Composer type={type} id={id} chat={chat} placeholder={chat ? 'Escreva uma mensagem…' : 'Escreva um comentário respeitoso…'} onDone={refetch} />
             </div>
           </div>
         ) : (
           <p className="panel mb-8 p-4 text-sm text-muted">
-            <Link to="/login" state={{ from: pathname }} className="text-primary hover:underline">Entre na sua conta</Link> para comentar, responder e reagir.
+            <Link to="/login" state={{ from: pathname }} className="text-primary hover:underline">Entre na sua conta</Link> {chat ? 'para participar do chat.' : 'para comentar, responder e reagir.'}
           </p>
         )
       ) : (
-        <p className="mb-8 text-sm text-muted">Os comentários estão fechados.</p>
+        <p className="mb-8 text-sm text-muted">{chat ? 'O chat abre quando a organização ou os palestrantes liberarem.' : 'Os comentários estão fechados.'}</p>
       )}
 
       {data.items.length === 0 ? (
-        <p className="text-sm text-muted">Seja a primeira pessoa a comentar.</p>
+        <p className="text-sm text-muted">{chat ? (data.enabled ? 'Nenhuma mensagem ainda. Mande a primeira!' : '') : 'Seja a primeira pessoa a comentar.'}</p>
       ) : (
         <ul className="space-y-6">{data.items.map((c) => item(c, c.id))}</ul>
       )}
@@ -135,8 +145,8 @@ export function Comments({ type, id, compact }: { type: CommentTarget; id: strin
   );
 }
 
-function Composer({ type, id, replyTo, placeholder, initial = '', autoFocus, onDone, onCancel }: {
-  type: CommentTarget; id: string; replyTo?: string; placeholder: string; initial?: string; autoFocus?: boolean; onDone: () => void; onCancel?: () => void;
+function Composer({ type, id, replyTo, placeholder, initial = '', autoFocus, onDone, onCancel, chat }: {
+  type: CommentTarget; id: string; replyTo?: string; placeholder: string; initial?: string; autoFocus?: boolean; onDone: () => void; onCancel?: () => void; chat?: boolean;
 }) {
   const [body, setBody] = useState(initial);
   const [sending, setSending] = useState(false);
@@ -170,7 +180,7 @@ function Composer({ type, id, replyTo, placeholder, initial = '', autoFocus, onD
         <span className="text-xs text-muted">{error ? <span className="text-danger" role="alert">{error}</span> : `${body.length}/${MAX}`}</span>
         <div className="flex gap-2">
           {onCancel && <Button type="button" size="sm" variant="ghost" onClick={onCancel}>Cancelar</Button>}
-          <Button type="submit" size="sm" loading={sending}>{replyTo ? 'Responder' : 'Comentar'}</Button>
+          <Button type="submit" size="sm" loading={sending}>{replyTo ? 'Responder' : chat ? 'Enviar' : 'Comentar'}</Button>
         </div>
       </div>
     </form>

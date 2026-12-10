@@ -111,10 +111,17 @@ A faixa que corre na página de Notícias é editada em **Painel → Faixa “Ag
 
 - o player (YouTube ou Vimeo tocam na própria página; Meet, Zoom e outros abrem em nova aba);
 - a programação, com o item atual destacado;
-- os comentários do evento, os materiais (anexos) e quem fala;
+- o **Chat**, separado dos comentários da página do evento. Ele começa fechado e só abre quando a organização ou um palestrante liga a chave "Chat aberto" na sala. Fechar mantém as mensagens à vista, mas impede novas. O chat não depende da chave de comentários em Configurações e, em transmissões só para inscritos, também é só para inscritos;
+- os materiais (anexos) e quem fala;
 - o certificado: quem organiza pode **liberar o QR Code** na sala, e os inscritos passam a ver o código e o QR para emitir.
 
+Controlam a sala (chat e certificado): administradores, editores, quem criou o evento e os palestrantes cujo perfil está ligado à própria conta (`PUT /api/live/:id/controls`).
+
 No formulário do evento, **Quem pode assistir** define se a transmissão é pública ou só para inscritos. Em uma transmissão privada, a API nunca entrega o link para quem não tem inscrição confirmada (nem em `/events`), e o código do certificado só chega a inscritos e à organização.
+
+## Novas versões do site
+
+Cada versão gera arquivos de página com nomes novos. Uma aba aberta antes da atualização, ao abrir uma página que ainda não tinha carregado, recarrega sozinha uma vez e continua na nova versão, em vez de mostrar erro. O `index.html` é servido sem cache. Se algo ainda falhar, aparece uma tela com "Recarregar" e "Ir para o início" no lugar do erro técnico.
 
 ## Desempenho
 

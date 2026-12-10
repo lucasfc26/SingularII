@@ -86,7 +86,7 @@ export function Footer() {
         <section aria-labelledby="realizacao-portal" className="mt-16 flex flex-col items-center gap-5 border-t border-line pt-10 sm:flex-row sm:justify-between">
           <p id="realizacao-portal" className="max-w-xs text-center text-sm text-muted sm:text-left">
             <span className="eyebrow mb-1.5 block text-muted">Realização</span>
-            Um portal da Física da Universidade Federal do Ceará e da Universidade Estadual do Ceará.
+            Portal gerenciado pela Física da Universidade Federal do Ceará e da Universidade Estadual do Ceará.
           </p>
           <ul className="flex flex-wrap items-center justify-center gap-3">
             {INSTITUTION_LOGOS.map((l) => (
@@ -100,7 +100,7 @@ export function Footer() {
         </section>
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} SingularII · Física da UFC e da UECE, {INSTITUTION.city}/{INSTITUTION.state}. Imagens: NASA Image and Video Library (domínio público).
+            © {new Date().getFullYear()} SingularII · Física da UFC e da UECE, {INSTITUTION.city}/{INSTITUTION.state}.
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link to="/privacidade" className="transition hover:text-fg">Política de privacidade</Link>

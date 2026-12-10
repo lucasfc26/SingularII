@@ -11,6 +11,12 @@ import { ToastProvider } from '@/contexts/ToastContext';
 import { ConfirmProvider } from '@/contexts/ConfirmContext';
 import { TaxonomyProvider } from '@/contexts/TaxonomyContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
+import { reloadOnce } from '@/utils/chunkReload';
+
+// a preloaded file of an older version is gone (new deploy): reload once instead of breaking
+window.addEventListener('vite:preloadError', (e) => {
+  if (reloadOnce()) e.preventDefault();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

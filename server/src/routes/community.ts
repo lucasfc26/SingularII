@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { ah, HttpError, notFound } from '../lib/errors.js';
 import { requireAuth, requirePerm, type AuthUser } from '../lib/auth.js';
-import { canManage, isStaff } from '../lib/permissions.js';
+import { canManage } from '../lib/permissions.js';
 import { liveWhere } from '../lib/domain.js';
 import { clean } from '../lib/serialize.js';
 import { getSettings, invalidateSettings } from '../lib/settings.js';
@@ -118,13 +118,44 @@ const liveSelect = {
 } as const;
 
 /** Whether this person may watch the stream of a "registered only" live. */
-async function canWatch(event: { id: string; liveVisibility: string; createdById: string | null }, user?: AuthUser) {
+export async function canWatch(event: { id: string; liveVisibility: string; createdById: string | null }, user?: AuthUser) {
   if (event.liveVisibility !== 'registered') return { ok: true, registered: false };
   if (!user) return { ok: false, registered: false, reason: 'login' as const };
-  if (isStaff(user.role) && canManage(user, event)) return { ok: true, registered: false };
+  // whoever runs the room (team, editors, the event's speakers) always watches
+  const full = await prisma.event.findUnique({ where: { id: event.id }, select: { createdById: true, speakers: true } });
+  if (full && (await runsLive(user, full))) return { ok: true, registered: false };
   const reg = await prisma.registration.findFirst({ where: { eventId: event.id, status: 'confirmed', OR: [{ userId: user.id }, { email: user.email }] }, select: { id: true } });
   return reg ? { ok: true, registered: true } : { ok: false, registered: false, reason: 'registration' as const };
 }
+
+/**
+ * Who runs the live room (opens the chat, releases the certificate): administrators,
+ * editors, whoever created the event, and speakers whose profile is linked to their account.
+ */
+async function runsLive(user: AuthUser | undefined, event: { createdById: string | null; speakers: unknown }) {
+  if (!user) return false;
+  if (canManage(user, event) || user.role === 'editor') return true;
+  const profileIds = (Array.isArray(event.speakers) ? event.speakers : [])
+    .map((s) => (s && typeof s === 'object' ? (s as { profileId?: unknown }).profileId : undefined))
+    .filter((x): x is string => typeof x === 'string');
+  if (!profileIds.length) return false;
+  return !!(await prisma.author.findFirst({ where: { id: { in: profileIds }, userId: user.id }, select: { id: true } }));
+}
+
+/** Open/close the chat and release/withdraw the certificate QR code, from the room. */
+liveRouter.put('/:id/controls', ah(async (req, res) => {
+  const user = requireAuth(req);
+  const input = z.object({ chatOpen: z.boolean().optional(), certificateOpen: z.boolean().optional() }).parse(req.body);
+  const event = await prisma.event.findFirst({ where: { OR: [{ id: req.params.id }, { slug: req.params.id }] } });
+  if (!event || !event.streamUrl) throw notFound('Esta transmissão não existe.');
+  if (!(await runsLive(user, event))) throw new HttpError(403, 'Só a organização e os palestrantes do evento controlam a sala.');
+  if (input.certificateOpen && !(event.certificateEnabled && event.certificateCode)) throw new HttpError(400, 'Ative os certificados do evento no painel antes de liberar o QR Code.');
+  const e = await prisma.event.update({
+    where: { id: event.id },
+    data: { ...(input.chatOpen !== undefined && { liveChatOpen: input.chatOpen }), ...(input.certificateOpen !== undefined && { liveCertificateOpen: input.certificateOpen }) },
+  });
+  res.json({ chatOpen: e.liveChatOpen, certificateOpen: e.liveCertificateOpen });
+}));
 
 /** Lives on air now and the next ones (7 days); the stream link is never listed here. */
 liveRouter.get('/', ah(async (_req, res) => {
@@ -145,7 +176,7 @@ liveRouter.get('/:id', ah(async (req, res) => {
   const now = Date.now();
   const onAir = event.startsAt.getTime() - SOON_MS <= now && now <= event.endsAt.getTime();
   const access = await canWatch(event, req.user);
-  const manager = !!req.user && isStaff(req.user.role) && canManage(req.user, event);
+  const manager = await runsLive(req.user, event);
   // the certificate code is shown during the live only when the organizers release it
   const certificateOpen = event.certificateEnabled && event.liveCertificateOpen && !!event.certificateCode;
   const showCode = certificateOpen && (manager || access.registered || (event.liveVisibility === 'public' && !!req.user && !!(await prisma.registration.findFirst({ where: { eventId: event.id, status: 'confirmed', OR: [{ userId: req.user.id }, { email: req.user.email }] }, select: { id: true } }))));
@@ -159,5 +190,9 @@ liveRouter.get('/:id', ah(async (req, res) => {
     reason: access.ok ? undefined : access.reason,
     streamUrl: access.ok ? event.streamUrl : undefined,
     certificate: certificateOpen ? (showCode ? { open: true, code: event.certificateCode } : { open: true }) : { open: false },
+    certificateEnabled: event.certificateEnabled && !!event.certificateCode,
+    chatOpen: event.liveChatOpen,
+    /** this person runs the room: chat and certificate switches */
+    canRun: manager,
   });
 }));

@@ -147,6 +147,11 @@ export interface LiveRoom {
   reason?: 'login' | 'registration';
   streamUrl?: string;
   certificate: { open: boolean; code?: string };
+  /** certificates are turned on for the event (needed to release the QR code) */
+  certificateEnabled?: boolean;
+  chatOpen?: boolean;
+  /** this person runs the room (team, editors, the event's speakers) */
+  canRun?: boolean;
 }
 /** The room opens 15 minutes before the start. */
 export const SOON_MS = 15 * 60_000;
@@ -169,7 +174,9 @@ export const liveService = {
     const s = me();
     const user = s.userId ? (await db.users.list()).find((u) => u.id === s.userId) : undefined;
     const registered = !!user && (await db.registrations.list()).some((r) => r.eventId === e.id && r.status === 'confirmed' && (r.userId === user.id || r.email === user.email));
-    const manager = !!user && isStaff(user.role) && user.role !== 'colaborador';
+    const profiles = (e.speakers ?? []).map((sp) => sp.profileId).filter(Boolean) as string[];
+    const speaker = !!user && profiles.length > 0 && (await db.authors.list()).some((a) => profiles.includes(a.id) && (a as { userId?: string }).userId === user.id);
+    const manager = !!user && (user.role === 'superadmin' || user.role === 'admin' || user.role === 'editor' || e.createdById === user.id || speaker);
     const visibility = e.liveVisibility ?? 'public';
     const canWatch = visibility === 'public' || manager || registered;
     const open = !!e.certificateEnabled && !!e.liveCertificateOpen && !!e.certificateCode;
@@ -178,6 +185,23 @@ export const liveService = {
       reason: canWatch ? undefined : user ? 'registration' : 'login',
       streamUrl: canWatch ? e.streamUrl ?? undefined : undefined,
       certificate: open ? (manager || registered ? { open: true, code: e.certificateCode } : { open: true }) : { open: false },
+      certificateEnabled: !!e.certificateEnabled && !!e.certificateCode,
+      chatOpen: !!e.liveChatOpen,
+      canRun: manager,
     };
+  },
+  /** Open/close the chat or release the certificate QR code, from the room. */
+  async controls(idOrSlug: string, input: { chatOpen?: boolean; certificateOpen?: boolean }): Promise<{ chatOpen: boolean; certificateOpen: boolean }> {
+    if (API_MODE) {
+      const r = await request<{ chatOpen: boolean; certificateOpen: boolean }>(`/live/${encodeURIComponent(idOrSlug)}/controls`, { method: 'PUT', body: input });
+      emitChange('events');
+      return r;
+    }
+    const room = await this.room(idOrSlug);
+    if (!room.canRun) throw new ApiError('Só a organização e os palestrantes do evento controlam a sala.', 403);
+    if (input.certificateOpen && !room.certificateEnabled) throw new ApiError('Ative os certificados do evento no painel antes de liberar o QR Code.', 400);
+    const e = await db.events.update(room.id, { ...(input.chatOpen !== undefined && { liveChatOpen: input.chatOpen }), ...(input.certificateOpen !== undefined && { liveCertificateOpen: input.certificateOpen }) });
+    emitChange('events');
+    return { chatOpen: !!e.liveChatOpen, certificateOpen: !!e.liveCertificateOpen };
   },
 };

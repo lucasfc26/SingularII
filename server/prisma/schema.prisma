@@ -198,6 +198,8 @@ model Event {
   liveVisibility                String         @default("public")
   /// Ao Vivo: show the certificate QR code/code to registered participants
   liveCertificateOpen           Boolean        @default(false)
+  /// Ao Vivo: chat of the live room, opened by the event's team or speakers
+  liveChatOpen                  Boolean        @default(false)
   registrations                 Registration[]
   certificates                  Certificate[]
 
@@ -292,7 +294,7 @@ model NewsletterCampaign {
 /// Comments on articles, news and events.
 model Comment {
   id         String   @id @default(cuid())
-  targetType String // article | news | event
+  targetType String // article | news | event | live (chat of the live room)
   targetId   String
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)

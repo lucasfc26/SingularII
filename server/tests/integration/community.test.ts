@@ -149,3 +149,59 @@ describe('Ao Vivo', () => {
     expect(anon.body.certificate.code).toBeUndefined();
   });
 });
+
+describe('chat do Ao Vivo', () => {
+  let eventId = '';
+  beforeAll(async () => {
+    const ev = (await prisma.event.findFirst({ where: { NOT: { id: { in: [] } } }, orderBy: { startsAt: 'desc' } }))!;
+    eventId = ev.id;
+    const now = Date.now();
+    // the colaborador is linked to a speaker profile of this event
+    const colab = (await prisma.user.findUnique({ where: { email: EMAILS.colaborador } }))!;
+    const profile = await prisma.author.create({ data: { name: 'Palestrante Teste', slug: `palestrante-teste-${now}`, userId: colab.id, hue: '#6C8CFF' } as never });
+    await prisma.event.update({
+      where: { id: eventId },
+      data: { startsAt: new Date(now - 10 * 60_000), endsAt: new Date(now + 60 * 60_000), streamUrl: 'https://youtu.be/dQw4w9WgXcQ', liveVisibility: 'public', liveChatOpen: false, createdById: null, speakers: [{ id: 'sp-t', name: 'Palestrante Teste', role: '', affiliation: '', hue: '#6C8CFF', profileId: profile.id }] },
+    });
+    // the platform comments switch does not affect the chat
+    await api().patch('/api/settings').set(await bearer('superadmin')).send({ commentsEnabled: false }).expect(200);
+  });
+
+  it('starts closed: nobody posts, the room says so', async () => {
+    const room = await api().get(`/api/live/${eventId}`).set(await bearer('leitor')).expect(200);
+    expect(room.body).toMatchObject({ chatOpen: false, canRun: false });
+    const r = await api().post('/api/comments').set(await bearer('leitor')).send({ type: 'live', id: eventId, body: 'Oi pessoal' });
+    expect(r.status).toBe(403);
+    expect(r.body.code).toBe('CHAT_CLOSED');
+  });
+  it('readers cannot open it; a speaker linked to the event can, even with comments off', async () => {
+    await api().put(`/api/live/${eventId}/controls`).set(await bearer('leitor')).send({ chatOpen: true }).expect(403);
+    await api().put(`/api/live/${eventId}/controls`).set(await bearer('editor2')).send({ chatOpen: true }).expect(200); // editors run any event
+    await api().put(`/api/live/${eventId}/controls`).set(await bearer('colaborador')).send({ chatOpen: false }).expect(200);
+    const room = await api().get(`/api/live/${eventId}`).set(await bearer('colaborador')).expect(200);
+    expect(room.body).toMatchObject({ canRun: true, chatOpen: false });
+    await api().put(`/api/live/${eventId}/controls`).set(await bearer('colaborador')).send({ chatOpen: true }).expect(200);
+    const msg = await api().post('/api/comments').set(await bearer('leitor')).send({ type: 'live', id: eventId, body: 'Que pergunta boa!' }).expect(201);
+    const list = await api().get(`/api/comments?type=live&id=${eventId}`).expect(200);
+    expect(list.body.enabled).toBe(true);
+    expect(list.body.items.map((c: { id: string }) => c.id)).toContain(msg.body.id);
+    // chat messages are not comments of the event page
+    const page = await api().get(`/api/comments?type=event&id=${eventId}`).expect(200);
+    expect(page.body.items.map((c: { id: string }) => c.id)).not.toContain(msg.body.id);
+  });
+  it('registered-only live: the chat is private too', async () => {
+    await prisma.event.update({ where: { id: eventId }, data: { liveVisibility: 'registered' } });
+    await api().get(`/api/comments?type=live&id=${eventId}`).expect(403);
+    await api().post('/api/comments').set(await bearer('editor')).send({ type: 'live', id: eventId, body: 'equipe aqui' }).expect(201);
+    // the speaker watches without a registration
+    expect((await api().get(`/api/live/${eventId}`).set(await bearer('colaborador')).expect(200)).body.canWatch).toBe(true);
+    await prisma.event.update({ where: { id: eventId }, data: { liveVisibility: 'public' } });
+  });
+  it('releasing the certificate needs certificates turned on', async () => {
+    await prisma.event.update({ where: { id: eventId }, data: { certificateEnabled: false, certificateCode: null } });
+    await api().put(`/api/live/${eventId}/controls`).set(await bearer('admin')).send({ certificateOpen: true }).expect(400);
+    await prisma.event.update({ where: { id: eventId }, data: { certificateEnabled: true, certificateCode: 'CHAT-CERT-1' } });
+    const r = await api().put(`/api/live/${eventId}/controls`).set(await bearer('admin')).send({ certificateOpen: true }).expect(200);
+    expect(r.body).toEqual({ chatOpen: true, certificateOpen: true });
+  });
+});

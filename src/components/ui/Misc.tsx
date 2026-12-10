@@ -21,7 +21,8 @@ export function SmartImage({ src, alt, className, imgClassName, priority, style,
   const [useOriginal, setUseOriginal] = useState(false);
   const shown = useOriginal ? src : sizedSrc(src, size);
   return (
-    <div className={cn('relative overflow-hidden bg-bg-2', className)} style={style}>
+    // `relative` only when the caller doesn't position it (cn doesn't merge conflicting classes)
+    <div className={cn(!/\b(absolute|fixed|sticky)\b/.test(className ?? '') && 'relative', 'overflow-hidden bg-bg-2', className)} style={style}>
       {!loaded && !failed && <div className="skeleton absolute inset-0 rounded-none" aria-hidden />}
       {failed ? (
         <div className="nebula-bg star-dust absolute inset-0 grid place-items-center text-muted">

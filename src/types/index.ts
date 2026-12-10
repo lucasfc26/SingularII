@@ -243,6 +243,8 @@ export interface EventItem extends Owned {
   liveVisibility?: 'public' | 'registered';
   /** Ao Vivo: show the certificate code/QR to registered participants */
   liveCertificateOpen?: boolean;
+  /** Ao Vivo: chat of the room, opened by the event's team or speakers */
+  liveChatOpen?: boolean;
   organizer: { name: string; about: string; contact: string };
   capacity: number;
   registeredCount: number;
@@ -365,7 +367,8 @@ export interface Subscriber {
   unsubscribeToken?: string;
 }
 
-export type CommentTarget = 'article' | 'news' | 'event';
+/** `live` = chat of the Ao Vivo room (separate from the event page comments) */
+export type CommentTarget = 'article' | 'news' | 'event' | 'live';
 
 export interface CommentItem {
   id: ID;

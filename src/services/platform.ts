@@ -66,13 +66,17 @@ export const featuresService = {
 /* ================================================================ comments */
 export interface CommentThread { enabled: boolean; globalEnabled: boolean; itemEnabled: boolean; total?: number; items: CommentItem[] }
 export interface ReactionState { reactions: { heart: number; like: number }; mine: ReactionKind[] }
-const TARGET_PATH: Record<CommentTarget, string> = { article: '/artigos/', news: '/noticias/', event: '/eventos/' };
+const TARGET_PATH: Record<CommentTarget, string> = { article: '/artigos/', news: '/noticias/', event: '/eventos/', live: '/ao-vivo/' };
 
 async function demoTarget(type: CommentTarget, id: string) {
   if (type === 'article') return (await db.articles.list()).find((x) => x.id === id && isLive(x));
   if (type === 'news') return (await db.news.list()).find((x) => x.id === id && isLive(x));
-  return (await db.events.list()).find((x) => x.id === id);
+  const e = (await db.events.list()).find((x) => x.id === id);
+  // the live chat follows its own switch (liveChatOpen), not the comments setting
+  if (type === 'live') return e && e.streamUrl ? { ...e, allowComments: !!e.liveChatOpen } : undefined;
+  return e;
 }
+const openFor = (type: CommentTarget, itemOn: boolean, globalOn: boolean) => (type === 'live' ? itemOn : globalOn && itemOn);
 
 export const commentsService = {
   async list(type: CommentTarget, id: string): Promise<CommentThread> {
@@ -96,7 +100,7 @@ export const commentsService = {
     const top = rows.filter((c) => !c.parentId);
     const items = top.map((c) => ({ ...view(c), replies: rows.filter((r) => r.parentId === c.id).map(view) }));
     const itemEnabled = target.allowComments !== false;
-    return { enabled: settings.commentsEnabled && itemEnabled, globalEnabled: settings.commentsEnabled, itemEnabled, total: items.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0), items };
+    return { enabled: openFor(type, itemEnabled, settings.commentsEnabled), globalEnabled: type === 'live' || settings.commentsEnabled, itemEnabled, total: items.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0), items };
   },
   async create(type: CommentTarget, id: string, body: string, replyTo?: string): Promise<CommentItem> {
     if (API_MODE) {
@@ -110,8 +114,12 @@ export const commentsService = {
     if (text.length > 2000) throw new ApiError('Use até 2000 caracteres.', 400);
     const [settings, target] = await Promise.all([db.settings.get('settings'), demoTarget(type, id)]);
     if (!target) throw new ApiError('Não encontrado', 404);
-    if (!settings.commentsEnabled) throw new ApiError('Os comentários estão desativados na plataforma.', 403, 'COMMENTS_DISABLED');
-    if (target.allowComments === false) throw new ApiError('Os comentários estão desativados para este conteúdo.', 403, 'COMMENTS_DISABLED');
+    if (type === 'live') {
+      if (target.allowComments === false) throw new ApiError('O chat está fechado. Ele abre quando a organização liberar.', 403, 'CHAT_CLOSED');
+    } else {
+      if (!settings.commentsEnabled) throw new ApiError('Os comentários estão desativados na plataforma.', 403, 'COMMENTS_DISABLED');
+      if (target.allowComments === false) throw new ApiError('Os comentários estão desativados para este conteúdo.', 403, 'COMMENTS_DISABLED');
+    }
     let parent: StoredComment | undefined;
     if (replyTo) {
       parent = (await db.comments.list()).find((x) => x.id === replyTo && x.targetType === type && x.targetId === id && x.status === 'visible');
@@ -138,7 +146,7 @@ export const commentsService = {
     const c = (await db.comments.list()).find((x) => x.id === commentId && x.status === 'visible');
     if (!c) throw new ApiError('Comentário não encontrado.', 404);
     const [settings, target] = await Promise.all([db.settings.get('settings'), demoTarget(c.targetType, c.targetId)]);
-    if (!target || !settings.commentsEnabled || target.allowComments === false) throw new ApiError('Os comentários estão desativados para este conteúdo.', 403, 'COMMENTS_DISABLED');
+    if (!target || !openFor(c.targetType, target.allowComments !== false, settings.commentsEnabled)) throw new ApiError('Os comentários estão desativados para este conteúdo.', 403, 'COMMENTS_DISABLED');
     const existing = (await db.reactions.list()).find((r) => r.commentId === commentId && r.userId === u.userId && r.kind === kind);
     if (existing) await db.reactions.remove(existing.id);
     else await db.reactions.create({ id: uid('rct'), commentId, userId: u.userId, kind, createdAt: new Date().toISOString() });
