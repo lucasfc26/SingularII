@@ -143,6 +143,7 @@ export const newsService = {
     return paginate(items, params.page, params.pageSize ?? 100);
   },
   getBySlug: (slug: string) => db.news.find((n) => n.slug === slug),
+  get: (id: string) => db.news.get(id),
   async related(item: NewsItem, limit = 3) {
     const all = (await db.news.list()).filter((n) => n.id !== item.id && isLive(n));
     return all.sort((a, b) => Number(b.categoryId === item.categoryId) - Number(a.categoryId === item.categoryId)).slice(0, limit);

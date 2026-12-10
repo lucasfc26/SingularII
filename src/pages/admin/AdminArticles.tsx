@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Copy, ExternalLink, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react';
 import type { Article, PublishStatus } from '@/types';
 import { articlesService } from '@/services';
@@ -19,6 +19,10 @@ import { formatCompact, formatDate } from '@/utils/format';
 import { isAdminRole } from '@/utils/permissions';
 import { LevelBadges } from '@/components/content/LevelBadges';
 import { duplicateArticle } from '@/utils/duplicate';
+import { ArticleEditor, articleEditorPath, blankArticle, type ArticleHandoff } from '@/components/admin/ArticleEditor';
+
+/** One opening of the side panel; `key` remounts the form with a fresh draft. */
+interface Session { key: number; initial: Article; isNew: boolean }
 
 export default function AdminArticles() {
   const { getProfile } = useProfiles();
@@ -36,6 +40,15 @@ export default function AdminArticles() {
   const { data, loading, error, refetch } = useQuery(() => articlesService.list({ q: dq, status, sort, pageSize: 100, createdById: mine }), [dq, status, sort, mine], ['articles']);
   const counts = useQuery(() => articlesService.list({ status: 'all', pageSize: 999, createdById: mine }), [mine], ['articles']);
   const c = (s: PublishStatus) => counts.data?.items.filter((a) => a.status === s).length ?? 0;
+
+  const [session, setSession] = useState<Session | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const open = (a?: Article) => {
+    setSession((prev) => ({ key: (prev?.key ?? 0) + 1, initial: a ? structuredClone(a) : blankArticle(), isNew: !a }));
+    setDrawerOpen(true);
+  };
+  const close = () => setDrawerOpen(false);
+  const expand = (h: ArticleHandoff) => navigate(articleEditorPath(h), { state: { handoff: h } });
 
   const remove = async (a: Article) => {
     if (!(await confirm({ title: 'Excluir artigo?', description: `“${a.title}” será removido permanentemente.`, confirmLabel: 'Excluir' }))) return;
@@ -61,7 +74,7 @@ export default function AdminArticles() {
 
   return (
     <>
-      <AdminPageHeader title="Artigos" description={mine ? 'Seus artigos: rascunhos, agendamentos e publicações.' : 'Revista científica: rascunhos, agendamentos e publicações.'} actions={<Can perm="content:create"><Button to="/admin/artigos/novo" icon={<Plus className="size-4" />}>Novo artigo</Button></Can>} />
+      <AdminPageHeader title="Artigos" description={mine ? 'Seus artigos: rascunhos, agendamentos e publicações.' : 'Revista científica: rascunhos, agendamentos e publicações.'} actions={<Can perm="content:create"><Button onClick={() => open()} icon={<Plus className="size-4" />}>Novo artigo</Button></Can>} />
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Segmented layoutId="adm-art" value={status} onChange={setStatus} options={[
           { value: 'all', label: 'Todos', count: counts.data?.total },
@@ -77,7 +90,7 @@ export default function AdminArticles() {
       {error ? <ErrorState onRetry={refetch} /> : loading || !data ? (
         <div className="space-y-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-14" />)}</div>
       ) : data.items.length === 0 ? (
-        <EmptyState title="Nenhum artigo" description="Ajuste os filtros ou crie o primeiro artigo." action={<Can perm="content:create"><Button to="/admin/artigos/novo">Criar artigo</Button></Can>} />
+        <EmptyState title="Nenhum artigo" description="Ajuste os filtros ou crie o primeiro artigo." action={<Can perm="content:create"><Button onClick={() => open()}>Criar artigo</Button></Can>} />
       ) : (
         <Table>
           <thead><tr><Th>Artigo</Th><Th>Status</Th><Th>Autor</Th><Th>Data</Th><Th className="text-right">Views</Th><Th /></tr></thead>
@@ -88,7 +101,7 @@ export default function AdminArticles() {
                   <div className="flex items-center gap-3">
                     <img src={a.cover} alt="" className="size-11 shrink-0 rounded-md object-cover" loading="lazy" />
                     <div className="min-w-0">
-                      <Link to={`/admin/artigos/${a.id}/editar`} className="line-clamp-1 font-medium hover:text-primary">{a.title}</Link>
+                      <button onClick={() => open(a)} className="line-clamp-1 text-left font-medium hover:text-primary">{a.title}</button>
                       <p className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted">{getCategory(a.categoryId)?.name} {a.featured && <span className="text-accent">· carrossel</span>} <LevelBadges ids={a.levels} /></p>
                     </div>
                   </div>
@@ -102,7 +115,7 @@ export default function AdminArticles() {
                     <IconAction label={a.featured ? 'Remover do carrossel' : 'Adicionar ao carrossel'} onClick={() => toggleFeatured(a)} disabled={!can('home:manage')}><Star className={a.featured ? 'size-4 fill-accent text-accent' : 'size-4'} /></IconAction>
                     <IconAction label="Ver no site" onClick={() => window.open(`/artigos/${a.slug}`, '_blank')}><ExternalLink className="size-4" /></IconAction>
                     <IconAction label="Duplicar" onClick={() => duplicate(a)} disabled={!can('content:create')}><Copy className="size-4" /></IconAction>
-                    <IconAction label="Editar" onClick={() => navigate(`/admin/artigos/${a.id}/editar`)} disabled={!can('content:edit')}><Pencil className="size-4" /></IconAction>
+                    <IconAction label="Editar" onClick={() => open(a)} disabled={!can('content:edit')}><Pencil className="size-4" /></IconAction>
                     <IconAction label="Excluir" danger onClick={() => remove(a)} disabled={!can('content:delete')}><Trash2 className="size-4" /></IconAction>
                   </RowActions>
                 </Td>
@@ -110,6 +123,10 @@ export default function AdminArticles() {
             ))}
           </tbody>
         </Table>
+      )}
+
+      {session && (
+        <ArticleEditor key={session.key} mode="drawer" open={drawerOpen} initial={session.initial} isNew={session.isNew} onClose={close} onSaved={close} onExpand={expand} />
       )}
     </>
   );

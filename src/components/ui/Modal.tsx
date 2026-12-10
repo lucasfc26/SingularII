@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { SquareArrowOutUpRight, X } from 'lucide-react';
 import { useLockBody } from '@/hooks/dom';
 import { cn } from '@/utils/cn';
 
@@ -17,24 +17,39 @@ interface ModalProps {
   bare?: boolean;
   className?: string;
   labelledBy?: string;
+  /** Shows a button beside the close button that moves the content to its own page. */
+  onExpand?: () => void;
+  expandLabel?: string;
 }
 
 const sizes = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl', full: 'max-w-6xl' };
 
-export function Modal({ open, onClose, title, description, children, footer, size = 'md', side, bare, className }: ModalProps) {
+export function Modal({ open, onClose, title, description, children, footer, size = 'md', side, bare, className, onExpand, expandLabel = 'Abrir em página própria' }: ModalProps) {
   useLockBody(open);
   const panel = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
+  // Callers usually pass an inline `onClose={() => …}`, a new function on every
+  // render. Keeping it in a ref lets the effect below run only when `open`
+  // changes; otherwise each keystroke in the form re-ran it and the initial
+  // autofocus pulled the caret back to the first field.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     lastFocus.current = document.activeElement as HTMLElement;
     const t = setTimeout(() => {
+      // Only autofocus if the user has not already focused something inside.
+      if (panel.current?.contains(document.activeElement)) return;
       const el = panel.current?.querySelector<HTMLElement>('[autofocus], input, textarea, select, button:not([data-close])');
       (el ?? panel.current)?.focus();
     }, 60);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      // with dialogs stacked (preview or media library over a side panel), only
+      // the topmost one reacts; portals are appended in opening order
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs[dialogs.length - 1] !== panel.current) return;
+      if (e.key === 'Escape') onCloseRef.current();
       if (e.key === 'Tab' && panel.current) {
         const f = [...panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])')];
         if (!f.length) return;
@@ -55,7 +70,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       window.removeEventListener('keydown', onKey);
       lastFocus.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return createPortal(
     <AnimatePresence>
@@ -91,9 +106,16 @@ export function Modal({ open, onClose, title, description, children, footer, siz
                   {title && <h2 className="font-display text-lg font-semibold text-fg">{title}</h2>}
                   {description && <p className="mt-1 text-sm text-muted">{description}</p>}
                 </div>
-                <button data-close onClick={onClose} className="-mr-1 rounded-lg p-1.5 text-muted transition hover:bg-fg/5 hover:text-fg" aria-label="Fechar">
-                  <X className="size-5" />
-                </button>
+                <div className="-mr-1 flex shrink-0 items-center gap-1">
+                  {onExpand && (
+                    <button data-close type="button" onClick={onExpand} className="rounded-lg p-1.5 text-muted transition hover:bg-fg/5 hover:text-fg" aria-label={expandLabel} title={expandLabel}>
+                      <SquareArrowOutUpRight className="size-[18px]" />
+                    </button>
+                  )}
+                  <button data-close type="button" onClick={onClose} className="rounded-lg p-1.5 text-muted transition hover:bg-fg/5 hover:text-fg" aria-label="Fechar">
+                    <X className="size-5" />
+                  </button>
+                </div>
               </div>
             )}
             <div className={cn('flex-1 overflow-y-auto', !bare && 'px-5 py-5 sm:px-6')}>{children}</div>

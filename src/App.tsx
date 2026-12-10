@@ -35,6 +35,8 @@ const AdminArticles = lazy(retryImport(() => import('@/pages/admin/AdminArticles
 const ArticleEditorPage = lazy(retryImport(() => import('@/pages/admin/ArticleEditorPage')));
 const AdminNews = lazy(retryImport(() => import('@/pages/admin/AdminNews')));
 const AdminEvents = lazy(retryImport(() => import('@/pages/admin/AdminEvents')));
+const NewsEditorPage = lazy(retryImport(() => import('@/pages/admin/NewsEditorPage')));
+const EventEditorPage = lazy(retryImport(() => import('@/pages/admin/EventEditorPage')));
 const AdminMedia = lazy(retryImport(() => import('@/pages/admin/AdminMedia')));
 const AdminUsers = lazy(retryImport(() => import('@/pages/admin/AdminUsers')));
 const AdminAdmins = lazy(retryImport(() => import('@/pages/admin/AdminAdmins')));
@@ -99,7 +101,11 @@ const router = createBrowserRouter([
       { path: 'artigos/novo', element: <ArticleEditorPage /> },
       { path: 'artigos/:id/editar', element: <ArticleEditorPage /> },
       { path: 'noticias', element: <AdminNews /> },
+      { path: 'noticias/nova', element: <NewsEditorPage /> },
+      { path: 'noticias/:id/editar', element: <NewsEditorPage /> },
       { path: 'eventos', element: <AdminEvents /> },
+      { path: 'eventos/novo', element: <EventEditorPage /> },
+      { path: 'eventos/:id/editar', element: <EventEditorPage /> },
       { path: 'downloads', element: <AdminMedia /> },
       { path: 'multimidia', element: <Navigate to="/admin/downloads" replace /> },
       { path: 'apoiadores', element: <AdminSupporters /> },

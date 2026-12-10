@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useLevels, useTopics } from '@/hooks/useTaxonomy';
 import { Chip } from '@/components/ui/Misc';
 import { cn } from '@/utils/cn';
@@ -5,13 +6,13 @@ import { cn } from '@/utils/cn';
 const toggle = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
 /** Multi-select of the topics managed in Admin → Temas. */
-export function TopicChips({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+export const TopicChips = memo(function TopicChips({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const { topics } = useTopics();
   return <div className="flex flex-wrap gap-1.5">{topics.map((t) => <Chip key={t.slug} active={value.includes(t.slug)} onClick={() => onChange(toggle(value, t.slug))}>{t.name}</Chip>)}</div>;
-}
+});
 
 /** Multi-select of difficulty levels, each in its own color. */
-export function LevelPicker({ value = [], onChange }: { value?: string[]; onChange: (v: string[]) => void }) {
+export const LevelPicker = memo(function LevelPicker({ value = [], onChange }: { value?: string[]; onChange: (v: string[]) => void }) {
   const { levels } = useLevels();
   if (!levels.length) return <p className="text-xs text-muted">Nenhum nível cadastrado (Painel → Níveis).</p>;
   return (
@@ -34,4 +35,4 @@ export function LevelPicker({ value = [], onChange }: { value?: string[]; onChan
       })}
     </div>
   );
-}
+});

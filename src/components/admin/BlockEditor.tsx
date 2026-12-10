@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, Reorder, useDragControls } from 'framer-motion';
 import {
   BarChart3, Bold, Code, GripVertical, Heading2, Image as ImageIcon, Info, Italic, Link2, List, ListOrdered,
@@ -245,34 +245,52 @@ function BlockBody({ block, update }: { block: Block; update: (b: Block) => void
   }
 }
 
-function BlockItem({ block: b, onUpdate, onMove, onRemove }: { block: Block; onUpdate: (b: Block) => void; onMove: (d: -1 | 1) => void; onRemove: () => void }) {
+/**
+ * Memoized with stable callbacks (they take the block id): editing one block,
+ * or any other field of the form, does not re-render the other blocks, so
+ * formulas are not typeset again and video players are left alone.
+ */
+const BlockItem = memo(function BlockItem({ block: b, onUpdate, onMove, onRemove }: { block: Block; onUpdate: (b: Block) => void; onMove: (id: string, d: -1 | 1) => void; onRemove: (id: string) => void }) {
   const controls = useDragControls();
   const meta = BLOCK_TYPES.find((t) => t.type === b.type)!;
   return (
     <Reorder.Item value={b} dragListener={false} dragControls={controls} className="group relative rounded-xl border border-transparent py-3 pr-2 pl-10 transition-colors hover:border-line hover:bg-surface/40 focus-within:border-line focus-within:bg-surface/40">
       <div className="absolute top-3 left-1.5 flex flex-col items-center gap-0.5 opacity-40 transition group-hover:opacity-100 group-focus-within:opacity-100">
         <span onPointerDown={(e) => controls.start(e)} className="cursor-grab touch-none rounded p-1 text-muted active:cursor-grabbing" title="Arraste para reordenar"><GripVertical className="size-4" /></span>
-        <button type="button" onClick={() => onMove(-1)} className="rounded p-1 text-muted hover:text-fg" aria-label="Mover para cima"><ArrowUp className="size-3" /></button>
-        <button type="button" onClick={() => onMove(1)} className="rounded p-1 text-muted hover:text-fg" aria-label="Mover para baixo"><ArrowDown className="size-3" /></button>
+        <button type="button" onClick={() => onMove(b.id, -1)} className="rounded p-1 text-muted hover:text-fg" aria-label="Mover para cima"><ArrowUp className="size-3" /></button>
+        <button type="button" onClick={() => onMove(b.id, 1)} className="rounded p-1 text-muted hover:text-fg" aria-label="Mover para baixo"><ArrowDown className="size-3" /></button>
       </div>
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-muted uppercase"><meta.icon className="size-3" /> {meta.label}</span>
-        <button type="button" onClick={onRemove} className="rounded p-1 text-muted opacity-0 transition group-hover:opacity-100 hover:text-danger focus:opacity-100" aria-label="Remover bloco"><Trash2 className="size-3.5" /></button>
+        <button type="button" onClick={() => onRemove(b.id)} className="rounded p-1 text-muted opacity-0 transition group-hover:opacity-100 hover:text-danger focus:opacity-100" aria-label="Remover bloco"><Trash2 className="size-3.5" /></button>
       </div>
       <BlockBody block={b} update={onUpdate} />
     </Reorder.Item>
   );
-}
+});
 
-export function BlockEditor({ blocks, onChange }: { blocks: Block[]; onChange: (b: Block[]) => void }) {
-  const set = (i: number, b: Block) => onChange(blocks.map((x, k) => (k === i ? b : x)));
-  const move = (i: number, d: -1 | 1) => {
+/** Memoized: with a stable `onChange`, typing in other fields of the form does not re-render the blocks. */
+export const BlockEditor = memo(function BlockEditor({ blocks, onChange }: { blocks: Block[]; onChange: (b: Block[]) => void }) {
+  // the per-block callbacks read the latest list from here, so they never change
+  const latest = useRef({ blocks, onChange });
+  latest.current = { blocks, onChange };
+  const update = useCallback((nb: Block) => {
+    const { blocks: bs, onChange: change } = latest.current;
+    change(bs.map((x) => (x.id === nb.id ? nb : x)));
+  }, []);
+  const move = useCallback((id: string, d: -1 | 1) => {
+    const { blocks: bs, onChange: change } = latest.current;
+    const i = bs.findIndex((x) => x.id === id);
     const j = i + d;
-    if (j < 0 || j >= blocks.length) return;
-    const next = [...blocks];
+    if (i < 0 || j < 0 || j >= bs.length) return;
+    const next = [...bs];
     [next[i], next[j]] = [next[j]!, next[i]!];
-    onChange(next);
-  };
+    change(next);
+  }, []);
+  const remove = useCallback((id: string) => {
+    const { blocks: bs, onChange: change } = latest.current;
+    change(bs.filter((x) => x.id !== id));
+  }, []);
   const add = (type: BlockType, at = blocks.length) => {
     const next = [...blocks];
     next.splice(at, 0, createBlock(type));
@@ -282,8 +300,8 @@ export function BlockEditor({ blocks, onChange }: { blocks: Block[]; onChange: (
   return (
     <div>
       <Reorder.Group axis="y" values={blocks} onReorder={onChange} className="space-y-3">
-        {blocks.map((b, i) => (
-          <BlockItem key={b.id} block={b} onUpdate={(nb) => set(i, nb)} onMove={(d) => move(i, d)} onRemove={() => onChange(blocks.filter((x) => x.id !== b.id))} />
+        {blocks.map((b) => (
+          <BlockItem key={b.id} block={b} onUpdate={update} onMove={move} onRemove={remove} />
         ))}
       </Reorder.Group>
       {blocks.length === 0 && <p className="py-8 text-center text-sm text-muted">Comece adicionando um bloco de conteúdo.</p>}
@@ -297,4 +315,4 @@ export function BlockEditor({ blocks, onChange }: { blocks: Block[]; onChange: (
       </div>
     </div>
   );
-}
+});
