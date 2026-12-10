@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CornerDownLeft, Search, X } from 'lucide-react';
 import { searchAll, type SearchHit } from '@/services';
 import { useDebounced, useLockBody } from '@/hooks/dom';
-import { topics } from '@/data/taxonomy';
+import { useTopics } from '@/hooks/useTaxonomy';
 import { cn } from '@/utils/cn';
 
 const kindTone: Record<SearchHit['kind'], string> = {
@@ -16,6 +16,7 @@ const kindTone: Record<SearchHit['kind'], string> = {
 };
 
 export function SearchModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { topics } = useTopics();
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);

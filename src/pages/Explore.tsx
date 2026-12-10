@@ -1,32 +1,28 @@
-import { motion } from 'framer-motion';
-import { topics, categories } from '@/data/taxonomy';
+import { categories } from '@/data/taxonomy';
 import { PageHero } from '@/components/layout/PageHero';
-import { TopicCard } from '@/components/cosmic/TopicVisual';
-import { fadeUp, inViewProps, stagger } from '@/animations/variants';
+import { TopicGrid } from '@/components/cosmic/TopicGrid';
+import { GridSkeleton } from '@/components/ui/States';
 import { useDocumentTitle } from '@/hooks/dom';
+import { useTopics } from '@/hooks/useTaxonomy';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { cn } from '@/utils/cn';
 
-const layout = ['md:col-span-4 md:row-span-2', 'md:col-span-2 md:row-span-2', 'md:col-span-2', 'md:col-span-2', 'md:col-span-2', 'md:col-span-3', 'md:col-span-3', 'md:col-span-2', 'md:col-span-2 md:row-span-2', 'md:col-span-2'];
+const COUNT = ['Nenhuma', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove', 'Dez', 'Onze', 'Doze'];
 
 export default function Explore() {
   useDocumentTitle('Explorar');
+  const { topics, loading } = useTopics();
+  const n = topics.length;
+  const count = COUNT[n] ?? String(n);
   return (
     <>
       <PageHero
         eyebrow="Exploração científica"
-        title={<>Dez fronteiras do <span className="text-gradient">conhecimento.</span></>}
+        title={<>{loading && !n ? 'Fronteiras' : `${count} ${n === 1 ? 'fronteira' : 'fronteiras'}`} do <span className="text-gradient">conhecimento.</span></>}
         description="Cada área reúne artigos, notícias, eventos e imagens. Escolha uma porta de entrada — as conexões entre elas aparecem pelo caminho."
       />
       <section className="shell" aria-label="Áreas da ciência">
-        <motion.div variants={stagger} {...inViewProps} className="grid auto-rows-[minmax(300px,auto)] gap-4 md:grid-cols-6">
-          {topics.map((t, i) => (
-            <motion.div key={t.slug} variants={fadeUp} className={cn(layout[i])}>
-              <TopicCard topic={t} size={i < 2 || i === 8 ? 'large' : 'normal'} className="h-full" />
-            </motion.div>
-          ))}
-        </motion.div>
+        {loading && !n ? <GridSkeleton count={6} /> : <TopicGrid topics={topics} />}
       </section>
       <section className="shell mt-28" aria-labelledby="cats">
         <div className="mb-8 flex items-end justify-between">

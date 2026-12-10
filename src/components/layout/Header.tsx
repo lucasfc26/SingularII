@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLink, LayoutDashboard, LogOut, Menu, Search, User as UserIcon, X } from 'lucide-react';
+import { Award, ExternalLink, LayoutDashboard, LogOut, Menu, Search, User as UserIcon, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { INSTITUTION } from '@/data/institution';
 import { ThemeToggle } from './ThemeToggle';
@@ -59,6 +59,9 @@ function ProfileMenu() {
             </div>
             <button role="menuitem" onClick={() => { setOpen(false); navigate('/perfil'); }} className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg/90 hover:bg-fg/5">
               <UserIcon className="size-4 text-muted" /> Meu perfil
+            </button>
+            <button role="menuitem" onClick={() => { setOpen(false); navigate('/certificados'); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg/90 hover:bg-fg/5">
+              <Award className="size-4 text-muted" /> Meus certificados
             </button>
             {isStaff(user.role) && (
               <button role="menuitem" onClick={() => { setOpen(false); navigate('/admin'); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg/90 hover:bg-fg/5">

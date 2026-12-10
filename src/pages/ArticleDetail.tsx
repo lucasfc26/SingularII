@@ -12,6 +12,7 @@ import { ArticleCard } from '@/components/content/Cards';
 import { ShareButtons } from '@/components/content/Share';
 import { Avatar, SmartImage } from '@/components/ui/Misc';
 import { HueTag, Badge } from '@/components/ui/Badge';
+import { LevelBadges } from '@/components/content/LevelBadges';
 import { ArticleSkeleton, ErrorState } from '@/components/ui/States';
 import { formatCompact, formatDateLong } from '@/utils/format';
 import { EASE } from '@/animations/variants';
@@ -68,6 +69,7 @@ export default function ArticleDetail() {
             <div className="flex flex-wrap items-center gap-3">
               {cat && <HueTag hue={cat.hue}>{cat.name}</HueTag>}
               {article.featured && <Badge tone="accent">Destaque</Badge>}
+              <LevelBadges ids={article.levels} size="md" />
               {article.series && <Badge tone="secondary"><Layers className="size-3" /> {article.series.title} · {article.series.part}/{article.series.total}</Badge>}
             </div>
             <h1 className="mt-6 font-display text-[clamp(2.2rem,5.6vw,4.2rem)] leading-[1.02] font-semibold tracking-[-0.035em]">{article.title}</h1>

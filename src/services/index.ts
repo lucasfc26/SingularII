@@ -1,18 +1,21 @@
 import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
+  Topic, Level, Certificate,
 } from '@/types';
 import { supporters as supporterSeed } from '@/data/supporters';
 import { fileFamily } from '@/utils/files';
-import { articles as articleSeed } from '@/data/articles';
-import { news as newsSeed } from '@/data/news';
-import { events as eventSeed } from '@/data/events';
+import { articles as articleSeed, news as newsSeed, events as eventSeed } from '@/data/seed';
+import { levels as levelSeed } from '@/data/levels';
 import { media as mediaSeed } from '@/data/media';
 import { users as userSeed, registrations as regSeed, DEMO_PASSWORD } from '@/data/users';
-import { categories as categorySeed, topics } from '@/data/taxonomy';
-import { createCollection } from './store';
+import { categories as categorySeed, topics as topicSeed } from '@/data/taxonomy';
+import { createCollection, emitChange } from './store';
 import { matches, paginate, byDate } from './query';
-import { ApiError, delay } from './http';
+import { ApiError, API_MODE, delay, request, tokenStore } from './http';
+import { canManageItem, isAdminRole, session } from './session';
+import { buildCertificate, certificateBlocker, newCertificateCode, newVerificationCode } from '@/utils/certificates';
+import { sortTopics } from '@/utils/topicLayout';
 import { uid } from '@/utils/format';
 
 /* ---------------- Collections ---------------- */
@@ -26,6 +29,9 @@ export const db = {
   categories: createCollection<Category>('categories', categorySeed),
   subscribers: createCollection<Subscriber>('subscribers', []),
   supporters: createCollection<Supporter>('supporters', supporterSeed),
+  topics: createCollection<Topic>('topics', topicSeed),
+  levels: createCollection<Level>('levels', levelSeed),
+  certificates: createCollection<Certificate>('certificates', []),
   settings: createCollection<PlatformSettings>('settings', [
     {
       id: 'settings', name: 'SingularII', tagline: 'Observatório digital de divulgação científica',
@@ -38,11 +44,26 @@ export const db = {
 const isLive = (x: { status: string; publishedAt: string }) =>
   x.status === 'published' || (x.status === 'scheduled' && new Date(x.publishedAt) <= new Date());
 
+/** Stamp the author account on new content (the API does the same server-side). */
+const stamp = <T extends { createdById?: string }>(item: T): T => ({ ...item, createdById: session.get().userId ?? item.createdById });
+
+/** Demo-mode guard mirroring the backend's ownership rule. */
+async function assertCanManage<T extends { createdById?: string }>(get: () => Promise<T>) {
+  if (API_MODE) return;
+  const item = await get();
+  if (!canManageItem(item)) throw new ApiError('Você só pode alterar conteúdos criados por você.', 403);
+}
+
+/** Filters shared by articles/news/events: difficulty level and author account. */
+type OwnerParams = { level?: string; createdById?: string };
+const ownerFilter = <T extends { levels?: string[]; createdById?: string }>(items: T[], p: OwnerParams) =>
+  items.filter((x) => (!p.level || x.levels?.includes(p.level)) && (!p.createdById || x.createdById === p.createdById));
+
 /* ---------------- Articles ---------------- */
 export const articlesService = {
-  async list(params: ListParams & { featured?: boolean; seriesId?: string } = {}): Promise<Paginated<Article>> {
+  async list(params: ListParams & OwnerParams & { featured?: boolean; seriesId?: string } = {}): Promise<Paginated<Article>> {
     const all = await db.articles.list();
-    let items = all.filter((a) => (params.status === 'all' ? true : params.status ? a.status === params.status : isLive(a)));
+    let items = ownerFilter(all, params).filter((a) => (params.status === 'all' ? true : params.status ? a.status === params.status : isLive(a)));
     if (params.categoryId) items = items.filter((a) => a.categoryId === params.categoryId);
     if (params.topic) items = items.filter((a) => a.topics.includes(params.topic!));
     if (params.tag) items = items.filter((a) => a.tags.includes(params.tag!));
@@ -63,16 +84,41 @@ export const articlesService = {
     const all = await db.articles.list();
     return [...new Set(all.flatMap((a) => a.tags))].sort();
   },
-  create: (a: Article) => db.articles.create(a),
-  update: (id: string, patch: Partial<Article>) => db.articles.update(id, { ...patch, updatedAt: new Date().toISOString() }),
-  remove: (id: string) => db.articles.remove(id),
+  /** Articles shown in the home carousel, in the order chosen by the admin. */
+  async carousel() {
+    const all = (await db.articles.list()).filter((a) => a.featured && isLive(a));
+    return all.sort((a, b) => (a.featuredOrder ?? 1e9) - (b.featuredOrder ?? 1e9) || +new Date(b.publishedAt) - +new Date(a.publishedAt));
+  },
+  /** Replace the carousel selection (admin only): ids in display order. */
+  async setCarousel(ids: string[]) {
+    if (API_MODE) {
+      await request('/home/carousel', { method: 'PUT', body: { articleIds: ids } });
+      emitChange('articles');
+      return;
+    }
+    if (!isAdminRole(session.get().role)) throw new ApiError('Apenas administradores definem o carrossel.', 403);
+    const all = await db.articles.list();
+    await db.articles.replaceAll(all.map((a) => {
+      const i = ids.indexOf(a.id);
+      return { ...a, featured: i >= 0, featuredOrder: i >= 0 ? i : undefined };
+    }));
+  },
+  create: (a: Article) => db.articles.create(stamp(a)),
+  async update(id: string, patch: Partial<Article>) {
+    await assertCanManage(() => db.articles.get(id));
+    return db.articles.update(id, { ...patch, updatedAt: new Date().toISOString() });
+  },
+  async remove(id: string) {
+    await assertCanManage(() => db.articles.get(id));
+    return db.articles.remove(id);
+  },
 };
 
 /* ---------------- News ---------------- */
 export const newsService = {
-  async list(params: ListParams = {}): Promise<Paginated<NewsItem>> {
+  async list(params: ListParams & OwnerParams = {}): Promise<Paginated<NewsItem>> {
     const all = await db.news.list();
-    let items = all.filter((n) => (params.status === 'all' ? true : params.status ? n.status === params.status : isLive(n)));
+    let items = ownerFilter(all, params).filter((n) => (params.status === 'all' ? true : params.status ? n.status === params.status : isLive(n)));
     if (params.categoryId) items = items.filter((n) => n.categoryId === params.categoryId);
     if (params.topic) items = items.filter((n) => n.topics.includes(params.topic!));
     items = items.filter((n) => matches(params.q, n.title, n.excerpt, n.source.name));
@@ -84,9 +130,15 @@ export const newsService = {
     const all = (await db.news.list()).filter((n) => n.id !== item.id && isLive(n));
     return all.sort((a, b) => Number(b.categoryId === item.categoryId) - Number(a.categoryId === item.categoryId)).slice(0, limit);
   },
-  create: (n: NewsItem) => db.news.create(n),
-  update: (id: string, patch: Partial<NewsItem>) => db.news.update(id, patch),
-  remove: (id: string) => db.news.remove(id),
+  create: (n: NewsItem) => db.news.create(stamp(n)),
+  async update(id: string, patch: Partial<NewsItem>) {
+    await assertCanManage(() => db.news.get(id));
+    return db.news.update(id, patch);
+  },
+  async remove(id: string) {
+    await assertCanManage(() => db.news.get(id));
+    return db.news.remove(id);
+  },
 };
 
 /* ---------------- Events ---------------- */
@@ -99,10 +151,10 @@ export function eventStatus(e: EventItem, now = new Date()): EventStatus {
 }
 
 export const eventsService = {
-  async list(params: { q?: string; type?: string; modality?: string; status?: EventStatus | 'all'; when?: 'upcoming' | 'past' | 'all'; topic?: string } = {}) {
+  async list(params: OwnerParams & { q?: string; type?: string; modality?: string; status?: EventStatus | 'all'; when?: 'upcoming' | 'past' | 'all'; topic?: string } = {}) {
     const all = await db.events.list();
     const now = new Date();
-    let items = all;
+    let items = ownerFilter(all, params);
     if (params.when === 'upcoming') items = items.filter((e) => new Date(e.endsAt) >= now);
     if (params.when === 'past') items = items.filter((e) => new Date(e.endsAt) < now);
     if (params.type) items = items.filter((e) => e.type === params.type);
@@ -115,17 +167,31 @@ export const eventsService = {
   },
   getBySlug: (slug: string) => db.events.find((e) => e.slug === slug),
   get: (id: string) => db.events.get(id),
-  create: (e: EventItem) => db.events.create(e),
-  update: (id: string, patch: Partial<EventItem>) => db.events.update(id, patch),
-  remove: (id: string) => db.events.remove(id),
+  create: (e: EventItem) => db.events.create(stamp(e)),
+  async update(id: string, patch: Partial<EventItem>) {
+    await assertCanManage(() => db.events.get(id));
+    return db.events.update(id, patch);
+  },
+  async remove(id: string) {
+    await assertCanManage(() => db.events.get(id));
+    return db.events.remove(id);
+  },
 
   async registrations(eventId: string) {
+    if (API_MODE) return request<Registration[]>(`/events/${eventId}/registrations`);
     return (await db.registrations.list()).filter((r) => r.eventId === eventId).sort(byDate((r) => r.createdAt));
   },
   async myRegistrations(userId?: string, email?: string) {
+    if (API_MODE) return request<Registration[]>(userId && userId !== session.get().userId ? `/users/${userId}/registrations` : '/registrations/mine');
     return (await db.registrations.list()).filter((r) => (userId && r.userId === userId) || (email && r.email === email));
   },
   async register(event: EventItem, input: { name: string; email: string; userId?: string; status: 'confirmed' | 'interested' }) {
+    if (API_MODE) {
+      const reg = await request<Registration>(`/events/${event.id}/registrations`, { method: 'POST', body: input });
+      emitChange('registrations');
+      emitChange('events');
+      return reg;
+    }
     const settings = await settingsService.get();
     if (!settings.registrationsEnabled) throw new ApiError('As inscrições estão temporariamente desativadas.', 403);
     const fresh = await db.events.get(event.id);
@@ -148,6 +214,12 @@ export const eventsService = {
     return reg;
   },
   async cancelRegistration(reg: Registration) {
+    if (API_MODE) {
+      await request(`/registrations/${reg.id}/cancel`, { method: 'POST' });
+      emitChange('registrations');
+      emitChange('events');
+      return;
+    }
     await db.registrations.update(reg.id, { status: 'cancelled' });
     if (reg.status === 'confirmed') {
       const ev = await db.events.get(reg.eventId);
@@ -156,6 +228,103 @@ export const eventsService = {
   },
   setAttendance: (regId: string, attended: boolean) => db.registrations.update(regId, { attended }),
 };
+
+/* ---------------- Certificates ---------------- */
+export const certificatesService = {
+  /** Staff: enable/disable certificates, set workload and (re)generate the claim code. */
+  async configure(eventId: string, cfg: { enabled: boolean; workloadHours: number; requiresAttendance: boolean; regenerate?: boolean }) {
+    if (API_MODE) {
+      const ev = await request<EventItem>(`/events/${eventId}/certificates/config`, { method: 'POST', body: cfg });
+      emitChange('events');
+      return ev;
+    }
+    const ev = await db.events.get(eventId);
+    if (!canManageItem(ev)) throw new ApiError('Você só pode configurar eventos criados por você.', 403);
+    return db.events.update(eventId, {
+      certificateEnabled: cfg.enabled,
+      workloadHours: cfg.workloadHours,
+      certificateRequiresAttendance: cfg.requiresAttendance,
+      certificateCode: cfg.regenerate || !ev.certificateCode ? newCertificateCode() : ev.certificateCode,
+    });
+  },
+  /** Participant: claim the certificate of an event with the code (or QR link). */
+  async claim(code: string, user: User | null) {
+    if (API_MODE) {
+      const c = await request<Certificate>('/certificates/claim', { method: 'POST', body: { code } });
+      emitChange('certificates');
+      return c;
+    }
+    if (!user) throw new ApiError('Entre na sua conta para emitir o certificado.', 401);
+    const norm = code.trim().toUpperCase();
+    const ev = (await db.events.list()).find((e) => e.certificateCode?.toUpperCase() === norm);
+    if (!ev) throw new ApiError('Código de certificado inválido.', 404);
+    const reg = (await db.registrations.list()).find((r) => r.eventId === ev.id && r.status === 'confirmed' && (r.userId === user.id || r.email.toLowerCase() === user.email.toLowerCase()));
+    const blocker = certificateBlocker(ev, reg);
+    if (blocker) throw new ApiError(blocker.message, blocker.status);
+    return issueLocal(ev, reg!, 'code', user.id);
+  },
+  /** Staff: issue a certificate for one registration. */
+  async issue(registrationId: string) {
+    if (API_MODE) {
+      const c = await request<Certificate>('/certificates/issue', { method: 'POST', body: { registrationId } });
+      emitChange('certificates');
+      return c;
+    }
+    const reg = await db.registrations.get(registrationId);
+    const ev = await db.events.get(reg.eventId);
+    if (!canManageItem(ev)) throw new ApiError('Você só pode emitir certificados de eventos criados por você.', 403);
+    if (reg.status !== 'confirmed') throw new ApiError('A inscrição não está confirmada.', 409);
+    return issueLocal(ev, reg, 'staff', reg.userId);
+  },
+  /** Staff: issue for every participant marked as present. */
+  async issueAllAttended(eventId: string) {
+    if (API_MODE) {
+      const r = await request<{ issued: number }>(`/events/${eventId}/certificates/issue-attended`, { method: 'POST' });
+      emitChange('certificates');
+      return r.issued;
+    }
+    const regs = (await db.registrations.list()).filter((r) => r.eventId === eventId && r.status === 'confirmed' && r.attended);
+    const existing = new Set((await db.certificates.list()).map((c) => c.registrationId));
+    let issued = 0;
+    for (const r of regs) if (!existing.has(r.id)) {
+      await certificatesService.issue(r.id);
+      issued++;
+    }
+    return issued;
+  },
+  async mine() {
+    if (API_MODE) return request<Certificate[]>('/certificates/mine');
+    const { userId } = session.get();
+    const user = userId ? db.users.snapshot().find((u) => u.id === userId) : undefined;
+    return (await db.certificates.list()).filter((c) => c.userId === userId || (user && c.participantEmail === user.email)).sort(byDate((c) => c.issuedAt));
+  },
+  async forEvent(eventId: string) {
+    if (API_MODE) return request<Certificate[]>(`/events/${eventId}/certificates`);
+    return (await db.certificates.list()).filter((c) => c.eventId === eventId);
+  },
+  /** Public: look a certificate up by id or verification code. */
+  async verify(code: string) {
+    if (API_MODE) return request<Certificate>(`/certificates/verify/${encodeURIComponent(code)}`);
+    const norm = code.trim().toUpperCase();
+    return db.certificates.find((c) => c.id === code || c.verificationCode.toUpperCase() === norm);
+  },
+  async revoke(id: string) {
+    if (API_MODE) {
+      await request(`/certificates/${id}`, { method: 'DELETE' });
+      emitChange('certificates');
+      return;
+    }
+    await db.certificates.remove(id);
+  },
+};
+
+async function issueLocal(ev: EventItem, reg: Registration, by: Certificate['issuedBy'], userId?: string) {
+  const existing = (await db.certificates.list()).find((c) => c.registrationId === reg.id);
+  if (existing) return existing;
+  if (by === 'code' && !reg.attended && !ev.certificateRequiresAttendance) await db.registrations.update(reg.id, { attended: true });
+  const cert = buildCertificate(ev, { ...reg, userId: reg.userId ?? userId }, by, { id: uid('cert'), verificationCode: newVerificationCode() });
+  return db.certificates.create(cert);
+}
 
 /* ---------------- Media / Downloads ---------------- */
 /**
@@ -272,29 +441,43 @@ export const usersService = {
 
 export const authService = {
   async login(email: string, password: string) {
+    if (API_MODE) {
+      const r = await request<{ token: string; user: User }>('/auth/login', { method: 'POST', body: { email, password } });
+      tokenStore.set(r.token);
+      return r.user;
+    }
     await delay(400, 800);
     const user = db.users.snapshot().find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!user || password !== DEMO_PASSWORD) throw new ApiError('E-mail ou senha incorretos.', 401);
     if (user.status === 'suspended') throw new ApiError('Esta conta está suspensa. Entre em contato com a equipe.', 403);
     return user;
   },
-  async register(input: { name: string; email: string; interests: string[]; newsletter: boolean }) {
+  async register(input: { name: string; email: string; interests: string[]; newsletter: boolean; password?: string }) {
+    if (API_MODE) {
+      const r = await request<{ token: string; user: User }>('/auth/register', { method: 'POST', body: input });
+      tokenStore.set(r.token);
+      return r.user;
+    }
     await delay(500, 900);
     if (db.users.snapshot().some((u) => u.email.toLowerCase() === input.email.toLowerCase())) {
       throw new ApiError('Já existe uma conta com este e-mail.', 409);
     }
     const now = new Date().toISOString();
     const user: User = {
-      id: uid('u'), name: input.name, email: input.email, role: 'leitor', status: 'active',
+      id: uid('u'), name: input.name, email: input.email.trim().toLowerCase(), role: 'leitor', status: 'active',
       createdAt: now, lastSeenAt: now, interests: input.interests, newsletter: input.newsletter, hue: '#6C8CFF',
     };
     return db.users.create(user);
   },
+  /** Current user from the stored token (API mode). */
+  me: () => request<User>('/auth/me'),
+  logout: () => tokenStore.set(null),
 };
 
 /* ---------------- Newsletter ---------------- */
 export const newsletterService = {
   async subscribe(email: string) {
+    if (API_MODE) return request<Subscriber>('/newsletter', { method: 'POST', body: { email } });
     const all = await db.subscribers.list();
     if (all.some((s) => s.email === email.toLowerCase())) throw new ApiError('Este e-mail já está inscrito na newsletter.', 409);
     return db.subscribers.create({ id: uid('sub'), email: email.toLowerCase(), createdAt: new Date().toISOString() });
@@ -308,9 +491,82 @@ export const categoriesService = {
   remove: (id: string) => db.categories.remove(id),
 };
 export const topicsService = {
-  list: async () => {
-    await delay(100, 250);
-    return topics;
+  list: async () => sortTopics(await db.topics.list()),
+  getBySlug: (slug: string) => db.topics.find((t) => t.slug === slug),
+  async create(t: Topic) {
+    const all = await db.topics.list();
+    if (all.some((x) => x.slug === t.slug)) throw new ApiError('Já existe um tema com este endereço (slug).', 409);
+    return db.topics.create({ ...t, position: t.position ?? all.length + 1 });
+  },
+  async update(id: string, patch: Partial<Topic>) {
+    const before = await db.topics.get(id);
+    const updated = await db.topics.update(id, patch);
+    if (!API_MODE && patch.slug && patch.slug !== before.slug) await renameTopicInContent(before.slug, patch.slug);
+    return updated;
+  },
+  async remove(id: string) {
+    const t = await db.topics.get(id);
+    await db.topics.remove(id);
+    if (!API_MODE) await renameTopicInContent(t.slug, null);
+  },
+  /** Persist a new display order (ids in order). */
+  async reorder(ids: string[]) {
+    if (API_MODE) {
+      await request('/topics/reorder', { method: 'PUT', body: { ids } });
+      emitChange('topics');
+      return;
+    }
+    const all = await db.topics.list();
+    await db.topics.replaceAll(all.map((t) => ({ ...t, position: ids.indexOf(t.id) >= 0 ? ids.indexOf(t.id) + 1 : t.position })));
+  },
+  /** Which articles/news/events are tagged with a topic. */
+  async content(slug: string) {
+    const [a, n, e] = await Promise.all([db.articles.list(), db.news.list(), db.events.list()]);
+    return {
+      articles: a.filter((x) => x.topics.includes(slug)).map((x) => x.id),
+      news: n.filter((x) => x.topics.includes(slug)).map((x) => x.id),
+      events: e.filter((x) => x.topics.includes(slug)).map((x) => x.id),
+    };
+  },
+  /** Associate exactly these items with a topic (adds/removes the topic slug). */
+  async setContent(slug: string, sel: { articles: string[]; news: string[]; events: string[] }) {
+    if (API_MODE) {
+      await request(`/topics/${encodeURIComponent(slug)}/content`, { method: 'PUT', body: sel });
+      ['articles', 'news', 'events'].forEach(emitChange);
+      return;
+    }
+    const apply = async <T extends { id: string; topics: string[] }>(col: { list: () => Promise<T[]>; update: (id: string, p: Partial<T>) => Promise<T> }, ids: string[]) => {
+      for (const x of await col.list()) {
+        const has = x.topics.includes(slug);
+        const want = ids.includes(x.id);
+        if (has !== want) await col.update(x.id, { topics: want ? [...x.topics, slug] : x.topics.filter((s) => s !== slug) } as Partial<T>);
+      }
+    };
+    await apply(db.articles, sel.articles);
+    await apply(db.news, sel.news);
+    await apply(db.events, sel.events);
+  },
+};
+
+async function renameTopicInContent(from: string, to: string | null) {
+  const fix = (xs: string[]) => (to ? xs.map((s) => (s === from ? to : s)) : xs.filter((s) => s !== from));
+  for (const col of [db.articles, db.news, db.events] as const) {
+    const items = await (col.list as () => Promise<{ id: string; topics: string[] }[]>)();
+    for (const x of items.filter((i) => i.topics.includes(from))) await (col.update as (id: string, p: { topics: string[] }) => Promise<unknown>)(x.id, { topics: fix(x.topics) });
+  }
+}
+
+export const levelsService = {
+  list: async () => (await db.levels.list()).sort((a, b) => a.position - b.position),
+  create: (l: Level) => db.levels.create(l),
+  update: (id: string, patch: Partial<Level>) => db.levels.update(id, patch),
+  async remove(id: string) {
+    await db.levels.remove(id);
+    if (API_MODE) return;
+    for (const col of [db.articles, db.news, db.events] as const) {
+      const items = await (col.list as () => Promise<{ id: string; levels?: string[] }[]>)();
+      for (const x of items.filter((i) => i.levels?.includes(id))) await (col.update as (id: string, p: { levels: string[] }) => Promise<unknown>)(x.id, { levels: x.levels!.filter((l) => l !== id) });
+    }
   },
 };
 
@@ -325,11 +581,12 @@ export type SearchHit = { kind: 'artigo' | 'notícia' | 'evento' | 'mídia' | 't
 
 export async function searchAll(q: string): Promise<SearchHit[]> {
   if (!q.trim()) return [];
-  const [a, n, e, m] = await Promise.all([
+  const [a, n, e, m, topics] = await Promise.all([
     articlesService.list({ q, pageSize: 5 }),
     newsService.list({ q, pageSize: 5 }),
     eventsService.list({ q }),
     mediaService.list({ q }),
+    topicsService.list(),
   ]);
   const t = topics.filter((x) => matches(q, x.name, x.tagline, x.description));
   return [
@@ -345,7 +602,8 @@ export async function searchAll(q: string): Promise<SearchHit[]> {
 export const statsService = {
   async dashboard() {
     const [arts, nws, evs, usr, regs, med] = await Promise.all([
-      db.articles.list(), db.news.list(), db.events.list(), db.users.list(), db.registrations.list(), db.media.list(),
+      // users/registrations need extra permissions in API mode: degrade gracefully
+      db.articles.list(), db.news.list(), db.events.list(), db.users.list().catch(() => [] as User[]), db.registrations.list().catch(() => [] as Registration[]), db.media.list(),
     ]);
     const views = [...arts, ...nws].reduce((s, x) => s + x.views, 0);
     const months = Array.from({ length: 12 }, (_, i) => {

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Role, User } from '@/types';
 import { authService, usersService } from '@/services';
+import { API_MODE, tokenStore } from '@/services/http';
+import { session } from '@/services/session';
 import { can as canRole, type Permission } from '@/utils/permissions';
 
 interface AuthCtx {
@@ -10,7 +12,7 @@ interface AuthCtx {
   simulatedRole: Role | null;
   simulateRole: (r: Role | null) => void;
   login: (email: string, password: string) => Promise<User>;
-  register: (input: { name: string; email: string; interests: string[]; newsletter: boolean }) => Promise<User>;
+  register: (input: { name: string; email: string; interests: string[]; newsletter: boolean; password?: string }) => Promise<User>;
   logout: () => void;
   updateProfile: (patch: Partial<User>) => Promise<void>;
   can: (p: Permission) => boolean;
@@ -29,6 +31,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   });
   const [simulatedRole, setSimulatedRole] = useState<Role | null>(null);
+
+  // API mode: validate the stored token and refresh the profile on load.
+  useEffect(() => {
+    if (!API_MODE) return;
+    if (!tokenStore.get()) {
+      setUser(null);
+      return;
+    }
+    authService.me().then(setUser).catch(() => {
+      tokenStore.set(null);
+      setUser(null);
+    });
+  }, []);
+
+  // Keep the service layer informed of who is acting (ownership rules).
+  const effectiveRole = simulatedRole ?? user?.role ?? null;
+  session.set(user?.id ?? null, effectiveRole);
+  useEffect(() => {
+    session.set(user?.id ?? null, effectiveRole);
+  }, [user?.id, effectiveRole]);
 
   useEffect(() => {
     try {
@@ -53,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    authService.logout();
     setUser(null);
     setSimulatedRole(null);
   }, []);

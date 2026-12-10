@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getCategory, getTopic, topics } from '@/data/taxonomy';
+import { getCategory } from '@/data/taxonomy';
+import { useTopics } from '@/hooks/useTaxonomy';
+import { GridSkeleton as PageSkeleton } from '@/components/ui/States';
 import { articlesService, eventsService, mediaService, newsService } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
@@ -19,6 +21,7 @@ type Tab = 'tudo' | 'artigos' | 'noticias' | 'eventos' | 'midia';
 
 export default function CategoryPage() {
   const { slug = '' } = useParams();
+  const { topics, getTopic, loading: topicsLoading } = useTopics();
   const topic = getTopic(slug);
   const category = getCategory(slug);
   const [tab, setTab] = useState<Tab>('tudo');
@@ -37,10 +40,11 @@ export default function CategoryPage() {
       ]);
       return { articles: a.items, news: n.items, events: e, media: m };
     },
-    [slug],
-    ['events'],
+    [slug, topic?.slug],
+    ['events', 'articles', 'news'],
   );
 
+  if (!topic && !category && topicsLoading) return <div className="shell pt-40"><PageSkeleton count={3} /></div>;
   if (!topic && !category) return <NotFound />;
   const name = topic?.name ?? category!.name;
   const desc = topic?.description ?? category!.description;

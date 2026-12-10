@@ -1,4 +1,4 @@
-import type { Category, Topic } from '@/types';
+import type { Category, Topic, TopicLayout } from '@/types';
 import { IMG } from './images';
 
 export const categories: Category[] = [
@@ -11,7 +11,7 @@ export const categories: Category[] = [
   { id: 'cat-pesquisa', slug: 'pesquisas-cientificas', name: 'Pesquisas Científicas', description: 'Resultados recentes publicados em periódicos revisados por pares.', hue: '#E7C35A' },
 ];
 
-export const topics: Topic[] = [
+const baseTopics: Topic[] = [
   {
     id: 't1', slug: 'buracos-negros', name: 'Buracos Negros', tagline: 'Onde o espaço-tempo se fecha sobre si mesmo',
     description: 'Horizontes de eventos, discos de acreção, radiação Hawking e o paradoxo da informação. O laboratório extremo da gravidade.',
@@ -63,6 +63,30 @@ export const topics: Topic[] = [
     cover: IMG.virgo, visual: 'darkenergy', keyFigure: { label: 'Densidade de energia', value: 'Ω_Λ ≈ 0,69' },
   },
 ];
+
+/**
+ * Default /explorar layout (6-column grid). Every row adds up to 6 columns, so
+ * no card is left hanging: 4+2 (two rows tall) · 2+2+2 · 3+3 · 2+2+2.
+ */
+const DEFAULT_LAYOUT: Record<string, TopicLayout> = {
+  'buracos-negros': { colSpan: 4, rowSpan: 2 },
+  'relatividade-geral': { colSpan: 2, rowSpan: 2 },
+  'mecanica-quantica': { colSpan: 2, rowSpan: 1 },
+  astrofisica: { colSpan: 2, rowSpan: 1 },
+  cosmologia: { colSpan: 2, rowSpan: 1 },
+  'astronomia-observacional': { colSpan: 3, rowSpan: 1 },
+  'fisica-de-particulas': { colSpan: 3, rowSpan: 1 },
+  'fisica-classica': { colSpan: 2, rowSpan: 1 },
+  'materia-escura': { colSpan: 2, rowSpan: 1 },
+  'energia-escura': { colSpan: 2, rowSpan: 1 },
+};
+
+export const topics: Topic[] = baseTopics.map((t, i) => ({
+  ...t,
+  layout: DEFAULT_LAYOUT[t.slug] ?? { colSpan: 2, rowSpan: 1 },
+  position: i + 1,
+  showOnHome: i < 5,
+}));
 
 export const getCategory = (id: string) => categories.find((c) => c.id === id || c.slug === id);
 export const getTopic = (slug: string) => topics.find((t) => t.slug === slug);

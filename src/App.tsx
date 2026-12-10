@@ -31,6 +31,11 @@ const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
 const AdminSettings = lazy(() => import('@/pages/admin/AdminSettings'));
 const AdminSupporters = lazy(() => import('@/pages/admin/AdminSupporters'));
+const AdminTopics = lazy(() => import('@/pages/admin/AdminTopics'));
+const AdminLevels = lazy(() => import('@/pages/admin/AdminLevels'));
+const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
+const Certificates = lazy(() => import('@/pages/Certificates'));
+const CertificateView = lazy(() => import('@/pages/CertificateView'));
 
 const router = createBrowserRouter([
   {
@@ -48,6 +53,9 @@ const router = createBrowserRouter([
       { path: '/downloads', element: <Downloads /> },
       { path: '/multimidia', element: <Navigate to="/downloads" replace /> },
       { path: '/perfil', element: <Profile /> },
+      { path: '/certificados', element: <Certificates /> },
+      { path: '/certificados/verificar/:code', element: <CertificateView /> },
+      { path: '/certificados/:code', element: <CertificateView /> },
       { path: '/login', element: <Login /> },
       { path: '/cadastro', element: <Register /> },
       { path: '/sobre', element: <StaticPage page="sobre" /> },
@@ -70,6 +78,9 @@ const router = createBrowserRouter([
       { path: 'downloads', element: <AdminMedia /> },
       { path: 'multimidia', element: <Navigate to="/admin/downloads" replace /> },
       { path: 'apoiadores', element: <AdminSupporters /> },
+      { path: 'pagina-inicial', element: <AdminHome /> },
+      { path: 'temas', element: <AdminTopics /> },
+      { path: 'niveis', element: <AdminLevels /> },
       { path: 'usuarios', element: <AdminUsers /> },
       { path: 'administradores', element: <AdminAdmins /> },
       { path: 'configuracoes', element: <AdminSettings /> },

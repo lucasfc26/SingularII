@@ -1,3 +1,4 @@
+import { useLevels } from '@/hooks/useTaxonomy';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -22,6 +23,8 @@ export default function Articles() {
   const dq = useDebounced(q, 250);
   const categoryId = params.get('categoria') ?? '';
   const tag = params.get('tag') ?? '';
+  const level = params.get('nivel') ?? '';
+  const { levels } = useLevels();
   const sort = (params.get('ordem') as 'recent' | 'popular' | 'oldest') ?? 'recent';
   const page = Number(params.get('pagina') ?? 1);
 
@@ -34,7 +37,7 @@ export default function Articles() {
   };
 
   const all = useQuery(() => articlesService.list({ pageSize: 100 }), []);
-  const list = useQuery(() => articlesService.list({ q: dq, categoryId: categoryId || undefined, tag: tag || undefined, sort, page, pageSize: 6 }), [dq, categoryId, tag, sort, page]);
+  const list = useQuery(() => articlesService.list({ q: dq, categoryId: categoryId || undefined, tag: tag || undefined, level: level || undefined, sort, page, pageSize: 6 }), [dq, categoryId, tag, level, sort, page]);
   const tags = useQuery(() => articlesService.tags(), []);
 
   const featured = all.data?.items.filter((a) => a.featured) ?? [];
@@ -44,7 +47,7 @@ export default function Articles() {
     all.data?.items.forEach((a) => a.series && map.set(a.series.id, [...(map.get(a.series.id) ?? []), a]));
     return [...map.values()].map((arr) => arr.sort((a, b) => a.series!.part - b.series!.part));
   }, [all.data]);
-  const filtering = !!(dq || categoryId || tag);
+  const filtering = !!(dq || categoryId || tag || level);
 
   return (
     <>
@@ -123,6 +126,12 @@ export default function Articles() {
               <Chip active={!categoryId} onClick={() => set('categoria', '')}>Todas</Chip>
               {categories.map((c) => <Chip key={c.id} hue={c.hue} active={categoryId === c.id} onClick={() => set('categoria', categoryId === c.id ? '' : c.id)}>{c.name}</Chip>)}
             </div>
+            {levels.length > 0 && (
+              <div className="no-scrollbar -mx-1 -mt-4 mb-8 flex items-center gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filtrar por nível">
+                <span className="shrink-0 font-mono text-[10.5px] tracking-[0.14em] text-muted uppercase">Nível</span>
+                {levels.map((l) => <Chip key={l.id} hue={l.color} active={level === l.id} onClick={() => set('nivel', level === l.id ? '' : l.id)}>{l.name}</Chip>)}
+              </div>
+            )}
             {(tag || dq) && (
               <div className="mb-6 flex flex-wrap gap-2">
                 {tag && <button onClick={() => set('tag', '')} className="flex items-center gap-1.5 rounded-full bg-primary/12 px-3 py-1 text-xs text-primary">#{tag} <X className="size-3" /></button>}
@@ -137,7 +146,7 @@ export default function Articles() {
               <EmptyState title="Nenhum artigo encontrado" description="Tente outros termos ou remova alguns filtros." action={<Button variant="secondary" to="/artigos">Limpar filtros</Button>} />
             ) : (
               <>
-                <motion.div key={`${dq}${categoryId}${tag}${sort}${page}`} variants={stagger} initial="hidden" animate="show" className="grid gap-5 sm:grid-cols-2">
+                <motion.div key={`${dq}${categoryId}${tag}${level}${sort}${page}`} variants={stagger} initial="hidden" animate="show" className="grid gap-5 sm:grid-cols-2">
                   {list.data.items.map((a) => <motion.div key={a.id} variants={fadeUp}><ArticleCard article={a} /></motion.div>)}
                 </motion.div>
                 <Pagination page={list.data.page} pages={list.data.pages} onChange={(p) => { set('pagina', String(p)); document.getElementById('biblioteca')?.scrollIntoView({ behavior: 'smooth' }); }} />

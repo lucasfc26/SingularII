@@ -27,8 +27,8 @@ export function Footer() {
       <div className="star-dust absolute inset-0 opacity-50" aria-hidden />
       <div className="pointer-events-none absolute -bottom-[60%] left-1/2 aspect-square w-[140%] -translate-x-1/2 rounded-full border border-line opacity-60" aria-hidden />
       <div className="shell relative py-16 md:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
-          <div className="max-w-sm">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.3fr_2fr]">
+          <div className="max-w-sm min-w-0">
             <Logo />
             <p className="mt-5 text-sm leading-relaxed text-muted">
               Um observatório digital para quem nunca deixou de perguntar. Artigos, notícias, eventos e imagens sobre física, astrofísica e cosmologia — com rigor e encantamento.
@@ -55,13 +55,13 @@ export function Footer() {
               ))}
             </ul>
           </div>
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 sm:gap-x-8">
             <FooterCol title="Navegação" links={NAV.map((n) => ({ to: n.to, label: n.label }))} />
             <FooterCol title="Categorias" links={categories.map((c) => ({ to: `/categorias/${c.slug}`, label: c.name }))} />
             <FooterCol title="Institucional" links={institutional} />
-            <div>
+            <div className="col-span-2 min-w-0 sm:col-span-1">
               <p className="eyebrow mb-4 text-muted">Contato</p>
-              <ul className="space-y-3 text-sm text-muted">
+              <ul className="space-y-3 text-sm text-muted [overflow-wrap:anywhere]">
                 <li className="flex items-start gap-2">
                   <Mail className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <a href="mailto:contato@singularii.ciencia" className="transition hover:text-fg">contato@singularii.ciencia</a>
@@ -94,7 +94,7 @@ export function Footer() {
 
 function FooterCol({ title, links }: { title: string; links: { to: string; label: string }[] }) {
   return (
-    <div>
+    <div className="min-w-0 [overflow-wrap:anywhere]">
       <p className="eyebrow mb-4 text-muted">{title}</p>
       <ul className="space-y-2.5">
         {links.map((l) => (

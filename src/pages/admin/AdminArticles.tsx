@@ -16,10 +16,14 @@ import { Input, Select } from '@/components/ui/Form';
 import { Segmented } from '@/components/ui/Misc';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { formatCompact, formatDate, uid } from '@/utils/format';
+import { isAdminRole } from '@/utils/permissions';
+import { LevelBadges } from '@/components/content/LevelBadges';
 
 export default function AdminArticles() {
   useDocumentTitle('Gerenciar artigos');
-  const { can } = useAuth();
+  const { can, user, role } = useAuth();
+  // editors/colaboradores only see (and manage) what they created
+  const mine = isAdminRole(role) ? undefined : user?.id;
   const confirm = useConfirm();
   const toast = useToast();
   const navigate = useNavigate();
@@ -27,28 +31,32 @@ export default function AdminArticles() {
   const [status, setStatus] = useState<PublishStatus | 'all'>('all');
   const [sort, setSort] = useState<'recent' | 'popular'>('recent');
   const dq = useDebounced(q);
-  const { data, loading, error, refetch } = useQuery(() => articlesService.list({ q: dq, status, sort, pageSize: 100 }), [dq, status, sort], ['articles']);
-  const counts = useQuery(() => articlesService.list({ status: 'all', pageSize: 999 }), [], ['articles']);
+  const { data, loading, error, refetch } = useQuery(() => articlesService.list({ q: dq, status, sort, pageSize: 100, createdById: mine }), [dq, status, sort, mine], ['articles']);
+  const counts = useQuery(() => articlesService.list({ status: 'all', pageSize: 999, createdById: mine }), [mine], ['articles']);
   const c = (s: PublishStatus) => counts.data?.items.filter((a) => a.status === s).length ?? 0;
 
   const remove = async (a: Article) => {
     if (!(await confirm({ title: 'Excluir artigo?', description: `“${a.title}” será removido permanentemente.`, confirmLabel: 'Excluir' }))) return;
-    await articlesService.remove(a.id);
-    toast({ title: 'Artigo excluído', variant: 'info' });
+    try {
+      await articlesService.remove(a.id);
+      toast({ title: 'Artigo excluído', variant: 'info' });
+    } catch (e) {
+      toast({ title: 'Não foi possível excluir', description: (e as Error).message, variant: 'error' });
+    }
   };
   const duplicate = async (a: Article) => {
-    const copy = { ...a, id: uid('art'), slug: `${a.slug}-copia-${Date.now().toString(36)}`, title: `${a.title} (cópia)`, status: 'draft' as const, featured: false, views: 0 };
+    const copy = { ...a, id: uid('art'), slug: `${a.slug}-copia-${Date.now().toString(36)}`, title: `${a.title} (cópia)`, status: 'draft' as const, featured: false, featuredOrder: undefined, views: 0 };
     await articlesService.create(copy);
     toast({ title: 'Cópia criada como rascunho' });
   };
   const toggleFeatured = async (a: Article) => {
-    await articlesService.update(a.id, { featured: !a.featured });
-    toast({ title: a.featured ? 'Removido dos destaques' : 'Marcado como destaque' });
+    await articlesService.update(a.id, { featured: !a.featured, featuredOrder: a.featured ? undefined : 999 });
+    toast({ title: a.featured ? 'Removido do carrossel' : 'Adicionado ao carrossel', description: 'Ordene em Painel → Página inicial.' });
   };
 
   return (
     <>
-      <AdminPageHeader title="Artigos" description="Revista científica: rascunhos, agendamentos e publicações." actions={<Can perm="content:create"><Button to="/admin/artigos/novo" icon={<Plus className="size-4" />}>Novo artigo</Button></Can>} />
+      <AdminPageHeader title="Artigos" description={mine ? 'Seus artigos: rascunhos, agendamentos e publicações.' : 'Revista científica: rascunhos, agendamentos e publicações.'} actions={<Can perm="content:create"><Button to="/admin/artigos/novo" icon={<Plus className="size-4" />}>Novo artigo</Button></Can>} />
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Segmented layoutId="adm-art" value={status} onChange={setStatus} options={[
           { value: 'all', label: 'Todos', count: counts.data?.total },
@@ -76,7 +84,7 @@ export default function AdminArticles() {
                     <img src={a.cover} alt="" className="size-11 shrink-0 rounded-md object-cover" loading="lazy" />
                     <div className="min-w-0">
                       <Link to={`/admin/artigos/${a.id}/editar`} className="line-clamp-1 font-medium hover:text-primary">{a.title}</Link>
-                      <p className="font-mono text-[11px] text-muted">{getCategory(a.categoryId)?.name} {a.featured && <span className="text-accent">· destaque</span>}</p>
+                      <p className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted">{getCategory(a.categoryId)?.name} {a.featured && <span className="text-accent">· carrossel</span>} <LevelBadges ids={a.levels} /></p>
                     </div>
                   </div>
                 </Td>
@@ -86,7 +94,7 @@ export default function AdminArticles() {
                 <Td className="text-right font-mono text-xs">{formatCompact(a.views)}</Td>
                 <Td>
                   <RowActions>
-                    <IconAction label={a.featured ? 'Remover destaque' : 'Destacar'} onClick={() => toggleFeatured(a)} disabled={!can('content:publish')}><Star className={a.featured ? 'size-4 fill-accent text-accent' : 'size-4'} /></IconAction>
+                    <IconAction label={a.featured ? 'Remover do carrossel' : 'Adicionar ao carrossel'} onClick={() => toggleFeatured(a)} disabled={!can('home:manage')}><Star className={a.featured ? 'size-4 fill-accent text-accent' : 'size-4'} /></IconAction>
                     <IconAction label="Ver no site" onClick={() => window.open(`/artigos/${a.slug}`, '_blank')}><ExternalLink className="size-4" /></IconAction>
                     <IconAction label="Duplicar" onClick={() => duplicate(a)} disabled={!can('content:create')}><Copy className="size-4" /></IconAction>
                     <IconAction label="Editar" onClick={() => navigate(`/admin/artigos/${a.id}/editar`)} disabled={!can('content:edit')}><Pencil className="size-4" /></IconAction>

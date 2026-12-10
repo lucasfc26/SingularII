@@ -7,7 +7,9 @@ import { useDebounced, useDocumentTitle } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { useToast } from '@/contexts/ToastContext';
-import { categories, getCategory, topics } from '@/data/taxonomy';
+import { categories, getCategory } from '@/data/taxonomy';
+import { LevelPicker, TopicChips } from '@/components/admin/TaxonomyPickers';
+import { isAdminRole } from '@/utils/permissions';
 import { authors } from '@/data/authors';
 import { AdminPageHeader, Can, IconAction, RowActions, StatusBadge, Table, Td, Th } from '@/components/admin/AdminUI';
 import { BlockEditor, createBlock } from '@/components/admin/BlockEditor';
@@ -15,7 +17,7 @@ import { AttachmentsEditor, CoverField } from '@/components/admin/Fields';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
-import { Chip, Segmented } from '@/components/ui/Misc';
+import { Segmented } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { formatDate, fromLocalInput, readingTimeFromText, slugify, toLocalInput, uid } from '@/utils/format';
 
@@ -27,14 +29,15 @@ const blank = (): NewsItem => ({
 
 export default function AdminNews() {
   useDocumentTitle('Gerenciar notícias');
-  const { can } = useAuth();
+  const { can, user, role } = useAuth();
+  const mine = isAdminRole(role) ? undefined : user?.id;
   const confirm = useConfirm();
   const toast = useToast();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [status, setStatus] = useState<PublishStatus | 'all'>('all');
   const dq = useDebounced(q);
-  const { data, loading } = useQuery(() => newsService.list({ q: dq, status, categoryId: cat || undefined, pageSize: 200 }), [dq, status, cat], ['news']);
+  const { data, loading } = useQuery(() => newsService.list({ q: dq, status, categoryId: cat || undefined, pageSize: 200, createdById: mine }), [dq, status, cat, mine], ['news']);
 
   const [editing, setEditing] = useState<NewsItem | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -62,8 +65,13 @@ export default function AdminNews() {
       readingTime: readingTimeFromText(text) + 1,
       publishedAt: st === 'scheduled' ? editing.scheduledFor ?? editing.publishedAt : st === 'published' && editing.status !== 'published' ? new Date().toISOString() : editing.publishedAt,
     };
-    if (isNew) await newsService.create(payload);
-    else await newsService.update(payload.id, payload);
+    try {
+      if (isNew) await newsService.create(payload);
+      else await newsService.update(payload.id, payload);
+    } catch (e) {
+      setSaving(false);
+      return toast({ title: 'Não foi possível salvar', description: (e as Error).message, variant: 'error' });
+    }
     setSaving(false);
     setEditing(null);
     toast({ title: st === 'published' ? 'Notícia publicada' : st === 'scheduled' ? 'Notícia agendada' : 'Rascunho salvo', description: payload.title });
@@ -71,8 +79,12 @@ export default function AdminNews() {
 
   const remove = async (n: NewsItem) => {
     if (!(await confirm({ title: 'Excluir notícia?', description: `“${n.title}” será removida.`, confirmLabel: 'Excluir' }))) return;
-    await newsService.remove(n.id);
-    toast({ title: 'Notícia excluída', variant: 'info' });
+    try {
+      await newsService.remove(n.id);
+      toast({ title: 'Notícia excluída', variant: 'info' });
+    } catch (e) {
+      toast({ title: 'Não foi possível excluir', description: (e as Error).message, variant: 'error' });
+    }
   };
 
   const err = (cond: boolean, msg: string) => (touched && cond ? msg : undefined);
@@ -156,7 +168,11 @@ export default function AdminNews() {
             </div>
             <div>
               <p className="mb-2 text-[13px] font-medium">Áreas relacionadas</p>
-              <div className="flex flex-wrap gap-1.5">{topics.map((t) => <Chip key={t.slug} active={editing.topics.includes(t.slug)} onClick={() => set('topics', editing.topics.includes(t.slug) ? editing.topics.filter((x) => x !== t.slug) : [...editing.topics, t.slug])}>{t.name}</Chip>)}</div>
+              <TopicChips value={editing.topics} onChange={(v) => set('topics', v)} />
+            </div>
+            <div>
+              <p className="mb-2 text-[13px] font-medium">Nível de dificuldade</p>
+              <LevelPicker value={editing.levels} onChange={(v) => set('levels', v)} />
             </div>
             <Switch checked={editing.highlight} onChange={(v) => set('highlight', v)} label="Notícia importante" description="Recebe destaque visual na listagem e na home." disabled={!can('content:publish')} />
             <div>

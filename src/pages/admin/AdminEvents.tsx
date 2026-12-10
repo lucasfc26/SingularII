@@ -1,21 +1,23 @@
 import { useState } from 'react';
-import { Download, ExternalLink, Pencil, Plus, Search, Trash2, UserCheck, Users, X } from 'lucide-react';
-import type { EventItem, EventStatus, Registration, Speaker } from '@/types';
-import { eventsService, eventStatus, supportersService } from '@/services';
+import { Award, Download, ExternalLink, Pencil, Plus, Search, Trash2, UserCheck, Users, X } from 'lucide-react';
+import type { Certificate, EventItem, EventStatus, Registration, Speaker } from '@/types';
+import { certificatesService, eventsService, eventStatus, supportersService } from '@/services';
+import { CertificatesPanel } from '@/components/admin/CertificatesPanel';
+import { LevelPicker, TopicChips } from '@/components/admin/TaxonomyPickers';
+import { isAdminRole } from '@/utils/permissions';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@/hooks/useQuery';
 import { useDebounced, useDocumentTitle } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConfirm } from '@/contexts/ConfirmContext';
 import { useToast } from '@/contexts/ToastContext';
-import { topics } from '@/data/taxonomy';
 import { AdminPageHeader, Can, IconAction, NoPermission, RowActions, Table, Td, Th } from '@/components/admin/AdminUI';
 import { AttachmentsEditor, CoverField, LinksEditor, SupporterPicker, TagInput } from '@/components/admin/Fields';
 import { CapacityBar, EVENT_TYPE_LABEL, EventStatusBadge, MODALITY_LABEL, STATUS_META } from '@/components/content/Cards';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Form';
-import { Avatar, Chip } from '@/components/ui/Misc';
+import { Avatar } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { downloadFile, toCSV } from '@/utils/files';
 import { formatDate, formatTime, fromLocalInput, slugify, toLocalInput, uid } from '@/utils/format';
@@ -24,13 +26,36 @@ const blank = (): EventItem => ({
   id: uid('ev'), slug: '', title: '', summary: '', description: '', cover: '', type: 'palestra', modality: 'presencial',
   startsAt: new Date(Date.now() + 7 * 864e5).toISOString(), endsAt: new Date(Date.now() + 7 * 864e5 + 7200e3).toISOString(),
   location: { venue: '', address: '', city: '' }, organizer: { name: 'SingularII', about: 'Plataforma de divulgação científica.', contact: 'eventos@singularii.ciencia' },
-  capacity: 100, registeredCount: 0, speakers: [], schedule: [], topics: [], tags: [],
+  capacity: 100, registeredCount: 0, speakers: [], schedule: [], topics: [], tags: [], levels: [],
+  workloadHours: 2, certificateEnabled: false, certificateRequiresAttendance: true,
 });
 
 function AttendeesDrawer({ event, onClose }: { event: EventItem | null; onClose: () => void }) {
   const [q, setQ] = useState('');
   const toast = useToast();
   const { data, loading } = useQuery(() => (event ? eventsService.registrations(event.id) : Promise.resolve([] as Registration[])), [event?.id], ['registrations']);
+  const certs = useQuery(() => (event ? certificatesService.forEvent(event.id) : Promise.resolve([] as Certificate[])), [event?.id], ['certificates']);
+  const certByReg = new Map((certs.data ?? []).map((c) => [c.registrationId, c]));
+  const [issuing, setIssuing] = useState<string | null>(null);
+  const issue = async (r: Registration) => {
+    setIssuing(r.id);
+    try {
+      await certificatesService.issue(r.id);
+      toast({ title: 'Certificado emitido', description: r.name });
+      certs.refetch();
+    } catch (e) {
+      toast({ title: 'Não foi possível emitir', description: (e as Error).message, variant: 'error' });
+    } finally {
+      setIssuing(null);
+    }
+  };
+  const toggleAttendance = async (r: Registration) => {
+    try {
+      await eventsService.setAttendance(r.id, !r.attended);
+    } catch (e) {
+      toast({ title: 'Não foi possível atualizar a presença', description: (e as Error).message, variant: 'error' });
+    }
+  };
   const list = (data ?? []).filter((r) => !q || `${r.name} ${r.email}`.toLowerCase().includes(q.toLowerCase()));
   const exportCsv = () => {
     if (!event || !data) return;
@@ -39,8 +64,9 @@ function AttendeesDrawer({ event, onClose }: { event: EventItem | null; onClose:
     toast({ title: 'Lista exportada', description: `${data.length} registros em CSV.` });
   };
   return (
-    <Modal open={!!event} onClose={onClose} side title="Inscritos" description={event?.title} footer={<Button icon={<Download className="size-4" />} onClick={exportCsv} disabled={!data?.length}>Exportar CSV</Button>}>
-      {event && <div className="mb-5"><CapacityBar registered={event.registeredCount} capacity={event.capacity} /><p className="mt-2 text-xs text-muted">A lista abaixo mostra os registros detalhados disponíveis nesta demonstração.</p></div>}
+    <Modal open={!!event} onClose={onClose} side title="Inscritos e certificados" description={event?.title} footer={<Button icon={<Download className="size-4" />} onClick={exportCsv} disabled={!data?.length}>Exportar CSV</Button>}>
+      {event && <div className="mb-5"><CapacityBar registered={event.registeredCount} capacity={event.capacity} /></div>}
+      {event && <CertificatesPanel event={event} issuedCount={certs.data?.length ?? 0} onIssued={certs.refetch} />}
       <Input leading={<Search className="size-4" />} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome ou e-mail" className="mb-4" aria-label="Buscar inscritos" />
       {loading ? <Skeleton className="h-40" /> : list.length === 0 ? <EmptyState title="Nenhum inscrito" /> : (
         <ul className="divide-y divide-line">
@@ -53,10 +79,19 @@ function AttendeesDrawer({ event, onClose }: { event: EventItem | null; onClose:
               </div>
               <span className={`font-mono text-[10px] uppercase ${r.status === 'confirmed' ? 'text-success' : r.status === 'cancelled' ? 'text-muted line-through' : 'text-warning'}`}>{r.status === 'confirmed' ? 'confirmado' : r.status === 'cancelled' ? 'cancelado' : 'interesse'}</span>
               {r.status === 'confirmed' && (
-                <button onClick={() => eventsService.setAttendance(r.id, !r.attended)} className={`rounded-md border px-2 py-1 text-[11px] ${r.attended ? 'border-success/40 bg-success/10 text-success' : 'border-line text-muted'}`} aria-pressed={!!r.attended}>
+                <button onClick={() => toggleAttendance(r)} className={`rounded-md border px-2 py-1 text-[11px] ${r.attended ? 'border-success/40 bg-success/10 text-success' : 'border-line text-muted'}`} aria-pressed={!!r.attended}>
                   <UserCheck className="inline size-3" /> {r.attended ? 'Presente' : 'Marcar'}
                 </button>
               )}
+              {r.status === 'confirmed' && (certByReg.get(r.id) ? (
+                <Link to={`/certificados/${certByReg.get(r.id)!.id}`} target="_blank" className="rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-[11px] text-accent" title={certByReg.get(r.id)!.verificationCode}>
+                  <Award className="inline size-3" /> Ver
+                </Link>
+              ) : (
+                <button onClick={() => issue(r)} disabled={issuing === r.id} className="rounded-md border border-line px-2 py-1 text-[11px] text-muted transition hover:text-fg disabled:opacity-50" title="Emitir certificado para este participante">
+                  <Award className="inline size-3" /> Emitir
+                </button>
+              ))}
             </li>
           ))}
         </ul>
@@ -67,13 +102,14 @@ function AttendeesDrawer({ event, onClose }: { event: EventItem | null; onClose:
 
 export default function AdminEvents() {
   useDocumentTitle('Gerenciar eventos');
-  const { can } = useAuth();
+  const { can, user, role } = useAuth();
+  const mine = isAdminRole(role) ? undefined : user?.id;
   const confirm = useConfirm();
   const toast = useToast();
   const [q, setQ] = useState('');
   const [statusF, setStatusF] = useState<EventStatus | 'all'>('all');
   const dq = useDebounced(q);
-  const { data, loading } = useQuery(() => eventsService.list({ q: dq, status: statusF, when: 'all' }), [dq, statusF], ['events']);
+  const { data, loading } = useQuery(() => eventsService.list({ q: dq, status: statusF, when: 'all', createdById: mine }), [dq, statusF, mine], ['events']);
   const sups = useQuery(() => supportersService.list(), [], ['supporters']);
   const [editing, setEditing] = useState<EventItem | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -108,8 +144,13 @@ export default function AdminEvents() {
     if (Object.values(errors).some(Boolean)) return toast({ title: 'Revise os campos destacados', variant: 'error' });
     setSaving(true);
     const payload = { ...editing, slug: editing.slug || slugify(editing.title), location: editing.modality === 'online' ? undefined : editing.location };
-    if (isNew) await eventsService.create(payload);
-    else await eventsService.update(payload.id, payload);
+    try {
+      if (isNew) await eventsService.create(payload);
+      else await eventsService.update(payload.id, payload);
+    } catch (err) {
+      setSaving(false);
+      return toast({ title: 'Não foi possível salvar', description: (err as Error).message, variant: 'error' });
+    }
     setSaving(false);
     setEditing(null);
     toast({ title: isNew ? 'Evento criado' : 'Evento atualizado', description: payload.title });
@@ -117,8 +158,12 @@ export default function AdminEvents() {
 
   const remove = async (e: EventItem) => {
     if (!(await confirm({ title: 'Excluir evento?', description: `“${e.title}” e suas ${e.registeredCount} inscrições deixarão de aparecer no site.`, confirmLabel: 'Excluir evento' }))) return;
-    await eventsService.remove(e.id);
-    toast({ title: 'Evento excluído', variant: 'info' });
+    try {
+      await eventsService.remove(e.id);
+      toast({ title: 'Evento excluído', variant: 'info' });
+    } catch (err) {
+      toast({ title: 'Não foi possível excluir', description: (err as Error).message, variant: 'error' });
+    }
   };
 
   const setSpeaker = (i: number, patch: Partial<Speaker>) => editing && set('speakers', editing.speakers.map((s, j) => (j === i ? { ...s, ...patch } : s)));
@@ -126,7 +171,7 @@ export default function AdminEvents() {
 
   return (
     <>
-      <AdminPageHeader title="Eventos" description="Agenda, inscrições, palestrantes e status." actions={<Button onClick={() => open()} icon={<Plus className="size-4" />}>Novo evento</Button>} />
+      <AdminPageHeader title="Eventos" description={mine ? 'Seus eventos: inscrições, presença e certificados.' : 'Agenda, inscrições, palestrantes, status e certificados.'} actions={<Button onClick={() => open()} icon={<Plus className="size-4" />}>Novo evento</Button>} />
       <div className="mb-4 grid gap-2 sm:grid-cols-[280px_220px]">
         <Input leading={<Search className="size-4" />} value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Buscar eventos" aria-label="Buscar eventos" />
         <Select value={statusF} onChange={(ev) => setStatusF(ev.target.value as EventStatus | 'all')} aria-label="Status"><option value="all">Todos os status</option>{Object.entries(STATUS_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</Select>
@@ -164,7 +209,7 @@ export default function AdminEvents() {
                 <Td><CapacityBar registered={ev.registeredCount} capacity={ev.capacity} /></Td>
                 <Td>
                   <RowActions>
-                    <IconAction label="Ver inscritos" onClick={() => setAttendees(ev)}><Users className="size-4" /></IconAction>
+                    <IconAction label="Inscritos e certificados" onClick={() => setAttendees(ev)}><Users className="size-4" /></IconAction>
                     <IconAction label="Ver no site" onClick={() => window.open(`/eventos/${ev.slug}`, '_blank')}><ExternalLink className="size-4" /></IconAction>
                     <IconAction label="Editar" onClick={() => open(ev)}><Pencil className="size-4" /></IconAction>
                     <IconAction label="Excluir" danger disabled={!can('events:delete')} onClick={() => remove(ev)}><Trash2 className="size-4" /></IconAction>
@@ -276,8 +321,15 @@ export default function AdminEvents() {
 
             <div>
               <p className="mb-2 text-[13px] font-medium">Áreas</p>
-              <div className="flex flex-wrap gap-1.5">{topics.map((t) => <Chip key={t.slug} active={editing.topics.includes(t.slug)} onClick={() => set('topics', editing.topics.includes(t.slug) ? editing.topics.filter((x) => x !== t.slug) : [...editing.topics, t.slug])}>{t.name}</Chip>)}</div>
+              <TopicChips value={editing.topics} onChange={(v) => set('topics', v)} />
             </div>
+            <div>
+              <p className="mb-2 text-[13px] font-medium">Nível de dificuldade</p>
+              <LevelPicker value={editing.levels} onChange={(v) => set('levels', v)} />
+            </div>
+            <Field label="Carga horária (horas)" hint="Impressa no certificado. Libere os certificados em Inscritos e certificados.">
+              {(id) => <Input id={id} type="number" min={0.5} step={0.5} value={editing.workloadHours ?? ''} onChange={(x) => set('workloadHours', x.target.value ? Number(x.target.value) : undefined)} className="w-32" />}
+            </Field>
             <div>
               <p className="mb-2 text-[13px] font-medium">Tags</p>
               <TagInput value={editing.tags} onChange={(v) => set('tags', v)} />

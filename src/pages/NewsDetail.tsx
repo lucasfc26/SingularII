@@ -11,6 +11,7 @@ import { NewsCard } from '@/components/content/Cards';
 import { ShareButtons } from '@/components/content/Share';
 import { Avatar, SmartImage } from '@/components/ui/Misc';
 import { Badge, HueTag } from '@/components/ui/Badge';
+import { LevelBadges } from '@/components/content/LevelBadges';
 import { ArticleSkeleton, ErrorState } from '@/components/ui/States';
 import { formatDateLong, formatTime } from '@/utils/format';
 import { EASE } from '@/animations/variants';
@@ -39,6 +40,7 @@ export default function NewsDetail() {
           <div className="flex flex-wrap items-center gap-3">
             {cat && <HueTag hue={cat.hue}>{cat.name}</HueTag>}
             {item.highlight && <Badge tone="danger" dot>Importante</Badge>}
+            <LevelBadges ids={item.levels} size="md" />
           </div>
           <h1 className="mt-5 font-display text-[clamp(2rem,5vw,3.4rem)] leading-[1.05] font-semibold tracking-[-0.03em]">{item.title}</h1>
           <p className="mt-5 text-lg leading-relaxed text-muted">{item.excerpt}</p>
