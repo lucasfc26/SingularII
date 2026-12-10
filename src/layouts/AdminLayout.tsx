@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -18,6 +18,60 @@ import { DEMO_PASSWORD } from '@/data/users';
 import type { Role } from '@/types';
 import { cn } from '@/utils/cn';
 import { NotificationBell } from '@/components/layout/NotificationBell';
+import { useClickOutside } from '@/hooks/dom';
+import { ChevronDown, LogOut as LogOutIcon, UserRound } from 'lucide-react';
+
+/** Photo in the panel header: opens "Meu perfil" and "Sair". */
+function AccountMenu({ name, email, hue, avatar, roleLabel, onLogout }: { name: string; email: string; hue: string; avatar?: string; roleLabel: string; onLogout: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  useClickOutside(ref, () => setOpen(false), open);
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  const item = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg/90 transition hover:bg-fg/5';
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition hover:bg-fg/[0.06]" aria-haspopup="menu" aria-expanded={open} aria-label="Menu da conta">
+        <Avatar name={name} hue={hue} src={avatar} size={32} />
+        <span className="hidden text-left text-xs leading-tight md:block">
+          <span className="block font-medium text-fg">{name}</span>
+          <span className="block text-muted">{roleLabel}</span>
+        </span>
+        <ChevronDown className={cn('hidden size-3.5 text-muted transition-transform md:block', open && 'rotate-180')} aria-hidden />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="menu"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.15 }}
+            className="absolute top-full right-0 z-50 mt-2 w-60 origin-top-right rounded-xl border border-line bg-surface p-1.5 shadow-2xl"
+          >
+            <div className="border-b border-line px-3 pt-1.5 pb-2.5">
+              <p className="truncate text-sm font-medium">{name}</p>
+              <p className="truncate text-xs text-muted">{email}</p>
+            </div>
+            <button role="menuitem" onClick={() => { setOpen(false); navigate('/perfil'); }} className={cn(item, 'mt-1')}>
+              <UserRound className="size-4 text-muted" /> Meu perfil
+            </button>
+            <button role="menuitem" onClick={() => { setOpen(false); onLogout(); }} className={cn(item, 'hover:bg-danger/10 hover:text-danger')}>
+              <LogOutIcon className="size-4 text-muted" /> Sair
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 /** Icons for the sidebar items that come from the features table. */
 const ICONS: Record<string, typeof FileText> = {
@@ -154,13 +208,7 @@ export default function AdminLayout() {
           <div className="flex-1" />
           <ThemeToggle />
           <NotificationBell />
-          <div className="flex items-center gap-2.5">
-            <Avatar name={user.name} hue={user.hue} src={user.avatar} size={32} />
-            <div className="hidden text-xs leading-tight md:block">
-              <p className="font-medium text-fg">{user.name}</p>
-              <p className="text-muted">{ROLE_LABEL[role as Role]}</p>
-            </div>
-          </div>
+          <AccountMenu name={user.name} email={user.email} hue={user.hue} avatar={user.avatar} roleLabel={ROLE_LABEL[role as Role]} onLogout={() => { logout(); navigate('/'); }} />
         </header>
         <main className="mx-auto max-w-[1400px] px-4 py-8 md:px-8 md:py-10">
           <Suspense fallback={<BlackHoleLoader fullscreen={false} />}>
