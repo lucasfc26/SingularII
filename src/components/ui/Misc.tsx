@@ -5,9 +5,21 @@ import { cn } from '@/utils/cn';
 import { initials } from '@/utils/format';
 
 /** Lazy image with fade-in and graceful fallback. */
-export function SmartImage({ src, alt, className, imgClassName, priority, style }: { src: string; alt: string; className?: string; imgClassName?: string; priority?: boolean; style?: React.CSSProperties }) {
+/**
+ * NASA Image Library serves each picture in several sizes (~small ≈ 25 KB,
+ * ~medium ≈ 70 KB, ~large ≈ 130–220 KB). Cards and thumbnails don't need the
+ * large file, so ask for the smaller one; other URLs are left as they are.
+ */
+export function sizedSrc(src: string, size: 'thumb' | 'card' | 'full' = 'full') {
+  if (size === 'full' || !src.includes('images-assets.nasa.gov/image/')) return src;
+  return src.replace(/~(large|orig|medium)\.jpg$/, size === 'thumb' ? '~small.jpg' : '~medium.jpg');
+}
+
+export function SmartImage({ src, alt, className, imgClassName, priority, style, size = 'full' }: { src: string; alt: string; className?: string; imgClassName?: string; priority?: boolean; style?: React.CSSProperties; size?: 'thumb' | 'card' | 'full' }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [useOriginal, setUseOriginal] = useState(false);
+  const shown = useOriginal ? src : sizedSrc(src, size);
   return (
     <div className={cn('relative overflow-hidden bg-bg-2', className)} style={style}>
       {!loaded && !failed && <div className="skeleton absolute inset-0 rounded-none" aria-hidden />}
@@ -17,12 +29,13 @@ export function SmartImage({ src, alt, className, imgClassName, priority, style 
         </div>
       ) : (
         <img
-          src={src}
+          src={shown}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          // a smaller size may not exist for some images: fall back to the original
+          onError={() => (shown !== src ? setUseOriginal(true) : setFailed(true))}
           className={cn('size-full object-cover transition-[opacity,transform,filter] duration-700 ease-out', loaded ? 'opacity-100 blur-0' : 'opacity-0 blur-md', imgClassName)}
         />
       )}

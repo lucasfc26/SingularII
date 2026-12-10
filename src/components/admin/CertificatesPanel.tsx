@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
+import { useQrCode } from '@/hooks/useQrCode';
 import { Award, Copy, Download, Maximize2, RefreshCw } from 'lucide-react';
 import type { EventItem } from '@/types';
 import { certificatesService } from '@/services';
@@ -9,19 +9,7 @@ import { Field, Input, Switch } from '@/components/ui/Form';
 import { Modal } from '@/components/ui/Modal';
 import { claimUrl, eventHours } from '@/utils/certificates';
 
-/** QR code (data URL) for a text, regenerated when the text changes. */
-export function useQrCode(text: string | undefined, size = 320) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    if (!text) return setUrl(undefined);
-    let alive = true;
-    QRCode.toDataURL(text, { width: size, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#05060A', light: '#FFFFFF' } }).then((u) => alive && setUrl(u));
-    return () => {
-      alive = false;
-    };
-  }, [text, size]);
-  return url;
-}
+export { useQrCode };
 
 /**
  * Organizer controls: release certificates, workload, attendance rule,

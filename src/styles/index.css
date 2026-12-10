@@ -529,3 +529,9 @@ html.theme-fade *::after {
     print-color-adjust: exact;
   }
 }
+
+/* comment opened from a notification link */
+.comment-flash {
+  background: color-mix(in oklab, var(--color-primary, #6c8cff) 14%, transparent);
+  box-shadow: 0 0 0 8px color-mix(in oklab, var(--color-primary, #6c8cff) 14%, transparent);
+}

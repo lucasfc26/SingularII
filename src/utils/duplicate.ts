@@ -32,6 +32,7 @@ export function duplicateEvent(e: EventItem): EventItem {
     statusOverride: undefined,
     featured: false,
     certificateEnabled: false,
+    liveCertificateOpen: false,
     certificateCode: undefined,
     createdById: undefined,
   };

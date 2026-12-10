@@ -4,6 +4,7 @@ import { RichText, TeX } from './Math';
 import { BarChart } from './BarChart';
 import { SmartImage } from '../ui/Misc';
 import { slugify } from '@/utils/format';
+import { VideoEmbed } from './VideoEmbed';
 
 export const headingId = (text: string) => slugify(text).slice(0, 60);
 
@@ -50,10 +51,7 @@ export function BlockRenderer({ blocks }: { blocks: Block[] }) {
             );
           case 'video':
             return (
-              <figure key={b.id} className="my-10 -mx-1 sm:-mx-8">
-                <video src={b.src} poster={b.poster} controls preload="none" playsInline className="aspect-video w-full rounded-xl bg-black" />
-                {b.caption && <figcaption className="mt-3 px-1 text-[13px] text-muted sm:px-8">{b.caption}</figcaption>}
-              </figure>
+              <VideoEmbed key={b.id} url={b.src} poster={b.poster || undefined} caption={b.caption} className="-mx-1 my-10 sm:-mx-8" />
             );
           case 'formula':
             return (

@@ -34,6 +34,8 @@ function prep(model: Prisma.ModelName, row: Row): Row {
 
 async function wipe(prisma: PrismaClient) {
   await prisma.authToken.deleteMany();
+  await prisma.$transaction([prisma.commentReaction.deleteMany(), prisma.notification.deleteMany(), prisma.tickerItem.deleteMany()]);
+  await prisma.comment.deleteMany({ where: { parentId: { not: null } } });
   await prisma.comment.deleteMany();
   await prisma.$transaction([prisma.roleFeature.deleteMany(), prisma.feature.deleteMany(), prisma.newsletterCampaign.deleteMany(), prisma.dailyView.deleteMany(), prisma.storedFile.deleteMany()]);
   await prisma.certificate.deleteMany();

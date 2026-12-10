@@ -153,7 +153,7 @@ export default function Profile() {
         <ul className="space-y-3">
           {(tab === 'inscricoes' ? active : history).map(({ reg, event }) => (
             <li key={reg.id} className="panel flex flex-col gap-4 p-3 sm:flex-row sm:items-center">
-              <SmartImage src={event.cover} alt="" className="aspect-video w-full shrink-0 rounded-lg sm:w-40" />
+              <SmartImage size="thumb" src={event.cover} alt="" className="aspect-video w-full shrink-0 rounded-lg sm:w-40" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   {reg.status === 'interested' ? <Badge tone="warning"><Star className="size-3" /> Interesse</Badge> : reg.status === 'cancelled' ? <Badge>Cancelada</Badge> : <Badge tone="success">Confirmada</Badge>}

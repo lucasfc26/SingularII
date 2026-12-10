@@ -11,6 +11,7 @@ import { authRouter, usersRouter } from './routes/users.js';
 import { certificatesRouter, eventActionsRouter, registrationsRouter } from './routes/events.js';
 import { newsletterRouter, settingsRouter, subscribersRouter } from './routes/misc.js';
 import { commentsRouter, featuresRouter, statsRouter, uploadsRouter, viewsRouter } from './routes/platform.js';
+import { liveRouter, notificationsRouter, tickerRouter } from './routes/community.js';
 import { getSettings } from './lib/settings.js';
 import { isStaff } from './lib/permissions.js';
 
@@ -49,6 +50,9 @@ export function createApp() {
   api.use('/auth', authRouter);
   api.use('/features', featuresRouter);
   api.use('/comments', commentsRouter);
+  api.use('/notifications', notificationsRouter);
+  api.use('/ticker', tickerRouter);
+  api.use('/live', liveRouter);
   api.use('/uploads', uploadsRouter);
   api.use('/views', viewsRouter);
   api.use('/stats', statsRouter);

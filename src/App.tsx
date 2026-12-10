@@ -44,6 +44,9 @@ const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
 const AdminProfiles = lazy(() => import('@/pages/admin/AdminProfiles'));
 const AdminComments = lazy(() => import('@/pages/admin/AdminComments'));
 const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
+const AdminTicker = lazy(() => import('@/pages/admin/AdminTicker'));
+const Live = lazy(() => import('@/pages/Live'));
+const LiveRoom = lazy(() => import('@/pages/LiveRoom'));
 const Certificates = lazy(() => import('@/pages/Certificates'));
 const CertificateView = lazy(() => import('@/pages/CertificateView'));
 
@@ -73,6 +76,8 @@ const router = createBrowserRouter([
       { path: '/redefinir-senha', element: <ResetPassword /> },
       { path: '/perfis/:slug', element: <PublicProfile /> },
       { path: '/newsletter/cancelar', element: <Unsubscribe /> },
+      { path: '/ao-vivo', element: <Live /> },
+      { path: '/ao-vivo/:slug', element: <LiveRoom /> },
       { path: '/sobre', element: <StaticPage page="sobre" /> },
       { path: '/contato', element: <StaticPage page="contato" /> },
       { path: '/privacidade', element: <PrivacyPolicy /> },
@@ -97,6 +102,7 @@ const router = createBrowserRouter([
       { path: 'perfis', element: <AdminProfiles /> },
       { path: 'comentarios', element: <AdminComments /> },
       { path: 'newsletter', element: <AdminNewsletter /> },
+      { path: 'faixa-agora', element: <AdminTicker /> },
       { path: 'temas', element: <AdminTopics /> },
       { path: 'niveis', element: <AdminLevels /> },
       { path: 'usuarios', element: <AdminUsers /> },
@@ -108,6 +114,9 @@ const router = createBrowserRouter([
 
 export default function App() {
   const [booting, setBooting] = useState(() => {
+    // intro only when the visit starts on the home page: links to an article,
+    // event, etc. open straight away
+    if (window.location.pathname !== '/') return false;
     try {
       return !sessionStorage.getItem('horizonte:booted');
     } catch {

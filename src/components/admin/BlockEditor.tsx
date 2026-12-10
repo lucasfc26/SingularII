@@ -13,6 +13,8 @@ import { MediaPicker } from './MediaPicker';
 import { useToast } from '@/contexts/ToastContext';
 import { cn } from '@/utils/cn';
 import { storeFile, storeImage } from '@/services/platform';
+import { VideoEmbed } from '@/components/content/VideoEmbed';
+import { isEmbeddable } from '@/utils/video';
 
 export const BLOCK_TYPES: { type: BlockType; label: string; icon: typeof Pilcrow }[] = [
   { type: 'paragraph', label: 'Parágrafo', icon: Pilcrow },
@@ -187,7 +189,8 @@ function BlockBody({ block, update }: { block: Block; update: (b: Block) => void
     case 'video':
       return (
         <div className="space-y-2">
-          <Input value={block.src} onChange={(e) => update({ ...block, src: e.target.value })} placeholder="URL do vídeo (.mp4)" />
+          <Input value={block.src} onChange={(e) => update({ ...block, src: e.target.value })} placeholder="Link do YouTube ou Vimeo, ou endereço de um arquivo .mp4" />
+          {block.src && !isEmbeddable(block.src) && <p className="text-xs text-danger">Link não reconhecido. Use um link do YouTube (youtube.com/watch?v=… ou youtu.be/…), do Vimeo ou de um arquivo .mp4.</p>}
           <label className="flex w-fit cursor-pointer items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs text-fg hover:bg-fg/5">
             <Upload className="size-3.5" /> Enviar vídeo
             <input type="file" accept="video/*" hidden onChange={async (e) => {
@@ -200,9 +203,9 @@ function BlockBody({ block, update }: { block: Block; update: (b: Block) => void
               }
             }} />
           </label>
-          {block.src && <video src={block.src} poster={block.poster} controls className="max-h-64 w-full rounded-lg bg-black" />}
+          {block.src && isEmbeddable(block.src) && <VideoEmbed url={block.src} poster={block.poster || undefined} className="my-2 max-w-xl" />}
           <div className="grid gap-2 sm:grid-cols-2">
-            <Input value={block.poster ?? ''} onChange={(e) => update({ ...block, poster: e.target.value })} placeholder="URL da imagem de capa" />
+            <Input value={block.poster ?? ''} onChange={(e) => update({ ...block, poster: e.target.value })} placeholder="Imagem de capa (opcional; no YouTube usamos a miniatura do vídeo)" />
             <Input value={block.caption ?? ''} onChange={(e) => update({ ...block, caption: e.target.value })} placeholder="Legenda" />
           </div>
         </div>

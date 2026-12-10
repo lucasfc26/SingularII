@@ -1,7 +1,7 @@
 import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
-  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign,
+  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem,
 } from '@/types';
 import { authors as authorSeed } from '@/data/authors';
 import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
@@ -41,6 +41,9 @@ export const db = {
   authTokens: createCollection<DemoToken>('authTokens', []),
   /** Demo mode only — in API mode these go through dedicated endpoints (services/platform.ts). */
   comments: createCollection<StoredComment>('comments', []),
+  reactions: createCollection<StoredReaction>('reactions', []),
+  notifications: createCollection<AppNotification>('notifications', []),
+  ticker: createCollection<TickerItem>('ticker', []),
   campaigns: createCollection<NewsletterCampaign>('campaigns', []),
   roleFeatures: createCollection<{ id: Role; features: string[] }>('roleFeatures', []),
   dailyViews: createCollection<{ id: string; day: string; kind: string; targetId: string; count: number }>('dailyViews', []),

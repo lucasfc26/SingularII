@@ -64,9 +64,14 @@ export function StellarBackdrop({ track }: { track: RefObject<HTMLElement> }) {
     });
     ro.observe(track.current);
 
+    // stop drawing while the scene is off-screen (saves CPU/battery on long pages)
+    const io = new IntersectionObserver(([e]) => r.setActive(!!e?.isIntersecting), { rootMargin: '100px' });
+    io.observe(canvas.current);
+
     return () => {
       window.clearTimeout(t);
       ro.disconnect();
+      io.disconnect();
       ctx.revert();
       r.destroy();
       renderer.current = null;

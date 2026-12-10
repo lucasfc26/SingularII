@@ -3,7 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarDays, ExternalLink, Handshake, FileText, Images, LayoutDashboard, LogOut, Menu, Newspaper, Settings, ShieldCheck, Users, X,
-  GalleryHorizontal, Shapes, Gauge, Contact, MessagesSquare, Mail,
+  GalleryHorizontal, Shapes, Gauge, Contact, MessagesSquare, Mail, Radio,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/layout/Logo';
@@ -17,11 +17,12 @@ import { API_MODE } from '@/services/http';
 import { DEMO_PASSWORD } from '@/data/users';
 import type { Role } from '@/types';
 import { cn } from '@/utils/cn';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 
 /** Icons for the sidebar items that come from the features table. */
 const ICONS: Record<string, typeof FileText> = {
   dashboard: LayoutDashboard, articles: FileText, news: Newspaper, events: CalendarDays, downloads: Images, supporters: Handshake,
-  profiles: Contact, comments: MessagesSquare, newsletter: Mail, home: GalleryHorizontal, topics: Shapes, levels: Gauge,
+  profiles: Contact, comments: MessagesSquare, newsletter: Mail, ticker: Radio, home: GalleryHorizontal, topics: Shapes, levels: Gauge,
   users: Users, admins: ShieldCheck, settings: Settings,
 };
 
@@ -152,6 +153,7 @@ export default function AdminLayout() {
           <button onClick={() => setOpen(true)} className="rounded-lg p-2 text-fg lg:hidden" aria-label="Abrir menu"><Menu className="size-5" /></button>
           <div className="flex-1" />
           <ThemeToggle />
+          <NotificationBell />
           <div className="flex items-center gap-2.5">
             <Avatar name={user.name} hue={user.hue} src={user.avatar} size={32} />
             <div className="hidden text-xs leading-tight md:block">

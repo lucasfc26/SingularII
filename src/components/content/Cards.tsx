@@ -40,7 +40,7 @@ export function ArticleCard({ article, variant = 'default', index }: { article: 
   if (variant === 'compact')
     return (
       <Link to={to} className="group flex gap-4 rounded-xl p-2 transition hover:bg-fg/[0.04]">
-        <SmartImage src={article.cover} alt="" className="aspect-square w-20 shrink-0 rounded-lg sm:w-24" imgClassName="group-hover:scale-105" />
+        <SmartImage size="thumb" src={article.cover} alt="" className="aspect-square w-20 shrink-0 rounded-lg sm:w-24" imgClassName="group-hover:scale-105" />
         <span className="min-w-0 py-1">
           {cat && <HueTag hue={cat.hue}>{cat.name}</HueTag>}
           <span className="mt-1.5 line-clamp-2 block text-[15px] leading-snug font-medium text-fg">{article.title}</span>
@@ -74,7 +74,7 @@ export function ArticleCard({ article, variant = 'default', index }: { article: 
     <motion.article whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }} className="h-full">
       <Link to={to} onMouseMove={spotlightHandler} className={cn('spotlight panel group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] hover:border-line-strong', variant === 'carousel' && 'select-none')} draggable={false}>
         <div className="relative">
-          <SmartImage src={article.cover} alt="" className="aspect-[16/10]" imgClassName="group-hover:scale-[1.05]" />
+          <SmartImage size="card" src={article.cover} alt="" className="aspect-[16/10]" imgClassName="group-hover:scale-[1.05]" />
           {article.series && (
             <span className="glass absolute top-3 left-3 flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[10px] tracking-wide text-fg uppercase">
               <Layers className="size-3" /> Série · {article.series.part}/{article.series.total}
@@ -115,7 +115,7 @@ export function NewsCard({ item, variant = 'default' }: { item: NewsItem; varian
   if (variant === 'lead')
     return (
       <Link to={to} onMouseMove={spotlightHandler} className="spotlight panel group grid h-full overflow-hidden md:grid-cols-[1.25fr_1fr]">
-        <SmartImage src={item.cover} alt="" className="aspect-[16/10] md:aspect-auto md:h-full" imgClassName="group-hover:scale-[1.04]" />
+        <SmartImage size="card" src={item.cover} alt="" className="aspect-[16/10] md:aspect-auto md:h-full" imgClassName="group-hover:scale-[1.04]" />
         <div className="relative z-[2] flex flex-col p-6 md:p-8">
           <div className="flex flex-wrap items-center gap-3">
             {item.highlight && <Badge tone="danger" dot>Importante</Badge>}
@@ -134,7 +134,7 @@ export function NewsCard({ item, variant = 'default' }: { item: NewsItem; varian
   if (variant === 'row')
     return (
       <Link to={to} className="group grid grid-cols-[auto_1fr] items-start gap-4 border-b border-line py-5 first:pt-0 last:border-0 sm:grid-cols-[120px_1fr_auto]">
-        <SmartImage src={item.cover} alt="" className="aspect-[4/3] w-24 rounded-lg sm:w-[120px]" imgClassName="group-hover:scale-105" />
+        <SmartImage size="thumb" src={item.cover} alt="" className="aspect-[4/3] w-24 rounded-lg sm:w-[120px]" imgClassName="group-hover:scale-105" />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-3">
             {cat && <HueTag hue={cat.hue}>{cat.name}</HueTag>}
@@ -155,7 +155,7 @@ export function NewsCard({ item, variant = 'default' }: { item: NewsItem; varian
     <motion.article whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }} className="h-full">
       <Link to={to} onMouseMove={spotlightHandler} className="spotlight panel group flex h-full flex-col overflow-hidden hover:border-line-strong">
         <div className="relative">
-          <SmartImage src={item.cover} alt="" className="aspect-[16/9]" imgClassName="group-hover:scale-[1.05]" />
+          <SmartImage size="card" src={item.cover} alt="" className="aspect-[16/9]" imgClassName="group-hover:scale-[1.05]" />
           {item.highlight && <Badge tone="danger" dot className="absolute top-3 left-3 bg-[#05060A]/70 backdrop-blur">Importante</Badge>}
           <LevelBadges ids={item.levels} className="absolute top-3 right-3 justify-end [&>span]:bg-[#05060A]/75 [&>span]:backdrop-blur" />
         </div>
@@ -216,7 +216,7 @@ export function EventCard({ event, onJoin, variant = 'default' }: { event: Event
     <motion.article whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }} className="h-full">
       <div onMouseMove={spotlightHandler} className={cn('spotlight panel group flex h-full overflow-hidden hover:border-line-strong', variant === 'wide' ? 'flex-col md:flex-row' : 'flex-col')}>
         <Link to={to} className={cn('relative block shrink-0', variant === 'wide' && 'md:w-[42%]')} tabIndex={-1} aria-hidden>
-          <SmartImage src={event.cover} alt="" className={cn('aspect-[16/9]', variant === 'wide' && 'md:aspect-auto md:h-full')} imgClassName={cn('group-hover:scale-[1.05]', status === 'completed' && 'grayscale-[0.6]')} />
+          <SmartImage size="card" src={event.cover} alt="" className={cn('aspect-[16/9]', variant === 'wide' && 'md:aspect-auto md:h-full')} imgClassName={cn('group-hover:scale-[1.05]', status === 'completed' && 'grayscale-[0.6]')} />
           <div className="glass absolute top-3 left-3 rounded-lg px-3 py-2 text-center" style={{ background: 'var(--glass-strong)' }}>
             <p className="font-display text-xl leading-none font-semibold text-fg">{formatDay(event.startsAt)}</p>
             <p className="mt-0.5 font-mono text-[10px] tracking-widest text-muted">{formatMonth(event.startsAt)}</p>
@@ -285,7 +285,7 @@ export function MediaCard({ item, onOpen, index = 0 }: { item: MediaItem; onOpen
       className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-[14px] border border-line text-left"
       aria-label={`${item.kind === 'video' ? 'Assistir' : 'Visualizar'}: ${item.title}`}
     >
-      <SmartImage src={item.thumb} alt={item.title} style={{ aspectRatio: String(item.aspect) }} imgClassName="group-hover:scale-[1.06] transition-transform duration-[1.2s]" />
+      <SmartImage size="card" src={item.thumb} alt={item.title} style={{ aspectRatio: String(item.aspect) }} imgClassName="group-hover:scale-[1.06] transition-transform duration-[1.2s]" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#05060A]/90 via-[#05060A]/10 to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
       <span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-md bg-[#05060A]/60 px-2 py-1 font-mono text-[10px] tracking-wide text-white/90 uppercase backdrop-blur">
         {item.kind === 'video' ? <Video className="size-3" /> : <ImageIcon className="size-3" />}

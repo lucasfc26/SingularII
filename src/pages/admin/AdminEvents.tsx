@@ -25,6 +25,7 @@ import { downloadFile, toCSV } from '@/utils/files';
 import { formatDate, formatTime, fromLocalInput, slugify, toLocalInput, uid } from '@/utils/format';
 import { useSiteSettings } from '@/contexts/SettingsContext';
 import { duplicateEvent } from '@/utils/duplicate';
+import { isEmbeddable } from '@/utils/video';
 
 const blank = (): EventItem => ({
   id: uid('ev'), slug: '', title: '', summary: '', description: '', cover: '', type: 'palestra', modality: 'presencial',
@@ -150,6 +151,7 @@ export default function AdminEvents() {
         dates: new Date(editing.endsAt) <= new Date(editing.startsAt) ? 'O término deve ser depois do início.' : undefined,
         location: editing.modality !== 'online' && !editing.location?.venue.trim() ? 'Informe o local.' : undefined,
         stream: editing.modality !== 'presencial' && !editing.streamUrl?.trim() ? 'Informe o link da transmissão.' : undefined,
+        videos: (editing.videos ?? []).some((v) => v.trim() && !isEmbeddable(v)) ? 'Corrija os links de vídeo não reconhecidos.' : undefined,
         capacity: editing.capacity < 1 ? 'Defina ao menos 1 vaga.' : undefined,
         cover: !editing.cover ? 'Escolha uma imagem de capa.' : undefined,
         speakers: editing.speakers.some((s) => !s.profileId) ? 'Escolha o perfil de cada palestrante (ou crie um novo).' : undefined,
@@ -161,7 +163,7 @@ export default function AdminEvents() {
     setTouched(true);
     if (Object.values(errors).some(Boolean)) return toast({ title: 'Revise os campos destacados', variant: 'error' });
     setSaving(true);
-    const payload = { ...editing, slug: editing.slug || slugify(editing.title), location: editing.modality === 'online' ? undefined : editing.location };
+    const payload = { ...editing, slug: editing.slug || slugify(editing.title), location: editing.modality === 'online' ? undefined : editing.location, videos: (editing.videos ?? []).map((v) => v.trim()).filter(Boolean) };
     try {
       if (isNew) await eventsService.create(payload);
       else await eventsService.update(payload.id, payload);
@@ -274,7 +276,40 @@ export default function AdminEvents() {
                 <Field label="Cidade">{(id) => <Input id={id} value={editing.location?.city ?? ''} onChange={(x) => set('location', { ...(editing.location ?? { venue: '', address: '' }), city: x.target.value })} />}</Field>
               </div>
             )}
-            {editing.modality !== 'presencial' && <Field label="Link da transmissão" required error={e('stream')}>{(id) => <Input id={id} type="url" placeholder="https://" value={editing.streamUrl ?? ''} onChange={(x) => set('streamUrl', x.target.value)} />}</Field>}
+            {editing.modality !== 'presencial' && (
+              <div className="space-y-3 rounded-xl border border-line p-4">
+                <Field label="Link da transmissão" required error={e('stream')} hint="YouTube ou Vimeo tocam dentro da página Ao Vivo; outros serviços (Meet, Zoom…) abrem em uma nova aba.">{(id) => <Input id={id} type="url" placeholder="https://www.youtube.com/live/…" value={editing.streamUrl ?? ''} onChange={(x) => set('streamUrl', x.target.value)} />}</Field>
+                <Field label="Quem pode assistir na página Ao Vivo">{(id) => (
+                  <Select id={id} value={editing.liveVisibility ?? 'public'} onChange={(x) => set('liveVisibility', x.target.value as 'public' | 'registered')}>
+                    <option value="public">Público: qualquer pessoa</option>
+                    <option value="registered">Privado: só quem tem inscrição confirmada</option>
+                  </Select>
+                )}</Field>
+                {editing.certificateEnabled && (
+                  <Switch checked={!!editing.liveCertificateOpen} onChange={(v) => set('liveCertificateOpen', v)} label="Liberar o QR Code do certificado na sala Ao Vivo" description="Os inscritos veem o código e o QR Code para emitir o certificado. Você também pode liberar durante a transmissão." />
+                )}
+              </div>
+            )}
+            <div className="rounded-xl border border-line p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-[13px] font-medium">Vídeos</p>
+                <Button size="sm" variant="secondary" onClick={() => set('videos', [...(editing.videos ?? []), ''])} icon={<Plus className="size-3.5" />}>Adicionar vídeo</Button>
+              </div>
+              <p className="mb-3 text-xs text-muted">Links do YouTube ou do Vimeo (ou de um arquivo .mp4). O vídeo aparece na página do evento com o player, para dar play ali mesmo, expandir ou abrir na plataforma.</p>
+              {!(editing.videos ?? []).length && <p className="text-xs text-muted">Nenhum vídeo adicionado.</p>}
+              <div className="space-y-2">
+                {(editing.videos ?? []).map((v, i) => (
+                  <div key={i}>
+                    <div className="flex items-center gap-2">
+                      <Input value={v} placeholder="https://www.youtube.com/watch?v=…" onChange={(x) => set('videos', (editing.videos ?? []).map((y, j) => (j === i ? x.target.value : y)))} className="h-8 text-xs" aria-label={`Link do vídeo ${i + 1}`} invalid={!!v && !isEmbeddable(v)} />
+                      <button onClick={() => set('videos', (editing.videos ?? []).filter((_, j) => j !== i))} className="px-1 text-muted hover:text-danger" aria-label="Remover vídeo"><X className="size-4" /></button>
+                    </div>
+                    {v && !isEmbeddable(v) && <p className="mt-1 text-xs text-danger">Link não reconhecido. Use youtube.com/watch?v=…, youtu.be/…, vimeo.com/… ou um arquivo .mp4.</p>}
+                  </div>
+                ))}
+              </div>
+              {e('videos') && <p className="mt-2 text-xs text-danger">{e('videos')}</p>}
+            </div>
             <div>
               <p className="mb-2 text-[13px] font-medium">Capa <span className="text-danger">*</span></p>
               <CoverField value={editing.cover} onChange={(v) => set('cover', v)} invalid={!!e('cover')} />

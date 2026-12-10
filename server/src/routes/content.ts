@@ -70,7 +70,13 @@ export const eventsRouter = resource({
     if ('speakers' in data) await linkSpeakers(data);
   },
   // the claim code is only visible to who manages the event
-  present: (row, user) => (canManage(user, row as { createdById?: string | null }) ? row : { ...row, certificateCode: null }),
+  // who doesn't manage the event never gets the claim code, and the stream link of a
+  // "registered only" live comes from /live/:id after checking the registration
+  present: (row, user) => {
+    if (canManage(user, row as { createdById?: string | null })) return row;
+    const r = row as { liveVisibility?: string; streamUrl?: string | null };
+    return { ...row, certificateCode: null, ...(r.liveVisibility === 'registered' && { streamUrl: null, streamPrivate: true }) };
+  },
 });
 
 export const mediaRouter = resource({

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Search, Radio } from 'lucide-react';
 import { newsService } from '@/services';
+import { tickerService } from '@/services/community';
 import { useQuery } from '@/hooks/useQuery';
 import { useDebounced, useDocumentTitle } from '@/hooks/dom';
 import { categories } from '@/data/taxonomy';
@@ -28,7 +29,14 @@ export default function News() {
   const highlights = useQuery(() => newsService.list({ pageSize: 100 }), []);
   const list = useQuery(() => newsService.list({ q: dq, categoryId: cat || undefined, sort, pageSize: limit }), [dq, cat, sort, limit]);
   const top = highlights.data?.items.filter((n) => n.highlight).slice(0, 3) ?? [];
-  const ticker = highlights.data?.items.slice(0, 6) ?? [];
+  // "Agora": custom texts from the panel, then the latest news (when that option is on)
+  const tickerQ = useQuery(() => tickerService.public(), [], ['ticker', 'news', 'settings']);
+  const ticker = [
+    ...(tickerQ.data?.items ?? []).map((t) => ({ key: `t-${t.id}`, to: t.url, time: undefined as string | undefined, title: t.text })),
+    ...(tickerQ.data?.news ?? []).map((n) => ({ key: `n-${n.id}`, to: `/noticias/${n.slug}`, time: relativeTime(n.publishedAt), title: n.title })),
+  ];
+  // slower when there is more to read, so the speed stays comfortable
+  const tickerSeconds = Math.max(25, ticker.reduce((n, t) => n + t.title.length, 0) / 9);
 
   const reset = (fn: () => void) => {
     fn();
@@ -42,13 +50,21 @@ export default function News() {
           <div className="panel flex items-center gap-4 overflow-hidden py-2.5 pr-0 pl-4">
             <span className="flex shrink-0 items-center gap-2 font-mono text-[11px] tracking-widest text-danger uppercase"><Radio className="size-3.5 animate-pulse" /> Agora</span>
             <div className="relative flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
-              <div className="flex w-max gap-10 [animation:ticker_40s_linear_infinite] hover:[animation-play-state:paused]">
-                {[...ticker, ...ticker].map((n, i) => (
-                  <Link key={i} to={`/noticias/${n.slug}`} className="shrink-0 text-sm text-fg/85 hover:text-fg">
-                    <span className="mr-2 font-mono text-[11px] text-muted">{relativeTime(n.publishedAt)}</span>
-                    {n.title}
-                  </Link>
-                ))}
+              <div className="flex w-max gap-10 hover:[animation-play-state:paused]" style={{ animation: `ticker ${tickerSeconds}s linear infinite` }}>
+                {[...ticker, ...ticker].map((n, i) => {
+                  const body = (
+                    <>
+                      {n.time ? <span className="mr-2 font-mono text-[11px] text-muted">{n.time}</span> : <span className="mr-2 text-accent" aria-hidden>●</span>}
+                      {n.title}
+                    </>
+                  );
+                  const cls = 'shrink-0 text-sm text-fg/85 hover:text-fg';
+                  const hidden = i >= ticker.length ? { 'aria-hidden': true, tabIndex: -1 } : {};
+                  if (!n.to) return <span key={`${n.key}-${i}`} className="shrink-0 text-sm text-fg/85" {...hidden}>{body}</span>;
+                  return /^https?:/.test(n.to)
+                    ? <a key={`${n.key}-${i}`} href={n.to} target="_blank" rel="noopener noreferrer" className={cls} {...hidden}>{body}</a>
+                    : <Link key={`${n.key}-${i}`} to={n.to} className={cls} {...hidden}>{body}</Link>;
+                })}
               </div>
             </div>
           </div>

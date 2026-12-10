@@ -234,7 +234,15 @@ export interface EventItem extends Owned {
   startsAt: ISODate;
   endsAt: ISODate;
   location?: { venue: string; address: string; city: string };
-  streamUrl?: string;
+  streamUrl?: string | null;
+  /** The stream link is only given to registered people (see /ao-vivo) */
+  streamPrivate?: boolean;
+  /** Video links (YouTube, Vimeo or files) shown with an inline player */
+  videos?: string[];
+  /** Ao Vivo: who can watch — anyone, or only registered people */
+  liveVisibility?: 'public' | 'registered';
+  /** Ao Vivo: show the certificate code/QR to registered participants */
+  liveCertificateOpen?: boolean;
   organizer: { name: string; about: string; contact: string };
   capacity: number;
   registeredCount: number;
@@ -365,6 +373,42 @@ export interface CommentItem {
   createdAt: ISODate;
   user: { id: ID; name: string; hue: string; avatar?: string };
   canDelete?: boolean;
+  /** Top-level comment of the thread when this is a reply */
+  parentId?: ID | null;
+  reactions?: { heart: number; like: number };
+  /** Reactions of the signed-in person */
+  mine?: ReactionKind[];
+  replies?: CommentItem[];
+}
+
+export type ReactionKind = 'heart' | 'like';
+
+/** Demo mode only: one reaction of one person to one comment. */
+export interface StoredReaction { id: ID; commentId: ID; userId: ID; kind: ReactionKind; createdAt: ISODate }
+
+/** In-site notification (the bell). */
+export interface AppNotification {
+  id: ID;
+  userId: ID;
+  kind: 'comment_reply';
+  title: string;
+  body: string;
+  link: string;
+  actorId?: ID | null;
+  readAt?: ISODate | null;
+  createdAt: ISODate;
+}
+
+/** Custom text of the "Agora" ticker on the news page. */
+export interface TickerItem {
+  id: ID;
+  text: string;
+  url?: string | null;
+  active: boolean;
+  position: number;
+  startsAt?: ISODate | null;
+  endsAt?: ISODate | null;
+  createdAt?: ISODate;
 }
 
 /** Comment as stored (demo mode) / as listed in moderation. */
@@ -376,6 +420,7 @@ export interface StoredComment {
   body: string;
   status: 'visible' | 'hidden';
   createdAt: ISODate;
+  parentId?: ID | null;
   user?: { id: ID; name: string; email?: string; hue: string; avatar?: string };
   target?: { title: string; slug: string } | null;
 }
@@ -410,6 +455,8 @@ export interface PlatformSettings {
   newsletterEnabled: boolean;
   commentsEnabled: boolean;
   maintenanceMode: boolean;
+  /** "Agora" ticker: also show the latest news besides the custom texts */
+  tickerShowNews?: boolean;
 }
 
 /* ---------- Query helpers ---------- */
