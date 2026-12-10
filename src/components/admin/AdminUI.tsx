@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Lock } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import type { Permission } from '@/utils/permissions';
+import type { FeatureKey } from '@/utils/permissions';
 import { Badge } from '../ui/Badge';
 import type { PublishStatus } from '@/types';
 import { cn } from '@/utils/cn';
@@ -18,8 +18,8 @@ export function AdminPageHeader({ title, description, actions }: { title: string
   );
 }
 
-/** Render children only when the (simulated) role grants the permission. */
-export function Can({ perm, children, fallback = null }: { perm: Permission; children: ReactNode; fallback?: ReactNode }) {
+/** Render children only when the role has the feature (features table). */
+export function Can({ perm, children, fallback = null }: { perm: FeatureKey; children: ReactNode; fallback?: ReactNode }) {
   const { can } = useAuth();
   return <>{can(perm) ? children : fallback}</>;
 }
@@ -29,7 +29,7 @@ export function NoPermission({ what }: { what: string }) {
     <div className="panel flex flex-col items-center px-6 py-16 text-center">
       <Lock className="mb-4 size-8 text-muted" />
       <h2 className="font-display text-lg font-semibold">Acesso restrito</h2>
-      <p className="mt-1 max-w-sm text-sm text-muted">Seu papel atual não tem permissão para {what}. Peça acesso a um administrador ou simule outro papel no topo da página.</p>
+      <p className="mt-1 max-w-sm text-sm text-muted">Seu papel atual não tem permissão para {what}. Peça acesso ao superadministrador.</p>
     </div>
   );
 }
@@ -48,7 +48,7 @@ export function Table({ children, className }: { children: ReactNode; className?
 export const Th = ({ children, className }: { children?: ReactNode; className?: string }) => (
   <th className={cn('border-b border-line px-4 py-3 font-mono text-[10.5px] font-medium tracking-[0.12em] text-muted uppercase', className)}>{children}</th>
 );
-export const Td = ({ children, className }: { children?: ReactNode; className?: string }) => <td className={cn('border-b border-line px-4 py-3 align-middle', className)}>{children}</td>;
+export const Td = ({ children, className, colSpan, title }: { children?: ReactNode; className?: string; colSpan?: number; title?: string }) => <td colSpan={colSpan} title={title} className={cn('border-b border-line px-4 py-3 align-middle', className)}>{children}</td>;
 
 export function RowActions({ children }: { children: ReactNode }) {
   return <div className="flex justify-end gap-1">{children}</div>;

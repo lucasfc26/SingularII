@@ -13,6 +13,9 @@ import { AdminPageHeader, NoPermission } from '@/components/admin/AdminUI';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
 import { Skeleton } from '@/components/ui/States';
+import { API_MODE } from '@/services/http';
+import { emailError } from '@/utils/validation';
+import { EmailField } from '@/components/auth/AuthFields';
 
 export default function AdminSettings() {
   useDocumentTitle('Configurações');
@@ -23,6 +26,7 @@ export default function AdminSettings() {
   const { data } = useQuery(() => settingsService.get(), []);
   const [form, setForm] = useState<PlatformSettings | null>(null);
   const [saving, setSaving] = useState(false);
+  const [touched, setTouched] = useState(false);
   useEffect(() => {
     if (data) setForm(data);
   }, [data]);
@@ -31,11 +35,26 @@ export default function AdminSettings() {
   if (!form) return <Skeleton className="h-96" />;
   const set = <K extends keyof PlatformSettings>(k: K, v: PlatformSettings[K]) => setForm({ ...form, [k]: v });
 
+  const optionalEmail = (v?: string) => (v ? emailError(v) : undefined);
+  const errors = {
+    contactEmail: emailError(form.contactEmail),
+    editorialEmail: optionalEmail(form.editorialEmail),
+    eventsEmail: optionalEmail(form.eventsEmail),
+    pressEmail: optionalEmail(form.pressEmail),
+    privacyEmail: optionalEmail(form.privacyEmail),
+  };
   const save = async () => {
+    setTouched(true);
+    if (Object.values(errors).some(Boolean)) return toast({ title: 'Revise os e-mails destacados', variant: 'error' });
     setSaving(true);
-    await settingsService.update(form);
-    setSaving(false);
-    toast({ title: 'Configurações salvas' });
+    try {
+      await settingsService.update(form);
+      toast({ title: 'Configurações salvas', description: form.maintenanceMode ? 'Modo de manutenção ativo: visitantes veem o aviso.' : undefined });
+    } catch (e) {
+      toast({ title: 'Não foi possível salvar', description: (e as Error).message, variant: 'error' });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const reset = async () => {
@@ -52,7 +71,7 @@ export default function AdminSettings() {
           <h2 className="font-display text-lg font-semibold">Identidade</h2>
           <Field label="Nome da plataforma">{(id) => <Input id={id} value={form.name} onChange={(e) => set('name', e.target.value)} />}</Field>
           <Field label="Descrição">{(id) => <Textarea id={id} value={form.tagline} onChange={(e) => set('tagline', e.target.value)} />}</Field>
-          <Field label="E-mail de contato">{(id) => <Input id={id} type="email" value={form.contactEmail} onChange={(e) => set('contactEmail', e.target.value)} />}</Field>
+
           <Field label="Tema padrão">
             {(id) => (
               <Select id={id} value={form.defaultTheme} onChange={(e) => { set('defaultTheme', e.target.value as 'dark' | 'light'); setTheme(e.target.value as 'dark' | 'light'); }}>
@@ -62,18 +81,34 @@ export default function AdminSettings() {
             )}
           </Field>
         </section>
+        <section className="panel space-y-4 p-6 xl:row-span-2">
+          <div>
+            <h2 className="font-display text-lg font-semibold">E-mails exibidos no site</h2>
+            <p className="text-sm text-muted">Aparecem na página Contato, no rodapé, na política de privacidade e no aviso de manutenção. Os campos vazios usam o e-mail principal.</p>
+          </div>
+          <EmailField label="E-mail principal de contato (botão da página Contato e rodapé)" value={form.contactEmail} onChange={(v) => set('contactEmail', v)} error={touched ? errors.contactEmail : undefined} autoComplete="off" />
+          <EmailField label="Redação (sugestões de pauta e correções)" value={form.editorialEmail ?? ''} onChange={(v) => set('editorialEmail', v)} error={touched ? errors.editorialEmail : undefined} autoComplete="off" />
+          <EmailField label="Eventos (propostas de palestras e parcerias)" value={form.eventsEmail ?? ''} onChange={(v) => set('eventsEmail', v)} error={touched ? errors.eventsEmail : undefined} autoComplete="off" />
+          <EmailField label="Imprensa e institucional" value={form.pressEmail ?? ''} onChange={(v) => set('pressEmail', v)} error={touched ? errors.pressEmail : undefined} autoComplete="off" />
+          <EmailField label="Privacidade (pedidos sobre dados pessoais)" value={form.privacyEmail ?? ''} onChange={(v) => set('privacyEmail', v)} error={touched ? errors.privacyEmail : undefined} autoComplete="off" />
+        </section>
         <section className="panel space-y-5 p-6">
           <h2 className="font-display text-lg font-semibold">Funcionalidades</h2>
-          <Switch checked={form.registrationsEnabled} onChange={(v) => set('registrationsEnabled', v)} label="Inscrições em eventos" description="Quando desligado, o público não consegue se inscrever." />
-          <Switch checked={form.newsletterEnabled} onChange={(v) => set('newsletterEnabled', v)} label="Newsletter" description="Exibe formulários de inscrição na newsletter." />
-          <Switch checked={form.commentsEnabled} onChange={(v) => set('commentsEnabled', v)} label="Comentários em artigos" description="Preparado para integração futura." />
-          <Switch checked={form.maintenanceMode} onChange={(v) => set('maintenanceMode', v)} label="Modo de manutenção" description="Exibe um aviso no site público (simulado)." />
+          <Switch checked={form.registrationsEnabled} onChange={(v) => set('registrationsEnabled', v)} label="Inscrições em eventos" description="Desligado: os botões de inscrição ficam bloqueados e a API recusa novas inscrições. Quem já se inscreveu continua inscrito." />
+          <Switch checked={form.newsletterEnabled} onChange={(v) => set('newsletterEnabled', v)} label="Newsletter" description="Mostra os formulários de inscrição e permite enviar edições por e-mail (SMTP) em Painel → Newsletter." />
+          <Switch checked={form.commentsEnabled} onChange={(v) => set('commentsEnabled', v)} label="Comentários" description="Liga os comentários em artigos, notícias e eventos. Cada conteúdo também tem a própria opção de permitir comentários." />
+          <Switch checked={form.maintenanceMode} onChange={(v) => set('maintenanceMode', v)} label="Modo de manutenção" description="Visitantes veem só o aviso abaixo; a equipe continua usando o site e o painel normalmente." />
+          {form.maintenanceMode && (
+            <Field label="Mensagem de manutenção" hint={`${(form.maintenanceMessage ?? '').length}/500`}>
+              {(id) => <Textarea id={id} rows={3} maxLength={500} value={form.maintenanceMessage ?? ''} placeholder="Estamos fazendo melhorias no observatório. Voltamos em breve." onChange={(e) => set('maintenanceMessage', e.target.value)} />}
+            </Field>
+          )}
         </section>
-        <section className="panel p-6 xl:col-span-2">
+        {!API_MODE && <section className="panel p-6 xl:col-span-2">
           <h2 className="font-display text-lg font-semibold">Dados de demonstração</h2>
           <p className="mt-1 text-sm text-muted">Todo o CRUD desta demonstração é salvo no armazenamento local do navegador. A camada <code className="font-mono text-xs">src/services</code> isola essas chamadas para futura troca por uma API HTTP.</p>
           <Button variant="secondary" className="mt-4" icon={<RotateCcw className="size-4" />} onClick={reset}>Restaurar dados originais</Button>
-        </section>
+        </section>}
       </div>
     </>
   );

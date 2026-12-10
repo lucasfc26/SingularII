@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, Eye, FileText, Newspaper, Plus, TicketCheck, TrendingUp, Users } from 'lucide-react';
-import { statsService } from '@/services';
+import { CalendarDays, Eye, FileText, Minus, Newspaper, Plus, TicketCheck, TrendingDown, TrendingUp, Users } from 'lucide-react';
+import { statsService } from '@/services/platform';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,18 +13,28 @@ import { formatCompact, formatDate, formatDay, formatMonth, formatTime, relative
 export default function Dashboard() {
   useDocumentTitle('Painel');
   const { user } = useAuth();
-  const { data, loading, error, refetch } = useQuery(() => statsService.dashboard(), [], ['articles', 'news', 'events', 'registrations', 'users']);
+  const { data, loading, error, refetch } = useQuery(() => statsService.dashboard(), [], ['articles', 'news', 'events', 'registrations', 'users', 'subscribers', 'media']);
 
   if (error) return <ErrorState onRetry={refetch} />;
 
+  // sparkline: last 7 months of the real monthly series; trend: last 30 days vs the 30 before
+  const last7 = (xs: number[]) => xs.slice(-7);
   const cards = data
     ? [
-        { label: 'Artigos', value: data.totals.articles, icon: FileText, to: '/admin/artigos', spark: [4, 5, 5, 6, 8, 9, 12] },
-        { label: 'Notícias', value: data.totals.news, icon: Newspaper, to: '/admin/noticias', spark: [6, 7, 9, 8, 11, 13, 15] },
-        { label: 'Eventos', value: data.totals.events, icon: CalendarDays, to: '/admin/eventos', spark: [2, 3, 3, 5, 6, 8, 10] },
-        { label: 'Usuários', value: data.totals.users, icon: Users, to: '/admin/usuarios', spark: [8, 9, 10, 11, 12, 12.4, 12.5] },
-        { label: 'Inscrições', value: data.totals.registrations, icon: TicketCheck, to: '/admin/eventos', spark: [1, 3, 2, 4, 5, 6, 7] },
-        { label: 'Visualizações', value: data.totals.views, icon: Eye, to: '/admin/artigos', spark: [3, 4, 4, 6, 5, 7, 9] },
+        { label: 'Artigos', value: data.totals.articles, icon: FileText, to: '/admin/artigos', spark: last7(data.series.articles), trend: data.trends.articles },
+        { label: 'Notícias', value: data.totals.news, icon: Newspaper, to: '/admin/noticias', spark: last7(data.series.news), trend: data.trends.news },
+        { label: 'Eventos', value: data.totals.events, icon: CalendarDays, to: '/admin/eventos', spark: last7(data.series.events), trend: data.trends.events },
+        { label: 'Usuários', value: data.totals.users, icon: Users, to: '/admin/usuarios', spark: last7(data.series.users), trend: data.trends.users },
+        { label: 'Inscrições', value: data.totals.registrations, icon: TicketCheck, to: '/admin/eventos', spark: last7(data.series.registrations), trend: data.trends.registrations },
+        { label: 'Visualizações', value: data.totals.views, icon: Eye, to: '/admin/artigos', spark: last7(data.series.views), trend: data.trends.views },
+      ]
+    : [];
+  const site = data
+    ? [
+        { label: 'Artigos publicados', value: data.public.articlesPublished },
+        { label: 'Eventos realizados', value: data.public.eventsHeld },
+        { label: 'Pessoas alcançadas', value: data.public.peopleReached },
+        { label: 'Conteúdos disponíveis', value: data.public.contentsAvailable },
       ]
     : [];
 
@@ -43,7 +53,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {loading || !data
           ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-32 rounded-[14px]" />)
-          : cards.map(({ label, value, icon: Icon, to, spark }) => (
+          : cards.map(({ label, value, icon: Icon, to, spark, trend }) => (
               <Link key={label} to={to} className="panel group p-4 transition hover:border-line-strong">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10.5px] tracking-[0.12em] text-muted uppercase">{label}</span>
@@ -51,18 +61,33 @@ export default function Dashboard() {
                 </div>
                 <p className="mt-3 font-display text-3xl font-semibold tabular-nums">{formatCompact(value)}</p>
                 <div className="mt-2 flex items-end justify-between">
-                  <span className="flex items-center gap-1 text-xs text-success"><TrendingUp className="size-3" /> +{Math.round(spark[6]! / spark[0]! * 10)}%</span>
-                  <Sparkline values={spark} />
+                  <TrendLabel value={trend} />
+                  <Sparkline values={spark.some((v) => v > 0) ? spark : spark.map(() => 0.01)} />
                 </div>
               </Link>
             ))}
       </div>
 
+      <section className="panel mt-6 p-5 md:p-6" aria-labelledby="numeros-site">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="numeros-site" className="font-display text-lg font-semibold">Números do site</h2>
+          <span className="text-xs text-muted">Os mesmos exibidos na página inicial ("A curiosidade é apenas o começo"). Pessoas alcançadas = e-mails distintos de contas, inscritos na newsletter e participantes de eventos.</span>
+        </div>
+        <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {site.map((x) => (
+            <div key={x.label}>
+              <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted uppercase">{x.label}</dt>
+              <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">{x.value.toLocaleString('pt-BR')}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <section className="panel p-5 md:p-6">
           <div className="mb-4 flex items-baseline justify-between">
             <h2 className="font-display text-lg font-semibold">Visualizações por mês</h2>
-            <span className="font-mono text-xs text-muted">artigos + notícias</span>
+            <span className="font-mono text-xs text-muted">artigos, notícias e eventos</span>
           </div>
           {data ? <AreaChart label="Visualizações por mês" data={data.growth.map((g) => ({ label: g.label, value: g.views }))} /> : <Skeleton className="h-56" />}
         </section>
@@ -123,5 +148,16 @@ export default function Dashboard() {
         </ul>
       </section>
     </>
+  );
+}
+
+function TrendLabel({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-xs text-success" title="Sem dados nos 30 dias anteriores para comparar">novo</span>;
+  if (value === 0) return <span className="flex items-center gap-1 text-xs text-muted" title="Últimos 30 dias × 30 dias anteriores"><Minus className="size-3" /> 0%</span>;
+  const up = value > 0;
+  return (
+    <span className={`flex items-center gap-1 text-xs ${up ? 'text-success' : 'text-danger'}`} title="Últimos 30 dias × 30 dias anteriores">
+      {up ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />} {up ? '+' : ''}{value}%
+    </span>
   );
 }

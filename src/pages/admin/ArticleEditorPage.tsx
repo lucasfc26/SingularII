@@ -19,6 +19,7 @@ import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
 import { Segmented, SmartImage, Avatar } from '@/components/ui/Misc';
 import { Skeleton } from '@/components/ui/States';
 import { fromLocalInput, readingTimeFromText, slugify, stripHtml, toLocalInput, uid, formatDateLong } from '@/utils/format';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 const blank = (authorId: string): Article => ({
   id: uid('art'), slug: '', title: '', subtitle: '', excerpt: '', cover: '', categoryId: 'cat-astrofisica', topics: [], tags: [],
@@ -32,6 +33,7 @@ const SERIES = [
 ];
 
 export default function ArticleEditorPage() {
+  const { settings } = useSiteSettings();
   const { profiles: authors, getProfile } = useProfiles();
   const { id } = useParams();
   const isNew = !id;
@@ -169,6 +171,7 @@ export default function ArticleEditorPage() {
               </Field>
             )}
             <Switch checked={draft.featured} onChange={(v) => set('featured', v)} label="No carrossel da página inicial" description={can('home:manage') ? 'A ordem é definida em Painel → Página inicial.' : 'Somente administradores escolhem os artigos do carrossel.'} disabled={!can('home:manage')} />
+            <Switch checked={draft.allowComments !== false} onChange={(v) => set('allowComments', v)} label="Permitir comentários" description={settings.commentsEnabled ? 'Leitores com conta podem comentar neste conteúdo.' : 'Os comentários estão desligados em Configurações; esta opção vale quando forem ligados.'} />
           </section>
 
           <section className="panel space-y-3 p-4">

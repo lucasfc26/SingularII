@@ -37,7 +37,10 @@ export function createApp() {
   api.use(async (req, res, next) => {
     try {
       const s = await getSettings();
-      if (!s?.maintenanceMode || isStaff(req.user?.role) || MAINTENANCE_OPEN.some((p) => req.path === p || req.path.startsWith(`${p}/`))) return next();
+      // stored files stay readable (ids are random UUIDs): <img>/<video> tags send no token,
+      // so without this the team would see broken media while maintenance is on
+      const fileRead = req.method === 'GET' && req.path.startsWith('/uploads/');
+      if (!s?.maintenanceMode || isStaff(req.user?.role) || fileRead || MAINTENANCE_OPEN.some((p) => req.path === p || req.path.startsWith(`${p}/`))) return next();
       res.status(503).setHeader('Retry-After', '600').json({ error: s.maintenanceMessage || 'Estamos em manutenção. Voltamos em breve.', code: 'MAINTENANCE' });
     } catch (e) {
       next(e);

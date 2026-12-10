@@ -12,6 +12,7 @@ import { SmartImage, Avatar } from '../ui/Misc';
 import { Badge, HueTag } from '../ui/Badge';
 import { LevelBadges } from './LevelBadges';
 import { cn } from '@/utils/cn';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 /* ------------------------------------------------------------------ Articles */
 
@@ -207,6 +208,7 @@ export function CapacityBar({ registered, capacity }: { registered: number; capa
 }
 
 export function EventCard({ event, onJoin, variant = 'default' }: { event: EventItem; onJoin?: (e: EventItem) => void; variant?: 'default' | 'wide' }) {
+  const regsOn = useSiteSettings().settings.registrationsEnabled;
   const status = eventStatus(event);
   const to = `/eventos/${event.slug}`;
   const ModIcon = event.modality === 'online' ? Globe2 : MapPin;
@@ -256,10 +258,11 @@ export function EventCard({ event, onJoin, variant = 'default' }: { event: Event
             </Link>
             <button
               onClick={() => onJoin?.(event)}
-              disabled={status !== 'open'}
+              disabled={status !== 'open' || !regsOn}
+              title={!regsOn ? 'Inscrições temporariamente desativadas' : undefined}
               className="h-9 flex-1 rounded-[10px] bg-fg text-[13px] font-medium text-bg transition hover:opacity-90 active:scale-[0.97] disabled:bg-fg/10 disabled:text-muted"
             >
-              {status === 'open' ? 'Participar' : status === 'full' ? 'Lotado' : status === 'completed' ? 'Encerrado' : 'Fechado'}
+              {!regsOn && status !== 'completed' ? 'Inscrições pausadas' : status === 'open' ? 'Participar' : status === 'full' ? 'Lotado' : status === 'completed' ? 'Encerrado' : 'Fechado'}
             </button>
           </div>
         </div>

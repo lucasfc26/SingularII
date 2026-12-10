@@ -18,9 +18,10 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Form';
 import { Chip } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
-import { compressImage, fileFamily, formatBytes, readFileAsDataURL } from '@/utils/files';
+import { fileFamily, formatBytes } from '@/utils/files';
 import { formatDate, uid } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { storeFile, storeImage } from '@/services/platform';
 
 export default function AdminMedia() {
   useDocumentTitle('Downloads');
@@ -54,35 +55,28 @@ export default function AdminMedia() {
     for (const f of Array.from(files)) {
       const isImg = f.type.startsWith('image/');
       const isVid = f.type.startsWith('video/');
-      setUploads((u) => [...u, { name: f.name, progress: 0, done: false }]);
-      // simulated upload progress
-      for (let p = 20; p <= 100; p += 20) {
-        await new Promise((r) => setTimeout(r, 120));
-        setUploads((u) => u.map((x) => (x.name === f.name ? { ...x, progress: p } : x)));
-      }
+      setUploads((u) => [...u, { name: f.name, progress: 30, done: false }]);
       try {
+        // the file goes to the server storage; the library keeps its URL
         let src: string;
-        let thumb: string;
-        let aspect = 1.5;
+        let thumb = '';
+        let aspect = isVid ? 16 / 9 : 1.5;
         if (isImg) {
-          const c = await compressImage(f);
-          src = thumb = c.dataUrl;
+          const c = await storeImage(f);
+          src = thumb = c.url;
           aspect = c.aspect;
-        } else if (isVid) {
-          src = URL.createObjectURL(f); // session-only preview; a real backend would return a CDN URL
-          thumb = '';
-          aspect = 16 / 9;
         } else {
-          src = f.size <= 2 * 1024 * 1024 ? await readFileAsDataURL(f) : URL.createObjectURL(f);
-          thumb = '';
+          src = (await storeFile(f)).url;
         }
+        setUploads((u) => u.map((x) => (x.name === f.name ? { ...x, progress: 90 } : x)));
         await mediaService.create({
           id: uid('media'), title: f.name.replace(/\.[^.]+$/, ''), description: '', category: isImg ? 'fotografias' : isVid ? 'educativos' : 'documentos',
           kind: isImg ? 'image' : isVid ? 'video' : 'file', fileName: f.name, mime: f.type, size: f.size, src, thumb, credit: 'Equipe SingularII', aspect, createdAt: new Date().toISOString(), topics: [], duration: isVid ? '—' : undefined,
         });
         setUploads((u) => u.map((x) => (x.name === f.name ? { ...x, done: true } : x)));
       } catch (e) {
-        toast({ title: 'Falha no envio', description: (e as Error).message, variant: 'error' });
+        setUploads((u) => u.filter((x) => x.name !== f.name));
+        toast({ title: `${f.name} não foi enviado`, description: (e as Error).message, variant: 'error' });
       }
     }
     toast({ title: 'Upload concluído', description: `${files.length} arquivo(s) adicionados à biblioteca.` });

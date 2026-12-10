@@ -69,6 +69,14 @@ describe('modo de manutenção', () => {
     await setSettings({ maintenanceMode: false });
     await api().get('/api/articles').expect(200);
   });
+  it('stored files stay readable (img tags send no token), but uploading still needs the team', async () => {
+    const up = await api().post('/api/uploads').set(await bearer('editor')).set('Content-Type', 'image/png').set('X-File-Name', 'capa.png').send(Buffer.from('png-bytes')).expect(201);
+    await setSettings({ maintenanceMode: true });
+    const r = await api().get(up.body.url).buffer(true).expect(200);
+    expect(Buffer.from(r.body).toString()).toBe('png-bytes');
+    await api().post('/api/uploads').set('Content-Type', 'image/png').send(Buffer.from('x')).expect(503);
+    await setSettings({ maintenanceMode: false });
+  });
 });
 
 describe('inscrições em eventos (configuração global)', () => {

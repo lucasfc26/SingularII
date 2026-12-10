@@ -18,11 +18,12 @@ import { AttachmentsEditor, CoverField, LinksEditor, SupporterPicker, TagInput }
 import { CapacityBar, EVENT_TYPE_LABEL, EventStatusBadge, MODALITY_LABEL, STATUS_META } from '@/components/content/Cards';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Field, Input, Select, Textarea } from '@/components/ui/Form';
+import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
 import { Avatar } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { downloadFile, toCSV } from '@/utils/files';
 import { formatDate, formatTime, fromLocalInput, slugify, toLocalInput, uid } from '@/utils/format';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 const blank = (): EventItem => ({
   id: uid('ev'), slug: '', title: '', summary: '', description: '', cover: '', type: 'palestra', modality: 'presencial',
@@ -103,6 +104,7 @@ function AttendeesDrawer({ event, onClose }: { event: EventItem | null; onClose:
 }
 
 export default function AdminEvents() {
+  const { settings } = useSiteSettings();
   const { profiles, getProfile } = useProfiles();
   // index of the speaker row waiting for a new profile (-1 = add a new row)
   const [newProfileFor, setNewProfileFor] = useState<number | null>(null);
@@ -291,6 +293,10 @@ export default function AdminEvents() {
                 ))}
               </div>
               {e('speakers') && <p className="mt-2 text-xs text-danger">{e('speakers')}</p>}
+            </div>
+
+            <div className="rounded-xl border border-line p-4">
+              <Switch checked={editing.allowComments !== false} onChange={(v) => set('allowComments', v)} label="Permitir comentários" description={settings.commentsEnabled ? 'Leitores com conta podem comentar neste conteúdo.' : 'Os comentários estão desligados em Configurações; esta opção vale quando forem ligados.'} />
             </div>
 
             <div className="rounded-xl border border-line p-4">

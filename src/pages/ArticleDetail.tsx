@@ -19,6 +19,8 @@ import { EASE } from '@/animations/variants';
 import { cn } from '@/utils/cn';
 import NotFound from './NotFound';
 import { AttachmentList } from '@/components/content/Downloads';
+import { Comments } from '@/components/content/Comments';
+import { viewsService } from '@/services/platform';
 
 export function ReadingProgress() {
   const { scrollYProgress } = useScroll();
@@ -46,6 +48,9 @@ export default function ArticleDetail() {
   const { slug = '' } = useParams();
   const { data: article, loading, error, refetch } = useQuery(() => articlesService.getBySlug(slug), [slug]);
   const related = useQuery(() => (article ? articlesService.related(article) : Promise.resolve([])), [article?.id]);
+  useEffect(() => {
+    if (article) viewsService.track('article', article.id);
+  }, [article?.id]);
   useDocumentTitle(article?.title);
 
   const toc = useMemo(() => (article?.content ?? []).filter((b) => b.type === 'heading').map((b) => ({ id: headingId((b as { text: string }).text), text: (b as { text: string }).text, level: (b as { level: number }).level })), [article]);
@@ -164,6 +169,7 @@ export default function ArticleDetail() {
             <p className="text-sm text-muted">Gostou? Compartilhe com alguém curioso.</p>
             <ShareButtons title={article.title} />
           </div>
+          <Comments type="article" id={article.id} />
         </div>
       </div>
 

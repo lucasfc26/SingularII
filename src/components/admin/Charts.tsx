@@ -8,7 +8,7 @@ export function AreaChart({ data, label, height = 220 }: { data: { label: string
   const W = 640;
   const H = height;
   const pad = { t: 16, r: 12, b: 26, l: 44 };
-  const max = Math.max(...data.map((d) => d.value)) * 1.1;
+  const max = Math.max(...data.map((d) => d.value)) * 1.1 || 1; // all-zero series: avoid dividing by 0
   const x = (i: number) => pad.l + (i / (data.length - 1)) * (W - pad.l - pad.r);
   const y = (v: number) => pad.t + (1 - v / max) * (H - pad.t - pad.b);
   const line = data.map((d, i) => `${i ? 'L' : 'M'}${x(i)},${y(d.value)}`).join(' ');

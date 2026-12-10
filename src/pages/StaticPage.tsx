@@ -2,10 +2,14 @@ import { PageHero } from '@/components/layout/PageHero';
 import { useDocumentTitle } from '@/hooks/dom';
 import { Button } from '@/components/ui/Button';
 import { Mail } from 'lucide-react';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 
 type PageKey = 'sobre' | 'contato' | 'privacidade' | 'termos';
 
-const PAGES: Record<PageKey, { eyebrow: string; title: string; intro: string; sections: [string, string][] }> = {
+type Emails = ReturnType<typeof useSiteSettings>['email'];
+
+/** Texts of the institutional pages; e-mails come from Configurações. */
+const PAGES = (email: Emails): Record<PageKey, { eyebrow: string; title: string; intro: string; sections: [string, string][] }> => ({
   sobre: {
     eyebrow: 'Institucional',
     title: 'Um observatório aberto a todos.',
@@ -21,9 +25,9 @@ const PAGES: Record<PageKey, { eyebrow: string; title: string; intro: string; se
     title: 'Envie um sinal.',
     intro: 'Sugestões de pauta, parcerias para eventos, correções ou dúvidas: respondemos em até três dias úteis.',
     sections: [
-      ['Redação', 'pautas@singularii.ciencia — sugestões de temas, entrevistas e correções.'],
-      ['Eventos', 'eventos@singularii.ciencia — propostas de palestras, observações e parcerias com escolas.'],
-      ['Imprensa e institucional', 'contato@singularii.ciencia'],
+      ['Redação', `${email('editorial')} — sugestões de temas, entrevistas e correções.`],
+      ['Eventos', `${email('events')} — propostas de palestras, observações e parcerias com escolas.`],
+      ['Imprensa e institucional', email('press')],
     ],
   },
   privacidade: {
@@ -33,7 +37,7 @@ const PAGES: Record<PageKey, { eyebrow: string; title: string; intro: string; se
     sections: [
       ['Dados coletados', 'Nome e e-mail ao criar conta, se inscrever em eventos ou na newsletter. Interesses temáticos são opcionais e usados apenas para personalizar recomendações.'],
       ['Uso dos dados', 'Enviar confirmações de inscrição, lembretes de eventos e a newsletter, quando autorizada. Nunca vendemos ou compartilhamos dados com terceiros para fins publicitários.'],
-      ['Seus direitos', 'Você pode solicitar acesso, correção ou exclusão dos seus dados a qualquer momento pelo e-mail privacidade@singularii.ciencia.'],
+      ['Seus direitos', `Você pode solicitar acesso, correção ou exclusão dos seus dados a qualquer momento pelo e-mail ${email('privacy')}.`],
     ],
   },
   termos: {
@@ -46,15 +50,16 @@ const PAGES: Record<PageKey, { eyebrow: string; title: string; intro: string; se
       ['Conduta', 'Esperamos respeito em todos os espaços da comunidade, presenciais e online. Condutas abusivas resultam em suspensão da conta.'],
     ],
   },
-};
+});
 
 export default function StaticPage({ page }: { page: PageKey }) {
-  const c = PAGES[page];
+  const { email } = useSiteSettings();
+  const c = PAGES(email)[page];
   useDocumentTitle(c.title);
   return (
     <>
       <PageHero eyebrow={c.eyebrow} title={c.title} description={c.intro}>
-        {page === 'contato' && <Button href="mailto:contato@singularii.ciencia" icon={<Mail className="size-4" />}>contato@singularii.ciencia</Button>}
+        {page === 'contato' && <Button href={`mailto:${email('contact')}`} icon={<Mail className="size-4" />}>{email('contact')}</Button>}
       </PageHero>
       <div className="shell max-w-3xl space-y-10">
         {c.sections.map(([h, t], i) => (

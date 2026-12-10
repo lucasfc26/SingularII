@@ -1,33 +1,29 @@
 import { Suspense, useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarDays, ExternalLink, Handshake, FileText, Images, LayoutDashboard, LogOut, Menu, Newspaper, Settings, ShieldCheck, Users, X, Eye, GalleryHorizontal, Shapes, Gauge, Contact } from 'lucide-react';
+import {
+  CalendarDays, ExternalLink, Handshake, FileText, Images, LayoutDashboard, LogOut, Menu, Newspaper, Settings, ShieldCheck, Users, X,
+  GalleryHorizontal, Shapes, Gauge, Contact, MessagesSquare, Mail,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/layout/Logo';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Avatar } from '@/components/ui/Misc';
 import { Button } from '@/components/ui/Button';
 import { BlackHoleLoader } from '@/components/loaders/BlackHoleLoader';
-import { ADMIN_ROLES, ROLE_LABEL, can, isStaff, type Permission } from '@/utils/permissions';
+import { NoPermission } from '@/components/admin/AdminUI';
+import { ROLE_LABEL, isStaff, pageForPath } from '@/utils/permissions';
+import { API_MODE } from '@/services/http';
 import { DEMO_PASSWORD } from '@/data/users';
 import type { Role } from '@/types';
 import { cn } from '@/utils/cn';
 
-const NAV: { to: string; label: string; icon: typeof FileText; end?: boolean; perm: Permission }[] = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, perm: 'dashboard:view' },
-  { to: '/admin/artigos', label: 'Artigos', icon: FileText, perm: 'content:edit' },
-  { to: '/admin/noticias', label: 'Notícias', icon: Newspaper, perm: 'content:edit' },
-  { to: '/admin/eventos', label: 'Eventos', icon: CalendarDays, perm: 'events:manage' },
-  { to: '/admin/downloads', label: 'Downloads', icon: Images, perm: 'media:upload' },
-  { to: '/admin/apoiadores', label: 'Apoiadores', icon: Handshake, perm: 'events:manage' },
-  { to: '/admin/perfis', label: 'Autores e palestrantes', icon: Contact, perm: 'content:edit' },
-  { to: '/admin/pagina-inicial', label: 'Página inicial', icon: GalleryHorizontal, perm: 'home:manage' },
-  { to: '/admin/temas', label: 'Temas', icon: Shapes, perm: 'topics:manage' },
-  { to: '/admin/niveis', label: 'Níveis', icon: Gauge, perm: 'levels:manage' },
-  { to: '/admin/usuarios', label: 'Usuários', icon: Users, perm: 'users:view' },
-  { to: '/admin/administradores', label: 'Administradores', icon: ShieldCheck, perm: 'admins:manage' },
-  { to: '/admin/configuracoes', label: 'Configurações', icon: Settings, perm: 'settings:manage' },
-];
+/** Icons for the sidebar items that come from the features table. */
+const ICONS: Record<string, typeof FileText> = {
+  dashboard: LayoutDashboard, articles: FileText, news: Newspaper, events: CalendarDays, downloads: Images, supporters: Handshake,
+  profiles: Contact, comments: MessagesSquare, newsletter: Mail, home: GalleryHorizontal, topics: Shapes, levels: Gauge,
+  users: Users, admins: ShieldCheck, settings: Settings,
+};
 
 function AdminGate() {
   const { user, login, logout } = useAuth();
@@ -47,8 +43,12 @@ function AdminGate() {
         <Logo />
         <h1 className="mt-8 font-display text-2xl font-semibold">Área administrativa</h1>
         <p className="mt-2 text-sm text-muted">
-          {user ? `Sua conta (${ROLE_LABEL[user.role]}) não tem acesso ao painel.` : 'Entre com uma conta da equipe para continuar.'} Para explorar a demonstração, escolha um perfil:
+          {user ? `Sua conta (${ROLE_LABEL[user.role]}) não tem acesso ao painel.` : 'Entre com uma conta da equipe para continuar.'}
+          {!API_MODE && ' Para explorar a demonstração, escolha um perfil:'}
         </p>
+        {API_MODE ? (
+          !user && <Button className="mt-6 w-full" onClick={() => navigate('/login')}>Entrar</Button>
+        ) : (
         <div className="mt-6 space-y-2">
           {[
             ['admin@singularii.ciencia', 'superadmin'],
@@ -65,6 +65,7 @@ function AdminGate() {
             </button>
           ))}
         </div>
+        )}
         <div className="mt-6 flex justify-between">
           <Button variant="ghost" size="sm" onClick={() => navigate('/')}>Voltar ao site</Button>
           {user && <Button variant="ghost" size="sm" onClick={logout}>Sair</Button>}
@@ -75,7 +76,7 @@ function AdminGate() {
 }
 
 export default function AdminLayout() {
-  const { user, role, simulatedRole, simulateRole, logout } = useAuth();
+  const { user, role, pages, featuresLoading, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -87,6 +88,10 @@ export default function AdminLayout() {
   }, [pathname]);
 
   if (!user || !isStaff(user.role)) return <AdminGate />;
+  // a route only opens when its page feature is granted (typing the URL does not bypass the menu)
+  const page = pageForPath(pathname);
+  const allowed = !!page && pages.some((p) => p.key === page.key);
+  if (!featuresLoading && pathname.replace(/\/$/, '') === '/admin' && !allowed && pages[0]) return <Navigate to={pages[0].path} replace />;
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -95,14 +100,15 @@ export default function AdminLayout() {
         <span className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[9px] tracking-widest text-muted uppercase">Admin</span>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4" aria-label="Administração">
-        {NAV.map(({ to, label, icon: Icon, end, perm }) => {
-          const allowed = can(role, perm);
+        {/* only the pages granted to the role exist in the menu */}
+        {pages.map(({ key, path: to, label, icon }) => {
+          const Icon = ICONS[icon] ?? FileText;
           return (
             <NavLink
-              key={to}
+              key={key}
               to={to}
-              end={end}
-              className={({ isActive }) => cn('relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition', isActive ? 'bg-fg/[0.07] font-medium text-fg' : 'text-muted hover:bg-fg/[0.04] hover:text-fg', !allowed && 'opacity-45')}
+              end={to === '/admin'}
+              className={({ isActive }) => cn('relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition', isActive ? 'bg-fg/[0.07] font-medium text-fg' : 'text-muted hover:bg-fg/[0.04] hover:text-fg')}
             >
               {({ isActive }) => (
                 <>
@@ -145,37 +151,19 @@ export default function AdminLayout() {
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur-xl md:px-8">
           <button onClick={() => setOpen(true)} className="rounded-lg p-2 text-fg lg:hidden" aria-label="Abrir menu"><Menu className="size-5" /></button>
           <div className="flex-1" />
-          <label className="hidden items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-xs text-muted sm:flex">
-            <Eye className="size-3.5" />
-            <span className="hidden md:inline">Simular papel</span>
-            <select
-              value={simulatedRole ?? user.role}
-              onChange={(e) => simulateRole(e.target.value === user.role ? null : (e.target.value as Role))}
-              className="cursor-pointer bg-transparent font-medium text-fg outline-none"
-              aria-label="Simular permissões de outro papel"
-            >
-              {ADMIN_ROLES.map((r) => <option key={r} value={r} className="bg-surface">{ROLE_LABEL[r]}</option>)}
-            </select>
-          </label>
           <ThemeToggle />
           <div className="flex items-center gap-2.5">
             <Avatar name={user.name} hue={user.hue} src={user.avatar} size={32} />
             <div className="hidden text-xs leading-tight md:block">
               <p className="font-medium text-fg">{user.name}</p>
-              <p className="text-muted">{ROLE_LABEL[role!]}{simulatedRole && ' (simulado)'}</p>
+              <p className="text-muted">{ROLE_LABEL[role as Role]}</p>
             </div>
           </div>
         </header>
-        {simulatedRole && (
-          <div className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-xs text-warning md:px-8">
-            Visualizando como <strong>{ROLE_LABEL[simulatedRole]}</strong> — ações sem permissão ficam bloqueadas.{' '}
-            <button onClick={() => simulateRole(null)} className="underline underline-offset-2">Voltar ao meu papel</button>
-          </div>
-        )}
         <main className="mx-auto max-w-[1400px] px-4 py-8 md:px-8 md:py-10">
           <Suspense fallback={<BlackHoleLoader fullscreen={false} />}>
             <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-              <Outlet />
+              {featuresLoading ? <BlackHoleLoader fullscreen={false} /> : allowed ? <Outlet /> : <NoPermission what={`abrir "${page?.label ?? 'esta página'}"`} />}
             </motion.div>
           </Suspense>
         </main>

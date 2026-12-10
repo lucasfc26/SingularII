@@ -1,7 +1,7 @@
 import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
-  Topic, Level, Certificate, Author, Role,
+  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign,
 } from '@/types';
 import { authors as authorSeed } from '@/data/authors';
 import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
@@ -39,10 +39,17 @@ export const db = {
   /** Demo mode only: salted password hashes and one-time e-mail secrets. */
   credentials: createCollection<{ id: string; salt: string; hash: string }>('credentials', []),
   authTokens: createCollection<DemoToken>('authTokens', []),
+  /** Demo mode only — in API mode these go through dedicated endpoints (services/platform.ts). */
+  comments: createCollection<StoredComment>('comments', []),
+  campaigns: createCollection<NewsletterCampaign>('campaigns', []),
+  roleFeatures: createCollection<{ id: Role; features: string[] }>('roleFeatures', []),
+  dailyViews: createCollection<{ id: string; day: string; kind: string; targetId: string; count: number }>('dailyViews', []),
   settings: createCollection<PlatformSettings>('settings', [
     {
       id: 'settings', name: 'SingularII', tagline: 'Observatório digital de divulgação científica',
-      contactEmail: 'contato@singularii.ciencia', defaultTheme: 'dark', registrationsEnabled: true,
+      contactEmail: 'contato@singularii.ciencia', editorialEmail: 'pautas@singularii.ciencia', eventsEmail: 'eventos@singularii.ciencia',
+      pressEmail: 'contato@singularii.ciencia', privacyEmail: 'privacidade@singularii.ciencia', maintenanceMessage: '',
+      defaultTheme: 'dark', registrationsEnabled: true,
       newsletterEnabled: true, commentsEnabled: false, maintenanceMode: false,
     },
   ]),
@@ -739,10 +746,24 @@ function uniqueSlug(source: string, others: Author[]) {
 /* ---------------- Newsletter ---------------- */
 export const newsletterService = {
   async subscribe(email: string) {
-    if (API_MODE) return request<Subscriber>('/newsletter', { method: 'POST', body: { email } });
-    const all = await db.subscribers.list();
-    if (all.some((s) => s.email === email.toLowerCase())) throw new ApiError('Este e-mail já está inscrito na newsletter.', 409);
-    return db.subscribers.create({ id: uid('sub'), email: email.toLowerCase(), createdAt: new Date().toISOString() });
+    if (API_MODE) return request<Subscriber & { message?: string; preview?: MailPreview }>('/newsletter', { method: 'POST', body: { email } });
+    const settings = await db.settings.get('settings');
+    if (!settings.newsletterEnabled) throw new ApiError('A newsletter está temporariamente desativada.', 403);
+    const norm = email.trim().toLowerCase();
+    const existing = (await db.subscribers.list()).find((s) => s.email === norm);
+    if (existing && !existing.unsubscribedAt) throw new ApiError('Este e-mail já está inscrito na newsletter.', 409);
+    const sub = existing
+      ? await db.subscribers.update(existing.id, { unsubscribedAt: undefined, createdAt: new Date().toISOString() })
+      : await db.subscribers.create({ id: uid('sub'), email: norm, createdAt: new Date().toISOString(), unsubscribeToken: uid('unsub') });
+    const link = `${window.location.origin}/newsletter/cancelar?token=${sub.unsubscribeToken}`;
+    return { ...sub, preview: { to: norm, subject: `Inscrição confirmada na newsletter do ${settings.name}`, text: `Sua inscrição está confirmada.\n\nPara cancelar a inscrição: ${link}` } };
+  },
+  async unsubscribe(token: string) {
+    if (API_MODE) return request<{ ok: true; email: string }>('/newsletter/unsubscribe', { method: 'POST', body: { token } });
+    const sub = (await db.subscribers.list()).find((s) => s.unsubscribeToken === token);
+    if (!sub) throw new ApiError('Link de cancelamento inválido ou expirado.', 404);
+    if (!sub.unsubscribedAt) await db.subscribers.update(sub.id, { unsubscribedAt: new Date().toISOString() });
+    return { ok: true as const, email: sub.email };
   },
 };
 
@@ -859,46 +880,3 @@ export async function searchAll(q: string): Promise<SearchHit[]> {
     ...m.slice(0, 5).map((x) => ({ kind: 'mídia' as const, title: x.fileName ?? x.title, subtitle: x.sources?.length ? `Em: ${x.sources.map((s) => s.title).join(' · ')}` : x.description, to: `/downloads?item=${encodeURIComponent(x.id)}`, image: x.thumb || undefined })),
   ];
 }
-
-/* ---------------- Dashboard ---------------- */
-export const statsService = {
-  async dashboard() {
-    const [arts, nws, evs, usr, regs, med] = await Promise.all([
-      // users/registrations need extra permissions in API mode: degrade gracefully
-      db.articles.list(), db.news.list(), db.events.list(), db.users.list().catch(() => [] as User[]), db.registrations.list().catch(() => [] as Registration[]), db.media.list(),
-    ]);
-    const views = [...arts, ...nws].reduce((s, x) => s + x.views, 0);
-    const months = Array.from({ length: 12 }, (_, i) => {
-      const d = new Date();
-      d.setMonth(d.getMonth() - (11 - i));
-      return d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-    });
-    // deterministic growth curves for charts
-    const growth = months.map((m, i) => ({ label: m, views: Math.round(62000 + i * 9800 + Math.sin(i * 1.3) * 7000), users: Math.round(820 + i * 140 + Math.cos(i) * 60) }));
-    return {
-      totals: {
-        articles: arts.length,
-        news: nws.length,
-        events: evs.length,
-        users: usr.length + 12480,
-        registrations: evs.reduce((s, e) => s + e.registeredCount, 0),
-        views,
-        media: med.length,
-      },
-      growth,
-      registrationsByEvent: evs
-        .filter((e) => new Date(e.endsAt) >= new Date())
-        .slice(0, 6)
-        .map((e) => ({ label: e.title.split(':')[0]!.slice(0, 22), value: e.registeredCount, capacity: e.capacity })),
-      contentByCategory: categorySeed.map((c) => ({
-        label: c.name, hue: c.hue,
-        value: arts.filter((a) => a.categoryId === c.id).length + nws.filter((n) => n.categoryId === c.id).length,
-      })),
-      recent: [...arts.map((a) => ({ kind: 'Artigo', id: a.id, title: a.title, status: a.status, date: a.updatedAt })),
-        ...nws.map((n) => ({ kind: 'Notícia', id: n.id, title: n.title, status: n.status, date: n.publishedAt }))]
-        .sort(byDate((x) => x.date)).slice(0, 7),
-      upcoming: evs.filter((e) => new Date(e.startsAt) > new Date()).sort(byDate((e) => e.startsAt, 'oldest')).slice(0, 5),
-      recentRegistrations: regs.sort(byDate((r) => r.createdAt)).slice(0, 5),
-    };
-  },
-};

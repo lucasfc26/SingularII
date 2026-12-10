@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
@@ -18,12 +19,17 @@ import { EASE } from '@/animations/variants';
 import { ReadingProgress } from './ArticleDetail';
 import NotFound from './NotFound';
 import { AttachmentList } from '@/components/content/Downloads';
+import { Comments } from '@/components/content/Comments';
+import { viewsService } from '@/services/platform';
 
 export default function NewsDetail() {
   const { getProfile } = useProfiles();
   const { slug = '' } = useParams();
   const { data: item, loading, error, refetch } = useQuery(() => newsService.getBySlug(slug), [slug]);
   const related = useQuery(() => (item ? newsService.related(item) : Promise.resolve([])), [item?.id]);
+  useEffect(() => {
+    if (item) viewsService.track('news', item.id);
+  }, [item?.id]);
   useDocumentTitle(item?.title);
 
   if (loading) return <ArticleSkeleton />;
@@ -75,6 +81,7 @@ export default function NewsDetail() {
           </span>
           <ExternalLink className="size-5 text-muted" />
         </a>
+        <Comments type="news" id={item.id} />
       </div>
       {related.data && related.data.length > 0 && (
         <section className="shell mt-24" aria-labelledby="mais">

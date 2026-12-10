@@ -1,5 +1,10 @@
 import type { Role } from '@/types';
 
+/**
+ * Panel features. In API mode the server sends the features of the signed-in
+ * person (tables Feature/RoleFeature); this catalog is the same default set,
+ * used by the demo (localStorage) mode and as labels.
+ */
 export type Permission =
   | 'dashboard:view'
   | 'content:create'
@@ -18,7 +23,25 @@ export type Permission =
   | 'home:manage'
   | 'topics:manage'
   | 'levels:manage'
-  | 'certificates:manage';
+  | 'certificates:manage'
+  | 'comments:moderate'
+  | 'newsletter:send';
+
+export type PageKey =
+  | 'page:dashboard' | 'page:articles' | 'page:news' | 'page:events' | 'page:downloads' | 'page:supporters' | 'page:profiles'
+  | 'page:comments' | 'page:newsletter' | 'page:home' | 'page:topics' | 'page:levels' | 'page:users' | 'page:admins' | 'page:settings';
+
+export type FeatureKey = Permission | PageKey;
+
+export interface FeatureDef {
+  key: FeatureKey;
+  kind: 'page' | 'action';
+  label: string;
+  group: string;
+  path?: string;
+  icon?: string;
+  roles: Role[];
+}
 
 export const ROLE_LABEL: Record<Role, string> = {
   superadmin: 'Superadministrador',
@@ -29,52 +52,65 @@ export const ROLE_LABEL: Record<Role, string> = {
 };
 
 export const ADMIN_ROLES: Role[] = ['superadmin', 'admin', 'editor', 'colaborador'];
+const STAFF = ADMIN_ROLES;
+const ADMINS: Role[] = ['superadmin', 'admin'];
+const EDITORS: Role[] = ['superadmin', 'admin', 'editor'];
 
-export const PERMISSION_LABEL: Record<Permission, string> = {
-  'dashboard:view': 'Ver painel',
-  'content:create': 'Criar conteúdos',
-  'content:edit': 'Editar conteúdos',
-  'content:publish': 'Publicar e agendar',
-  'content:delete': 'Excluir conteúdos',
-  'taxonomy:manage': 'Gerenciar categorias e tags',
-  'events:manage': 'Gerenciar eventos',
-  'events:delete': 'Excluir eventos',
-  'media:upload': 'Enviar mídia',
-  'media:delete': 'Excluir mídia',
-  'users:view': 'Ver usuários',
-  'users:manage': 'Gerenciar usuários',
-  'admins:manage': 'Gerenciar administradores',
-  'settings:manage': 'Configurações da plataforma',
-  'home:manage': 'Definir o carrossel da página inicial',
-  'topics:manage': 'Gerenciar temas da exploração temática',
-  'levels:manage': 'Gerenciar níveis de dificuldade',
-  'certificates:manage': 'Liberar e emitir certificados',
-};
+/** Same catalog as server/src/lib/permissions.ts (sidebar order). */
+export const FEATURES: FeatureDef[] = [
+  { key: 'page:dashboard', kind: 'page', label: 'Dashboard', group: 'Páginas', path: '/admin', icon: 'dashboard', roles: STAFF },
+  { key: 'page:articles', kind: 'page', label: 'Artigos', group: 'Páginas', path: '/admin/artigos', icon: 'articles', roles: STAFF },
+  { key: 'page:news', kind: 'page', label: 'Notícias', group: 'Páginas', path: '/admin/noticias', icon: 'news', roles: STAFF },
+  { key: 'page:events', kind: 'page', label: 'Eventos', group: 'Páginas', path: '/admin/eventos', icon: 'events', roles: EDITORS },
+  { key: 'page:downloads', kind: 'page', label: 'Downloads', group: 'Páginas', path: '/admin/downloads', icon: 'downloads', roles: STAFF },
+  { key: 'page:supporters', kind: 'page', label: 'Apoiadores', group: 'Páginas', path: '/admin/apoiadores', icon: 'supporters', roles: EDITORS },
+  { key: 'page:profiles', kind: 'page', label: 'Autores e palestrantes', group: 'Páginas', path: '/admin/perfis', icon: 'profiles', roles: STAFF },
+  { key: 'page:comments', kind: 'page', label: 'Comentários', group: 'Páginas', path: '/admin/comentarios', icon: 'comments', roles: EDITORS },
+  { key: 'page:newsletter', kind: 'page', label: 'Newsletter', group: 'Páginas', path: '/admin/newsletter', icon: 'newsletter', roles: ADMINS },
+  { key: 'page:home', kind: 'page', label: 'Página inicial', group: 'Páginas', path: '/admin/pagina-inicial', icon: 'home', roles: ADMINS },
+  { key: 'page:topics', kind: 'page', label: 'Temas', group: 'Páginas', path: '/admin/temas', icon: 'topics', roles: ADMINS },
+  { key: 'page:levels', kind: 'page', label: 'Níveis', group: 'Páginas', path: '/admin/niveis', icon: 'levels', roles: ADMINS },
+  { key: 'page:users', kind: 'page', label: 'Usuários', group: 'Páginas', path: '/admin/usuarios', icon: 'users', roles: EDITORS },
+  { key: 'page:admins', kind: 'page', label: 'Equipe e permissões', group: 'Páginas', path: '/admin/administradores', icon: 'admins', roles: ['superadmin'] },
+  { key: 'page:settings', kind: 'page', label: 'Configurações', group: 'Páginas', path: '/admin/configuracoes', icon: 'settings', roles: ADMINS },
+  { key: 'dashboard:view', kind: 'action', label: 'Ver estatísticas do painel', group: 'Painel', roles: STAFF },
+  { key: 'content:create', kind: 'action', label: 'Criar conteúdos', group: 'Conteúdo', roles: STAFF },
+  { key: 'content:edit', kind: 'action', label: 'Editar conteúdos', group: 'Conteúdo', roles: STAFF },
+  { key: 'content:publish', kind: 'action', label: 'Publicar e agendar', group: 'Conteúdo', roles: EDITORS },
+  { key: 'content:delete', kind: 'action', label: 'Excluir conteúdos', group: 'Conteúdo', roles: EDITORS },
+  { key: 'taxonomy:manage', kind: 'action', label: 'Gerenciar categorias', group: 'Conteúdo', roles: EDITORS },
+  { key: 'comments:moderate', kind: 'action', label: 'Moderar comentários', group: 'Conteúdo', roles: EDITORS },
+  { key: 'events:manage', kind: 'action', label: 'Gerenciar eventos', group: 'Eventos', roles: EDITORS },
+  { key: 'events:delete', kind: 'action', label: 'Excluir eventos', group: 'Eventos', roles: ADMINS },
+  { key: 'certificates:manage', kind: 'action', label: 'Liberar e emitir certificados', group: 'Eventos', roles: EDITORS },
+  { key: 'media:upload', kind: 'action', label: 'Enviar arquivos e mídia', group: 'Downloads', roles: STAFF },
+  { key: 'media:delete', kind: 'action', label: 'Excluir arquivos e mídia', group: 'Downloads', roles: EDITORS },
+  { key: 'users:view', kind: 'action', label: 'Ver usuários', group: 'Pessoas', roles: EDITORS },
+  { key: 'users:manage', kind: 'action', label: 'Gerenciar usuários', group: 'Pessoas', roles: ADMINS },
+  { key: 'admins:manage', kind: 'action', label: 'Gerenciar equipe e permissões', group: 'Pessoas', roles: ['superadmin'] },
+  { key: 'newsletter:send', kind: 'action', label: 'Enviar newsletter', group: 'Plataforma', roles: ADMINS },
+  { key: 'home:manage', kind: 'action', label: 'Definir o carrossel da página inicial', group: 'Plataforma', roles: ADMINS },
+  { key: 'topics:manage', kind: 'action', label: 'Gerenciar temas', group: 'Plataforma', roles: ADMINS },
+  { key: 'levels:manage', kind: 'action', label: 'Gerenciar níveis', group: 'Plataforma', roles: ADMINS },
+  { key: 'settings:manage', kind: 'action', label: 'Configurações da plataforma', group: 'Plataforma', roles: ADMINS },
+];
 
-const ALL = Object.keys(PERMISSION_LABEL) as Permission[];
+export const ALL_FEATURES = FEATURES.map((f) => f.key);
 
-export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
-  superadmin: ALL,
-  admin: ALL.filter((p) => p !== 'admins:manage'),
-  editor: [
-    'dashboard:view',
-    'content:create',
-    'content:edit',
-    'content:publish',
-    'content:delete',
-    'taxonomy:manage',
-    'events:manage',
-    'media:upload',
-    'media:delete',
-    'users:view',
-    'certificates:manage',
-  ],
-  colaborador: ['dashboard:view', 'content:create', 'content:edit', 'media:upload'],
-  leitor: [],
-};
+/** Default features of a role (demo mode, before the server answers). */
+export const defaultFeatures = (role?: Role | null): FeatureKey[] =>
+  !role ? [] : role === 'superadmin' ? ALL_FEATURES : FEATURES.filter((f) => f.roles.includes(role)).map((f) => f.key);
 
-export const can = (role: Role | undefined, permission: Permission) =>
-  !!role && ROLE_PERMISSIONS[role].includes(permission);
+/** Does a set of granted features include this one? */
+export const can = (granted: readonly string[] | undefined, feature: FeatureKey | string) => !!granted?.includes(feature);
+
+/** Panel page that owns a route (longest matching path). */
+export function pageForPath(pathname: string): FeatureDef | undefined {
+  const pages = FEATURES.filter((f) => f.kind === 'page' && f.path);
+  return pages
+    .filter((p) => (p.path === '/admin' ? pathname === '/admin' || pathname === '/admin/' : pathname === p.path || pathname.startsWith(`${p.path}/`)))
+    .sort((a, b) => b.path!.length - a.path!.length)[0];
+}
 
 export const isStaff = (role?: Role) => !!role && ADMIN_ROLES.includes(role);
 
