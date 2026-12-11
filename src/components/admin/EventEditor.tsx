@@ -1,7 +1,7 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Plus, UserPlus, X } from 'lucide-react';
-import type { CommitteeMember, CommitteeRole, EventItem, EventStatus, EventUpdate, ScheduleItem, Speaker, User } from '@/types';
+import type { Block, CommitteeMember, CommitteeRole, EventItem, EventStatus, EventUpdate, ScheduleItem, Speaker, User } from '@/types';
 import { eventsService, supportersService, usersService } from '@/services';
 import { useAuth } from '@/contexts/AuthContext';
 import { COMMITTEE_ROLE_LABEL } from '@/components/content/EventExtras';
@@ -22,6 +22,11 @@ import { Field, Input, Select, Switch, Textarea } from '@/components/ui/Form';
 import { Avatar } from '@/components/ui/Misc';
 import { fromLocalInput, slugify, toLocalInput, uid } from '@/utils/format';
 import { isEmbeddable } from '@/utils/video';
+import { blocksToText, hasBlocks, textToBlocks } from '@/utils/richBlocks';
+import { BlockEditor, createBlock } from './BlockEditor';
+
+/** The block editor starts with an empty paragraph to type in. */
+const withParagraph = (b: Block[]) => (b.length ? b : [createBlock('paragraph')]);
 
 export const blankEvent = (): EventItem => ({
   id: uid('ev'), slug: '', title: '', summary: '', description: '', cover: '', type: 'palestra', modality: 'presencial',
@@ -77,6 +82,17 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
   // index of the speaker row waiting for a new profile (-1 = add a new row)
   const [newProfileFor, setNewProfileFor] = useState<number | null>(null);
   const page = mode === 'page';
+  // short/detailed descriptions are edited as blocks; the plain text is kept in sync (cards, search, e-mails)
+  const summaryBlocks = useMemo(() => draft.summaryBlocks ?? withParagraph(textToBlocks(draft.summary)), [draft.summaryBlocks, draft.summary]);
+  const descriptionBlocks = useMemo(() => draft.descriptionBlocks ?? withParagraph(textToBlocks(draft.description)), [draft.descriptionBlocks, draft.description]);
+  const setSummaryBlocks = useCallback((b: Block[]) => {
+    setDraft((d) => ({ ...d, summaryBlocks: b, summary: blocksToText(b) }));
+    setDirty(true);
+  }, [setDraft, setDirty]);
+  const setDescriptionBlocks = useCallback((b: Block[]) => {
+    setDraft((d) => ({ ...d, descriptionBlocks: b, description: blocksToText(b) }));
+    setDirty(true);
+  }, [setDraft, setDirty]);
 
   useEffect(() => {
     if (!page) return;
@@ -115,6 +131,8 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
     const payload = {
       ...draft,
       slug: draft.slug || slugify(draft.title),
+      summaryBlocks: hasBlocks(draft.summaryBlocks) ? draft.summaryBlocks : undefined,
+      descriptionBlocks: hasBlocks(draft.descriptionBlocks) ? draft.descriptionBlocks : undefined,
       location: draft.modality === 'online' ? undefined : draft.location,
       videos: (draft.videos ?? []).map((v) => v.trim()).filter(Boolean),
       updates: (draft.updates ?? []).map((u) => ({ ...u, title: u.title.trim(), body: u.body?.trim() || undefined, url: u.url?.trim() || undefined, linkLabel: u.linkLabel?.trim() || undefined })),
@@ -149,8 +167,17 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
   const basics = (
     <>
       <Field label="Nome do evento" required error={e('title')}>{(id) => <Input id={id} value={draft.title} onChange={(x) => set('title', x.target.value)} />}</Field>
-      <Field label="Descrição curta" required error={e('summary')}>{(id) => <Textarea id={id} value={draft.summary} onChange={(x) => set('summary', x.target.value)} className="min-h-16" />}</Field>
-      <Field label="Descrição detalhada" hint="Separe parágrafos com uma linha em branco.">{(id) => <Textarea id={id} value={draft.description} onChange={(x) => set('description', x.target.value)} className={page ? 'min-h-48' : 'min-h-32'} />}</Field>
+      <div>
+        <p className="mb-1 text-[13px] font-medium">Descrição curta <span className="text-danger">*</span></p>
+        <p className="mb-2 text-xs text-muted">Aparece no topo da página do evento. Nos cards e na busca vai só o texto.</p>
+        <BlockEditor blocks={summaryBlocks} onChange={setSummaryBlocks} />
+        {e('summary') && <p className="mt-1 text-xs text-danger">{e('summary')}</p>}
+      </div>
+      <div>
+        <p className="mb-1 text-[13px] font-medium">Descrição detalhada</p>
+        <p className="mb-2 text-xs text-muted">Parágrafos, cabeçalhos, listas, imagens… arraste ou use as setas para mudar a ordem.</p>
+        <BlockEditor blocks={descriptionBlocks} onChange={setDescriptionBlocks} />
+      </div>
     </>
   );
   const when = (
@@ -290,6 +317,7 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
   const profileEditor = (
     <ProfileEditor
       open={newProfileFor !== null}
+      kind={{ isSpeaker: true }}
       onClose={() => setNewProfileFor(null)}
       onSaved={(p) => {
         const sp = { profileId: p.id, name: p.name, role: p.role, affiliation: p.affiliation, hue: p.hue };
@@ -412,19 +440,19 @@ const SpeakersEditor = memo(function SpeakersEditor({ value, onChange, showMissi
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-medium">Palestrantes</p>
         <div className="flex gap-2">
-          <Button size="sm" variant="ghost" onClick={() => onNewProfile(-1)} icon={<UserPlus className="size-3.5" />}>Novo perfil</Button>
+          <Button size="sm" variant="ghost" onClick={() => onNewProfile(-1)} icon={<UserPlus className="size-3.5" />}>Novo palestrante</Button>
           <Button size="sm" variant="secondary" onClick={() => onChange([...value, { id: uid('sp'), name: '', role: '', affiliation: '', hue: '#6C8CFF' }])} icon={<Plus className="size-3.5" />}>Adicionar</Button>
         </div>
       </div>
-      <p className="mb-3 text-xs text-muted">Cada palestrante tem um perfil público (foto, biografia e links). Escolha um perfil existente ou crie um novo.</p>
+      <p className="mb-3 text-xs text-muted">Palestrantes são usuários marcados como “Palestrante” em Usuários, com perfil público (foto, biografia e links). Escolha um da lista ou crie um novo.</p>
       {value.length === 0 && <p className="text-xs text-muted">Nenhum palestrante adicionado.</p>}
       <div className="space-y-2">
         {value.map((s, i) => (
           <div key={s.id} className="grid grid-cols-[1fr_1fr_auto_auto] items-center gap-2">
             <Select value={s.profileId ?? ''} onChange={(x) => (x.target.value === '__new' ? onNewProfile(i) : pickProfile(i, x.target.value))} className={`h-8 text-xs ${showMissing && !s.profileId ? 'border-danger' : ''}`} aria-label="Perfil do palestrante">
               <option value="">{s.name ? `Escolha o perfil de ${s.name}…` : 'Escolha o perfil…'}</option>
-              {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}{p.affiliation ? ` — ${p.affiliation}` : ''}</option>)}
-              <option value="__new">+ Criar novo perfil…</option>
+              {profiles.filter((p) => p.isSpeaker || p.id === s.profileId).map((p) => <option key={p.id} value={p.id}>{p.name}{p.affiliation ? ` — ${p.affiliation}` : ''}</option>)}
+              <option value="__new">+ Criar novo palestrante…</option>
             </Select>
             <Input value={s.role} placeholder="Função neste evento (opcional)" onChange={(x) => patch(i, { role: x.target.value })} className="h-8 text-xs" aria-label="Função neste evento" />
             {s.profileId ? <Avatar name={s.name} hue={s.hue} src={getProfile(s.profileId).avatar} size={28} /> : <span className="size-7" />}

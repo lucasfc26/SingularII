@@ -188,3 +188,18 @@ describe('presença pelo Ao Vivo', () => {
     expect(att.body.rows.find((x: { email: string }) => x.email === EMAILS.leitor)).toMatchObject({ attended: true });
   });
 });
+
+describe('descrições do evento em blocos', () => {
+  it('saves the block descriptions; rejects unknown block types; empty clears', async () => {
+    const ev = await liveEvent();
+    const h = await bearer('admin');
+    const blocks = [{ id: 'b1', type: 'heading', level: 2, text: 'Programação' }, { id: 'b2', type: 'paragraph', html: '<strong>Olá</strong>' }];
+    const ok = await api().patch(`/api/events/${ev.id}`).set(h).send({ summaryBlocks: blocks, descriptionBlocks: blocks, summary: 'Programação\n\nOlá' }).expect(200);
+    expect(ok.body.summaryBlocks).toHaveLength(2);
+    expect(ok.body.descriptionBlocks[1]).toMatchObject({ type: 'paragraph' });
+    await api().patch(`/api/events/${ev.id}`).set(h).send({ descriptionBlocks: [{ id: 'x', type: 'script', html: 'x' }] }).expect(400);
+    await api().patch(`/api/events/${ev.id}`).set(h).send({ descriptionBlocks: 'texto' }).expect(400);
+    const cleared = await api().patch(`/api/events/${ev.id}`).set(h).send({ descriptionBlocks: [] }).expect(200);
+    expect(cleared.body.descriptionBlocks).toBeUndefined();
+  });
+});

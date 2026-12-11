@@ -28,11 +28,31 @@ model User {
   hue             String            @default("#6C8CFF")
   avatar          String? // data: URL (resized on the client) or https URL
   emailVerifiedAt DateTime?
+  /// Public profile: /perfil/<handle>#<tag> (handle from the name; tag = 4 hex digits, unique)
+  handle          String?
+  tag             String?           @unique
+  /// Função (e.g. Professora, Estudante de Física)
+  position        String?
+  /// Instituição
+  affiliation     String?
+  /// E-mail shown on the public profile (optional, not the login e-mail)
+  contactEmail    String?
+  /// [{ label, url }]
+  links           Json?
+  /// Categories: shown as author (articles/news) and/or speaker (events) in the editors
+  isAuthor        Boolean           @default(false)
+  isSpeaker       Boolean           @default(false)
+  /// Old address of the author page (/perfis/<slug>), kept so old links still work
+  slug            String?           @unique
+  /// Who created a profile-only account (no password) from the editors
+  createdById     String?
   authTokens      AuthToken[]
   comments        Comment[]
   reactions       CommentReaction[]
   notifications   Notification[]
   liveWatches     LiveWatch[]
+
+  @@index([handle])
 }
 
 /// One-time secrets sent by e-mail: account verification codes and temporary
@@ -49,22 +69,6 @@ model AuthToken {
   createdAt DateTime  @default(now())
 
   @@index([userId, kind])
-}
-
-/// Public profile of a person: article/news authors and event speakers.
-model Author {
-  id          String  @id @default(cuid())
-  slug        String  @unique
-  name        String
-  email       String?
-  role        String  @default("")
-  affiliation String  @default("")
-  bio         String  @default("")
-  hue         String  @default("#6C8CFF")
-  avatar      String?
-  links       Json? // [{ label, url }]
-  userId      String? // linked platform account (optional)
-  createdById String?
 }
 
 model Category {
@@ -164,6 +168,9 @@ model Event {
   title                         String
   summary                       String         @default("")
   description                   String         @default("")
+  /// Short/detailed descriptions written as blocks (headings, lists, images…); summary/description keep the plain text
+  summaryBlocks                 Json?
+  descriptionBlocks             Json?
   cover                         String         @default("")
   type                          String
   modality                      String

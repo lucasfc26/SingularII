@@ -181,7 +181,7 @@ As visualizações são contadas por dia (uma por pessoa e conteúdo a cada 30 m
 - **Esqueci minha senha** (`/esqueci-senha`): envia por e-mail uma senha temporária aleatória, válida por 1 hora, e o link `/redefinir-senha`. Nessa página a pessoa informa a senha temporária e a nova senha duas vezes. A senha antiga continua valendo até a troca. Entrar pela tela de login com a senha temporária leva à redefinição. A resposta é a mesma para e-mails cadastrados ou não.
 - **Administração:** admin e superadmin criam contas, com convite contendo uma senha temporária, alteram nome e e-mail e enviam redefinição de senha. Contas da equipe só são geridas pelo superadmin.
 - **Foto de perfil:** em **Meu perfil**. A imagem é recortada em 256×256 no navegador e guardada no banco (até 400 KB).
-- **Autores e palestrantes** têm perfil público com foto, bio e links, em **Painel → Autores e palestrantes**. Cada palestrante de evento precisa apontar para um perfil.
+- **Autores e palestrantes são usuários** marcados com as categorias “Autor” e “Palestrante” em **Painel → Usuários** (abas Autores/Palestrantes). Quem ainda não tem conta ganha um usuário “só perfil”, sem senha, que pode ser assumido depois por e-mail. Cada palestrante de evento aponta para um usuário.
 
 ### SMTP
 

@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/Form';
 import { relativeTime, formatDate } from '@/utils/format';
 import { cn } from '@/utils/cn';
 import { smoothScrollTo } from '@/utils/scroll';
+import { personTo } from '@/utils/people';
 
 const MAX = 2000;
 
@@ -83,13 +84,15 @@ export function Comments({ type, id, compact, chat }: { type: CommentTarget; id:
 
   const item = (c: CommentItem, threadId: string, reply = false) => (
     <li key={c.id} id={`comentario-${c.id}`} className={cn('flex scroll-mt-28 gap-3 rounded-xl transition-colors duration-700', reply && 'mt-4', c.pinned && !reply && 'border border-warning/40 bg-warning/[0.07] p-3 shadow-[0_0_0_1px_color-mix(in_oklab,var(--warning)_12%,transparent)]')}>
-      <Avatar name={c.user.name} hue={c.user.hue} src={c.user.avatar} size={reply ? 28 : 36} />
+      {personTo(c.user) ? (
+        <Link to={personTo(c.user)!} className="shrink-0 self-start rounded-full" aria-label={`Perfil de ${c.user.name}`}><Avatar name={c.user.name} hue={c.user.hue} src={c.user.avatar} size={reply ? 28 : 36} /></Link>
+      ) : <Avatar name={c.user.name} hue={c.user.hue} src={c.user.avatar} size={reply ? 28 : 36} />}
       <div className="min-w-0 flex-1">
         {c.pinned && !reply && (
           <p className="mb-1 inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-widest text-warning uppercase"><Pin className="size-3 fill-current" /> Fixado pela organização</p>
         )}
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-          <span className="font-medium">{c.user.name}</span>
+          {personTo(c.user) ? <Link to={personTo(c.user)!} className="font-medium hover:text-primary hover:underline">{c.user.name}</Link> : <span className="font-medium">{c.user.name}</span>}
           <time dateTime={c.createdAt} title={formatDate(c.createdAt)} className="font-mono text-[11px] text-muted">{relativeTime(c.createdAt)}</time>
           {c.editedAt && <span className="font-mono text-[11px] text-muted italic" title={`Editado ${relativeTime(c.editedAt)}`}>(editado)</span>}
         </p>

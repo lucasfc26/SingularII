@@ -9,10 +9,12 @@ import { can, featuresOf, isRole } from '../lib/permissions.js';
 import { clean, pickFields } from '../lib/serialize.js';
 import { temporaryPassword } from '../lib/secrets.js';
 import { rateLimit } from '../lib/rateLimit.js';
+import { hasRealEmail, personHandle, profileUsage, syncSpeakerCopies, withProfileIds } from '../lib/people.js';
 import { activeToken, assertAvatar, assertPassword, consume, normalizeEmail, sendPasswordReset, sendVerification } from '../lib/accounts.js';
 
-const publicUser = ({ passwordHash: _p, ...u }: Record<string, unknown>) => clean(u);
-const SELF_FIELDS = ['name', 'location', 'bio', 'interests', 'newsletter', 'hue', 'avatar'];
+/** Never the password hash; profile-only accounts (authors/speakers without sign-in) are flagged. */
+const publicUser = ({ passwordHash, ...u }: Record<string, unknown>) => clean({ ...u, ...(!passwordHash && { profileOnly: true }) });
+const SELF_FIELDS = ['name', 'location', 'bio', 'interests', 'newsletter', 'hue', 'avatar', 'position', 'affiliation', 'contactEmail', 'links'];
 const email = z.string().trim().email().max(254).transform(normalizeEmail);
 /** The signed-in person: profile plus the panel features their role grants (from the database). */
 const selfUser = (u: Record<string, unknown>) => ({ ...publicUser(u), permissions: featuresOf(String(u.role)) });
@@ -53,9 +55,10 @@ authRouter.post('/register', rateLimit(10), ah(async (req, res) => {
   }).parse(req.body);
   assertPassword(input.password, input.passwordConfirm);
   if (await prisma.user.findUnique({ where: { email: input.email } })) throw new HttpError(409, 'Já existe uma conta com este e-mail.');
-  const user = await prisma.user.create({
-    data: { name: input.name, email: input.email, passwordHash: await bcrypt.hash(input.password, 10), role: 'leitor', status: 'active', interests: input.interests, newsletter: input.newsletter },
-  });
+  const passwordHash = await bcrypt.hash(input.password, 10);
+  const user = await withProfileIds(input.name, (ids) => prisma.user.create({
+    data: { name: input.name, email: input.email, passwordHash, role: 'leitor', status: 'active', interests: input.interests, newsletter: input.newsletter, ...ids },
+  }));
   const mailPreview = await sendVerification(user, { cooldown: false });
   if (env.emailVerificationRequired) {
     return res.status(201).json({ verificationRequired: true, email: user.email, preview: mailPreview });
@@ -85,7 +88,7 @@ authRouter.post('/forgot-password', rateLimit(10), ah(async (req, res) => {
   const body = z.object({ email }).parse(req.body);
   const user = await prisma.user.findUnique({ where: { email: body.email } });
   let mailPreview;
-  if (user && user.status !== 'suspended') {
+  if (user && user.status !== 'suspended' && hasRealEmail(user.email)) {
     try {
       mailPreview = await sendPasswordReset(user);
     } catch (e) {
@@ -130,6 +133,66 @@ authRouter.post('/change-password', rateLimit(20), ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/** Logged-in: change own login e-mail (needs the password). The new address must be confirmed again. */
+authRouter.post('/change-email', rateLimit(10), ah(async (req, res) => {
+  const me = requireAuth(req);
+  const body = z.object({ password: z.string().min(1, 'Informe sua senha.'), email }).parse(req.body);
+  const user = await prisma.user.findUnique({ where: { id: me.id } });
+  if (!user) throw notFound();
+  if (!(await bcrypt.compare(body.password, user.passwordHash))) throw new HttpError(400, 'Senha incorreta.', 'WRONG_PASSWORD');
+  if (body.email === user.email) throw new HttpError(400, 'Este já é o seu e-mail.');
+  if (await prisma.user.findUnique({ where: { email: body.email } })) throw new HttpError(409, 'Já existe uma conta com este e-mail.');
+  const updated = await prisma.user.update({ where: { id: user.id }, data: { email: body.email, emailVerifiedAt: null } });
+  // old codes were sent to the old address
+  await prisma.authToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } });
+  const mailPreview = await sendVerification(updated, { cooldown: false });
+  res.json({ user: selfUser(updated), verificationRequired: env.emailVerificationRequired, preview: mailPreview });
+}));
+
+/** Logged-in: delete own account (needs the password). */
+authRouter.post('/delete-account', rateLimit(10), ah(async (req, res) => {
+  const me = requireAuth(req);
+  const body = z.object({ password: z.string().min(1, 'Informe sua senha.') }).parse(req.body);
+  const user = await prisma.user.findUnique({ where: { id: me.id } });
+  if (!user) throw notFound();
+  if (!(await bcrypt.compare(body.password, user.passwordHash))) throw new HttpError(400, 'Senha incorreta.', 'WRONG_PASSWORD');
+  if (user.role === 'superadmin' && (await prisma.user.count({ where: { role: 'superadmin', status: { not: 'suspended' } } })) <= 1) {
+    throw new HttpError(409, 'Você é o único superadministrador. Passe o papel para outra pessoa antes de excluir sua conta.');
+  }
+  await assertNotInUse(user.id, 'Sua conta');
+  await prisma.user.delete({ where: { id: user.id } });
+  res.status(204).end();
+}));
+
+/** Accounts used as author/speaker keep the content's credits: they can't be deleted while in use. */
+async function assertNotInUse(id: string, who: string) {
+  const u = await profileUsage(prisma, id);
+  if (!u.total) return;
+  const parts = [u.articles && `${u.articles} artigo(s)`, u.news && `${u.news} notícia(s)`, u.talks && `${u.talks} evento(s) como palestrante`].filter(Boolean).join(', ');
+  throw new HttpError(409, `${who} aparece como autor(a)/palestrante em ${parts}. Peça à equipe para trocar o autor/palestrante antes de excluir.`, 'PROFILE_IN_USE');
+}
+
+/** Public profile fields typed by the person: sizes, a real e-mail, http(s) links, a color. */
+function checkProfileFields(data: Record<string, unknown>) {
+  for (const [k, max] of [['position', 80], ['affiliation', 120], ['location', 80], ['bio', 1200]] as const) {
+    if (!(k in data) || data[k] == null) continue;
+    if (typeof data[k] !== 'string' || (data[k] as string).length > max) throw new HttpError(400, `Use até ${max} caracteres.`);
+    data[k] = (data[k] as string).trim() || null;
+  }
+  if ('contactEmail' in data && !data.contactEmail) data.contactEmail = null;
+  if ('contactEmail' in data && data.contactEmail) {
+    const e = z.string().trim().email().max(254).safeParse(data.contactEmail);
+    if (!e.success) throw new HttpError(400, 'Informe um e-mail de contato válido.');
+    data.contactEmail = e.data.toLowerCase();
+  }
+  if ('hue' in data && !(typeof data.hue === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(data.hue))) throw new HttpError(400, 'Cor inválida.');
+  if ('links' in data && data.links != null) {
+    const links = z.array(z.object({ label: z.string().trim().min(1, 'Dê um nome a cada link.').max(60), url: z.string().trim().url('Link inválido.').refine((u) => /^https?:\/\//i.test(u), 'Use links http(s).') })).max(8, 'Use até 8 links.').safeParse(data.links);
+    if (!links.success) throw new HttpError(400, links.error.issues[0]?.message ?? 'Links inválidos.');
+    data.links = links.data;
+  }
+}
+
 /* ------------------------------------------------------------ users */
 export const usersRouter = Router();
 
@@ -172,19 +235,21 @@ usersRouter.post('/', ah(async (req, res) => {
   if (body.password !== undefined) assertPassword(body.password);
   assertAvatar((req.body as Record<string, unknown>).avatar);
   if (await prisma.user.findUnique({ where: { email: body.email } })) throw new HttpError(409, 'Já existe uma conta com este e-mail.');
-  const data = pickFields('User', body, ['passwordHash', 'id', 'emailVerifiedAt', 'createdAt', 'lastSeenAt']);
-  const user = await prisma.user.create({
+  const data = pickFields('User', body, ['passwordHash', 'id', 'emailVerifiedAt', 'createdAt', 'lastSeenAt', 'handle', 'tag', 'slug', 'createdById']);
+  const passwordHash = await bcrypt.hash(body.password ?? temporaryPassword(24), 10);
+  const user = await withProfileIds(body.name, (ids) => prisma.user.create({
     data: {
       ...(data as object),
+      ...ids,
       name: body.name,
       email: body.email,
       role: body.role,
       status: body.password ? 'active' : 'pending',
-      passwordHash: await bcrypt.hash(body.password ?? temporaryPassword(24), 10),
+      passwordHash,
       // the admin vouches for the address it typed
       emailVerifiedAt: new Date(),
     } as never,
-  });
+  }));
   const mailPreview = !body.password && body.sendInvite ? await sendPasswordReset(user, { invited: true, cooldown: false }) : undefined;
   res.status(201).json({ ...publicUser(user), preview: mailPreview });
 }));
@@ -196,6 +261,7 @@ usersRouter.post('/:id/send-password-reset', ah(async (req, res) => {
   if (!target) throw notFound();
   if (target.id !== me.id) assertCanManageUser(me.role, target);
   if (target.status === 'suspended') throw new HttpError(409, 'Reative a conta antes de enviar a redefinição.');
+  if (!hasRealEmail(target.email)) throw new HttpError(409, 'Este perfil ainda não tem e-mail. Cadastre o e-mail da pessoa antes de enviar o convite.');
   // an administrator asking explicitly is not throttled by the 60 s cooldown
   const mailPreview = await sendPasswordReset(target, { invited: target.status === 'pending', cooldown: false });
   res.json({ ok: true, message: `Enviamos uma senha temporária para ${target.email}.`, preview: mailPreview });
@@ -212,10 +278,13 @@ usersRouter.patch('/:id', ah(async (req, res) => {
   // the photo is the exception: administrators change it on any account but a superadmin's
   const photoOnly = Object.keys(raw).every((k) => k === 'avatar');
   if (!self && !(photoOnly && target.role !== 'superadmin')) assertCanManageUser(me.role, target);
-  const data = pickFields('User', raw, ['passwordHash', 'id', 'createdAt', 'emailVerifiedAt', 'lastSeenAt']);
+  const data = pickFields('User', raw, ['passwordHash', 'id', 'createdAt', 'emailVerifiedAt', 'lastSeenAt', 'handle', 'tag', 'slug', 'createdById']);
   if (!manager) for (const k of Object.keys(data)) if (!SELF_FIELDS.includes(k)) delete data[k];
   if ('avatar' in data) assertAvatar(data.avatar);
   if ('name' in data && (typeof data.name !== 'string' || data.name.trim().length < 2)) throw new HttpError(400, 'Informe um nome com ao menos 2 caracteres.');
+  // the link follows the name (the tag stays, so old links keep working)
+  if (typeof data.name === 'string') data.handle = personHandle(data.name);
+  checkProfileFields(data);
   if ('email' in data) {
     const next = email.safeParse(data.email);
     if (!next.success) throw new HttpError(400, 'Informe um e-mail válido.');
@@ -232,6 +301,7 @@ usersRouter.patch('/:id', ah(async (req, res) => {
   }
   if (typeof raw.password === 'string') throw new HttpError(400, 'Para trocar a senha use "Alterar senha" ou envie uma redefinição por e-mail.');
   const user = await prisma.user.update({ where: { id: target.id }, data });
+  if (user.name !== target.name || user.hue !== target.hue) await syncSpeakerCopies(prisma, user);
   res.json(self ? selfUser(user) : publicUser(user));
 }));
 
@@ -241,6 +311,7 @@ usersRouter.delete('/:id', ah(async (req, res) => {
   const target = await prisma.user.findUnique({ where: { id: req.params.id } });
   if (!target) throw notFound();
   assertCanManageUser(me.role, target);
+  await assertNotInUse(target.id, 'Esta conta');
   await prisma.user.delete({ where: { id: target.id } });
   res.status(204).end();
 }));

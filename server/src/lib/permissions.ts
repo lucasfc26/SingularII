@@ -57,7 +57,6 @@ export const FEATURES: FeatureDef[] = [
   { key: 'page:events', kind: 'page', label: 'Eventos', group: 'Páginas', path: '/admin/eventos', icon: 'events', roles: EDITORS },
   { key: 'page:downloads', kind: 'page', label: 'Downloads', group: 'Páginas', path: '/admin/downloads', icon: 'downloads', roles: STAFF },
   { key: 'page:supporters', kind: 'page', label: 'Apoiadores', group: 'Páginas', path: '/admin/apoiadores', icon: 'supporters', roles: EDITORS },
-  { key: 'page:profiles', kind: 'page', label: 'Autores e palestrantes', group: 'Páginas', path: '/admin/perfis', icon: 'profiles', roles: STAFF },
   { key: 'page:comments', kind: 'page', label: 'Comentários', group: 'Páginas', path: '/admin/comentarios', icon: 'comments', roles: EDITORS },
   { key: 'page:ticker', kind: 'page', label: 'Faixa “Agora”', group: 'Páginas', path: '/admin/faixa-agora', icon: 'ticker', roles: EDITORS },
   { key: 'page:newsletter', kind: 'page', label: 'Newsletter', group: 'Páginas', path: '/admin/newsletter', icon: 'newsletter', roles: ADMINS },

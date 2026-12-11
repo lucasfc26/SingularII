@@ -208,10 +208,10 @@ export function ArticleEditor({ initial, isNew, startTouched = false, startDirty
       <Field label="Slug (URL)" hint={`/artigos/${draft.slug || slugify(draft.title) || '...'}`}>
         {(fid) => <Input id={fid} value={draft.slug} placeholder={slugify(draft.title)} onChange={(e) => set('slug', slugify(e.target.value))} />}
       </Field>
-      <Field label="Autor">
+      <Field label="Autor" hint="Autores são usuários marcados como “Autor” em Usuários.">
         {(fid) => (
           <Select id={fid} value={draft.authorId} onChange={(e) => set('authorId', e.target.value)}>
-            {authors.map((a) => <option key={a.id} value={a.id}>{a.name} — {a.role}</option>)}
+            {authors.filter((a) => a.isAuthor || a.id === draft.authorId).map((a) => <option key={a.id} value={a.id}>{a.name}{a.role ? ` — ${a.role}` : ''}</option>)}
           </Select>
         )}
       </Field>

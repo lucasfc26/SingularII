@@ -23,6 +23,7 @@ const VerifyEmail = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({
 const ForgotPassword = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.ForgotPassword }))));
 const ResetPassword = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.ResetPassword }))));
 const PublicProfile = lazy(retryImport(() => import('@/pages/PublicProfile')));
+const PersonProfile = lazy(retryImport(() => import('@/pages/PersonProfile')));
 const StaticPage = lazy(retryImport(() => import('@/pages/StaticPage')));
 const PrivacyPolicy = lazy(retryImport(() => import('@/pages/legal/PrivacyPolicy')));
 const TermsOfUse = lazy(retryImport(() => import('@/pages/legal/TermsOfUse')));
@@ -45,7 +46,6 @@ const AdminSupporters = lazy(retryImport(() => import('@/pages/admin/AdminSuppor
 const AdminTopics = lazy(retryImport(() => import('@/pages/admin/AdminTopics')));
 const AdminLevels = lazy(retryImport(() => import('@/pages/admin/AdminLevels')));
 const AdminHome = lazy(retryImport(() => import('@/pages/admin/AdminHome')));
-const AdminProfiles = lazy(retryImport(() => import('@/pages/admin/AdminProfiles')));
 const AdminComments = lazy(retryImport(() => import('@/pages/admin/AdminComments')));
 const AdminNewsletter = lazy(retryImport(() => import('@/pages/admin/AdminNewsletter')));
 const AdminTicker = lazy(retryImport(() => import('@/pages/admin/AdminTicker')));
@@ -71,6 +71,7 @@ const router = createBrowserRouter([
       { path: '/downloads', element: <Downloads /> },
       { path: '/multimidia', element: <Navigate to="/downloads" replace /> },
       { path: '/perfil', element: <Profile /> },
+      { path: '/perfil/:handle', element: <PersonProfile /> },
       { path: '/certificados', element: <Certificates /> },
       { path: '/certificados/verificar/:code', element: <CertificateView /> },
       { path: '/certificados/:code', element: <CertificateView /> },
@@ -110,7 +111,7 @@ const router = createBrowserRouter([
       { path: 'multimidia', element: <Navigate to="/admin/downloads" replace /> },
       { path: 'apoiadores', element: <AdminSupporters /> },
       { path: 'pagina-inicial', element: <AdminHome /> },
-      { path: 'perfis', element: <AdminProfiles /> },
+      { path: 'perfis', element: <Navigate to="/admin/usuarios" replace /> },
       { path: 'comentarios', element: <AdminComments /> },
       { path: 'newsletter', element: <AdminNewsletter /> },
       { path: 'faixa-agora', element: <AdminTicker /> },

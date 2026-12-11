@@ -5,13 +5,14 @@ import { env } from './env.js';
 import { prisma } from './db.js';
 import { optionalAuth } from './lib/auth.js';
 import { errorHandler } from './lib/errors.js';
-import { articlesRouter, authorsRouter, categoriesRouter, eventsRouter, mediaRouter, newsRouter, supportersRouter } from './routes/content.js';
+import { articlesRouter, categoriesRouter, eventsRouter, mediaRouter, newsRouter, supportersRouter } from './routes/content.js';
 import { homeRouter, levelsRouter, topicsRouter } from './routes/taxonomy.js';
 import { authRouter, usersRouter } from './routes/users.js';
 import { certificatesRouter, eventActionsRouter, registrationsRouter } from './routes/events.js';
 import { newsletterRouter, settingsRouter, subscribersRouter } from './routes/misc.js';
 import { commentsRouter, featuresRouter, statsRouter, uploadsRouter, viewsRouter } from './routes/platform.js';
 import { liveRouter, notificationsRouter, tickerRouter } from './routes/community.js';
+import { peopleRouter, profilesRouter } from './routes/people.js';
 import { getSettings } from './lib/settings.js';
 import { isStaff } from './lib/permissions.js';
 
@@ -57,6 +58,7 @@ export function createApp() {
   api.use('/views', viewsRouter);
   api.use('/stats', statsRouter);
   api.use('/users', usersRouter);
+  api.use('/people', peopleRouter);
   api.use('/articles', articlesRouter);
   api.use('/news', newsRouter);
   api.use('/events', eventActionsRouter);
@@ -66,7 +68,7 @@ export function createApp() {
   api.use('/media', mediaRouter);
   api.use('/supporters', supportersRouter);
   api.use('/categories', categoriesRouter);
-  api.use('/authors', authorsRouter);
+  api.use('/profiles', profilesRouter);
   api.use('/topics', topicsRouter);
   api.use('/levels', levelsRouter);
   api.use('/home', homeRouter);

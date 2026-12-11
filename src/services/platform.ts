@@ -4,7 +4,7 @@
    dedicated endpoints; demo mode applies the same rules in localStorage.
 ------------------------------------------------------------------- */
 import type { CommentItem, CommentTarget, NewsletterCampaign, ReactionKind, Role, StoredComment } from '@/types';
-import { db, type MailResult } from './index';
+import { db, personRefOf, type MailResult } from './index';
 import { ApiError, API_BASE_URL, API_MODE, request, tokenStore } from './http';
 import { emitChange } from './store';
 import { session } from './session';
@@ -102,7 +102,7 @@ export const commentsService = {
       const rs = reactions.filter((r) => r.commentId === c.id);
       return {
         id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId ?? null, pinned: !!c.pinned, editedAt: c.editedAt ?? null,
-        user: { id: c.userId, name: u?.name ?? 'Conta removida', hue: u?.hue ?? '#6C8CFF', avatar: u?.avatar },
+        user: { id: c.userId, name: u?.name ?? 'Conta removida', hue: u?.hue ?? '#6C8CFF', avatar: u?.avatar, ...(u && { handle: personRefOf(u).handle, tag: personRefOf(u).tag }) },
         canDelete: moderator || c.userId === s.userId,
         canEdit: !!s.userId && c.userId === s.userId,
         reactions: { heart: rs.filter((r) => r.kind === 'heart').length, like: rs.filter((r) => r.kind === 'like').length },
@@ -149,7 +149,7 @@ export const commentsService = {
       });
       emitChange('notifications');
     }
-    return { id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId, user: { id: user.id, name: user.name, hue: user.hue, avatar: user.avatar }, canDelete: true, canEdit: true, pinned: false, reactions: { heart: 0, like: 0 }, mine: [], replies: [] };
+    return { id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId, user: { id: user.id, name: user.name, hue: user.hue, avatar: user.avatar, handle: personRefOf(user).handle, tag: personRefOf(user).tag }, canDelete: true, canEdit: true, pinned: false, reactions: { heart: 0, like: 0 }, mine: [], replies: [] };
   },
   /** The author changes the text; the comment shows "editado" from then on. */
   async edit(commentId: string, body: string): Promise<{ id: string; body: string; editedAt?: string | null }> {

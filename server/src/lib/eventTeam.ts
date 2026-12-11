@@ -1,4 +1,3 @@
-import { prisma } from '../db.js';
 import type { AuthUser } from './auth.js';
 import { canManage } from './permissions.js';
 
@@ -16,7 +15,7 @@ export const committeeUserIds = (event: { committee?: unknown }) => list(event.c
 
 /**
  * The event's team: administrators, editors, whoever created the event, the
- * organizing committee and speakers whose profile is linked to their account.
+ * organizing committee and the speakers (accounts).
  * They run the live room (chat, check-in, certificate QR), pin comments and see
  * who watched online.
  */
@@ -24,7 +23,6 @@ export async function isEventTeam(user: AuthUser | undefined, event: TeamEvent) 
   if (!user) return false;
   if (canManage(user, event) || user.role === 'editor') return true;
   if (committeeUserIds(event).includes(user.id)) return true;
-  const profileIds = list(event.speakers).map((s) => str(s, 'profileId')).filter((x): x is string => !!x);
-  if (!profileIds.length) return false;
-  return !!(await prisma.author.findFirst({ where: { id: { in: profileIds }, userId: user.id }, select: { id: true } }));
+  // speakers are platform accounts: profileId is the account id
+  return list(event.speakers).some((s) => str(s, 'profileId') === user.id);
 }

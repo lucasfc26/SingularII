@@ -7,6 +7,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
 import { getCategory } from '@/data/taxonomy';
 import { useProfiles } from '@/hooks/useTaxonomy';
+import { personTo } from '@/utils/people';
 import { BlockRenderer, headingId } from '@/components/content/BlockRenderer';
 import { ArticleCard } from '@/components/content/Cards';
 import { ShareButtons } from '@/components/content/Share';
@@ -84,7 +85,7 @@ export default function ArticleDetail() {
               <div className="flex items-center gap-3">
                 <Avatar name={author.name} hue={author.hue} src={author.avatar} size={60} />
                 <div>
-                  <p className="text-sm font-medium">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
+                  <p className="text-sm font-medium">{personTo(author) ? <Link to={personTo(author)!} className="hover:text-primary">{author.name}</Link> : author.name}</p>
                   <p className="text-xs text-muted">{author.role} · {author.affiliation}</p>
                 </div>
               </div>
@@ -159,7 +160,7 @@ export default function ArticleDetail() {
             <Avatar name={author.name} hue={author.hue} src={author.avatar} size={96} />
             <div>
               <p className="eyebrow">Sobre o autor</p>
-              <p className="mt-2 font-display text-xl font-semibold">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
+              <p className="mt-2 font-display text-xl font-semibold">{personTo(author) ? <Link to={personTo(author)!} className="hover:text-primary">{author.name}</Link> : author.name}</p>
               <p className="text-sm text-muted">{author.role} · {author.affiliation}</p>
               <p className="mt-3 text-sm leading-relaxed text-fg/85">{author.bio}</p>
             </div>

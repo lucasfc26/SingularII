@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { authService, db } from './index';
+import { authService, db, peopleService, personRefOf, usersService } from './index';
+import { personTo } from '@/utils/people';
 import { commentsService } from './platform';
 import { liveService, notificationsService, tickerService } from './community';
 import { session } from './session';
@@ -348,5 +349,25 @@ describe('presença pelo Ao Vivo', () => {
     expect((await liveService.room(ev.slug)).me?.canConfirm).toBe(true);
     expect((await liveService.checkin(ev.id)).attended).toBe(true);
     expect((await db.registrations.list()).find((x) => x.eventId === ev.id && x.userId === reader.id)).toMatchObject({ status: 'confirmed', attended: true });
+  });
+});
+
+describe('perfis públicos (demo)', () => {
+  it('finds a reader by handle#tag, keeps the tag after a rename and lists namesakes', async () => {
+    const me = await as(READER);
+    const ref = personRefOf(me);
+    expect(ref.tag).toMatch(/^[0-9A-F]{4}$/);
+    expect(personTo(ref)).toBe(`/perfil/${ref.handle}#${ref.tag}`);
+    await usersService.update(me.id, { position: 'Estudante', affiliation: 'UFC', contactEmail: 'contato@exemplo.com', links: [{ label: 'Site', url: 'https://exemplo.com' }] });
+    const found = await peopleService.get(ref.handle!, ref.tag!.toLowerCase());
+    expect("person" in found && found.person).toMatchObject({ name: me.name, position: 'Estudante', affiliation: 'UFC', contactEmail: 'contato@exemplo.com' });
+    expect(JSON.stringify(found)).not.toContain(me.email);
+    await usersService.update(me.id, { name: 'Ána Teste' });
+    const renamed = await peopleService.get(ref.handle!, ref.tag!);
+    expect("person" in renamed && renamed.person).toMatchObject({ handle: 'anateste', tag: ref.tag });
+    await authService.register({ name: 'Ana Teste', email: 'outra@exemplo.com', password: 'cosmos123' } as never);
+    const many = await peopleService.get('anateste');
+    expect("choices" in many && many.choices).toHaveLength(2);
+    await expect(peopleService.get('ninguemaqui')).rejects.toThrow();
   });
 });

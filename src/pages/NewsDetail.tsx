@@ -7,6 +7,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
 import { getCategory } from '@/data/taxonomy';
 import { useProfiles } from '@/hooks/useTaxonomy';
+import { personTo } from '@/utils/people';
 import { BlockRenderer } from '@/components/content/BlockRenderer';
 import { NewsCard } from '@/components/content/Cards';
 import { ShareButtons } from '@/components/content/Share';
@@ -55,7 +56,7 @@ export default function NewsDetail() {
             <div className="flex items-center gap-3">
               <Avatar name={author.name} hue={author.hue} src={author.avatar} size={54} />
               <div className="text-sm">
-                <p className="font-medium">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
+                <p className="font-medium">{personTo(author) ? <Link to={personTo(author)!} className="hover:text-primary">{author.name}</Link> : author.name}</p>
                 <p className="font-mono text-[11px] text-muted">{formatDateLong(item.publishedAt)} · {formatTime(item.publishedAt)} · {item.readingTime} min</p>
               </div>
             </div>

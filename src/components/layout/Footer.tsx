@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ExternalLink, Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Youtube } from 'lucide-react';
+import { ExternalLink, Github, GraduationCap, Instagram, Mail, MapPin, Youtube } from 'lucide-react';
+import { MaselCorpLogo } from './MaselCorpLogo';
 import { INSTITUTION, INSTITUTION_LOGOS } from '@/data/institution';
 import { Logo } from './Logo';
 import { NewsletterForm } from '../home/NewsletterForm';
@@ -8,11 +9,14 @@ import { NAV } from './Header';
 import { useSiteSettings } from '@/contexts/SettingsContext';
 import { openConsentPreferences } from '@/utils/consent';
 
+/** Company that developed the platform. */
+export const DEVELOPER = { name: 'MaselCorp', url: 'https://www.maselcorp.com.br' };
+
 const social = [
-  { label: 'YouTube', href: 'https://www.youtube.com/', icon: Youtube },
-  { label: 'Instagram', href: 'https://www.instagram.com/', icon: Instagram },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/', icon: Linkedin },
-  { label: 'GitHub', href: 'https://github.com/', icon: Github },
+  { label: 'YouTube da Pós-Graduação em Física da UFC', href: 'https://www.youtube.com/@PosgradF%C3%ADsicaUFC', icon: Youtube },
+  { label: 'Instagram', href: 'https://www.instagram.com/universidadeindoaescola', icon: Instagram },
+  { label: DEVELOPER.name, href: DEVELOPER.url, icon: MaselCorpLogo },
+  { label: 'GitHub', href: 'https://github.com/lucasfc26/', icon: Github },
 ];
 
 const institutional = [
@@ -100,8 +104,13 @@ export function Footer() {
         </section>
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} SingularII · Física da UFC e da UECE, {INSTITUTION.city}/{INSTITUTION.state}.
+            © {new Date().getFullYear()} SingularII · {INSTITUTION.city}/{INSTITUTION.state}.
           </p>
+          <a href={DEVELOPER.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 self-start text-fg transition hover:opacity-80 sm:self-auto dark:text-white" title={`Desenvolvido por ${DEVELOPER.name}`}>
+            <span className="text-muted">Desenvolvido por</span>
+            <MaselCorpLogo className="h-6 w-auto" />
+            <span className="font-display text-sm font-semibold tracking-wide">{DEVELOPER.name}</span>
+          </a>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link to="/privacidade" className="transition hover:text-fg">Política de privacidade</Link>
             <Link to="/termos" className="transition hover:text-fg">Termos de uso</Link>

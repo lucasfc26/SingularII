@@ -23,7 +23,7 @@ const Ctx = createContext<TaxonomyCtx | null>(null);
 export function TaxonomyProvider({ children }: { children: ReactNode }) {
   const t = useQuery(() => topicsService.list(), [], ['topics']);
   const l = useQuery(() => levelsService.list(), [], ['levels']);
-  const p = useQuery(() => profilesService.list(), [], ['authors']);
+  const p = useQuery(() => profilesService.list(), [], ['users', 'articles', 'news', 'events']);
   const value = useMemo<TaxonomyCtx>(() => {
     const topics = t.data ?? [];
     const levels = l.data ?? [];

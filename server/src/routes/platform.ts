@@ -102,7 +102,7 @@ async function checkLiveAccess(type: Target, target: { id: string; liveVisibilit
   if (!access.ok) throw new HttpError(403, 'O chat desta transmissão é só para inscritos.', 'LIVE_PRIVATE');
 }
 
-const author = { select: { id: true, name: true, hue: true, avatar: true } } as const;
+const author = { select: { id: true, name: true, hue: true, avatar: true, handle: true, tag: true } } as const;
 const commentLimit = limited(6, 60_000, 'Você está comentando rápido demais. Aguarde um minuto.');
 const reactionLimit = limited(60, 60_000, 'Muitas reações seguidas. Aguarde um minuto.');
 const TARGET_PATH: Record<Target, string> = { article: '/artigos/', news: '/noticias/', event: '/eventos/', live: '/ao-vivo/' };

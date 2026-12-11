@@ -3,6 +3,8 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, CheckCircle2, ClipboardCheck, Copy, Download, ExternalLink, Lock, LogIn, Maximize2, Radio, Timer, Users } from 'lucide-react';
 import { eventsService } from '@/services';
 import { useProfiles } from '@/hooks/useTaxonomy';
+import { hasBlocks } from '@/utils/richBlocks';
+import { BlockRenderer } from '@/components/content/BlockRenderer';
 import { liveService, type MyLiveAttendance } from '@/services/community';
 import { EventSchedule } from '@/components/content/Schedule';
 import { formatDuration, LiveAttendanceList } from '@/components/content/LiveAttendance';
@@ -93,7 +95,7 @@ export default function LiveRoom() {
           <div>
             <h1 className="font-display text-[clamp(1.6rem,3.2vw,2.4rem)] leading-tight font-semibold tracking-tight">{event.title}</h1>
             <p className="mt-2 text-sm text-muted">{formatDate(event.startsAt)} · {formatTime(event.startsAt)}–{formatTime(event.endsAt)} · {event.organizer.name}</p>
-            <p className="mt-4 max-w-3xl text-fg/85">{event.summary}</p>
+            {hasBlocks(event.summaryBlocks) ? <BlockRenderer blocks={event.summaryBlocks} className="prose-summary mt-4 max-w-3xl" /> : <p className="mt-4 max-w-3xl text-fg/85">{event.summary}</p>}
             <Link to={`/eventos/${event.slug}`} className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:underline">Página completa do evento <ExternalLink className="size-3.5" /></Link>
           </div>
 

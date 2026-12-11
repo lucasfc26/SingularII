@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useProfiles } from '@/hooks/useTaxonomy';
+import { personTo } from '@/utils/people';
+import { hasBlocks } from '@/utils/richBlocks';
+import { BlockRenderer } from '@/components/content/BlockRenderer';
 import { useSiteSettings } from '@/contexts/SettingsContext';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronDown, Radio, PlayCircle, CalendarClock, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
@@ -113,7 +116,7 @@ export default function EventDetail() {
               {status === 'open' && days >= 0 && days <= 14 && <Badge tone="accent">{days === 0 ? 'Hoje' : `Faltam ${days} dias`}</Badge>}
             </div>
             <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.2rem,5.4vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.035em]">{event.title}</h1>
-            <p className="mt-5 max-w-2xl text-lg text-muted">{event.summary}</p>
+            {hasBlocks(event.summaryBlocks) ? <BlockRenderer blocks={event.summaryBlocks} className="prose-summary mt-5 max-w-2xl" /> : <p className="mt-5 max-w-2xl text-lg text-muted">{event.summary}</p>}
           </motion.div>
         </div>
       </header>
@@ -124,9 +127,11 @@ export default function EventDetail() {
 
           <section aria-labelledby="sobre">
             <h2 id="sobre" className="mb-5 font-display text-2xl font-semibold">Sobre o evento</h2>
+            {hasBlocks(event.descriptionBlocks) ? <BlockRenderer blocks={event.descriptionBlocks} className="prose-flush" /> : (
             <div className="space-y-4 text-[1.0625rem] leading-relaxed text-fg/85">
               {event.description.split('\n\n').map((para, i) => <p key={i}>{para}</p>)}
             </div>
+            )}
             <div className="mt-6 flex flex-wrap gap-2">
               {event.tags.map((t) => <span key={t} className="rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted">#{t}</span>)}
             </div>
@@ -161,8 +166,8 @@ export default function EventDetail() {
                     </div>
                   </>
                 );
-                return p?.slug ? (
-                  <Link key={s.id} to={`/perfis/${p.slug}`} className="group panel flex items-center gap-4 p-4 transition hover:border-line-strong">{body}</Link>
+                return personTo(p) ? (
+                  <Link key={s.id} to={personTo(p)!} className="group panel flex items-center gap-4 p-4 transition hover:border-line-strong">{body}</Link>
                 ) : (
                   <div key={s.id} className="panel flex items-center gap-4 p-4">{body}</div>
                 );

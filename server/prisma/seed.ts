@@ -11,6 +11,7 @@ import { dirname, resolve } from 'node:path';
 import bcrypt from 'bcryptjs';
 import { PrismaClient, Prisma } from '@prisma/client';
 import { syncFeatures } from '../src/lib/permissions.js';
+import { ensureProfileIds } from '../src/lib/people.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(readFileSync(resolve(here, 'seed-data.json'), 'utf8'));
@@ -42,7 +43,7 @@ async function wipe(prisma: PrismaClient) {
   await prisma.registration.deleteMany();
   await prisma.$transaction([
     prisma.event.deleteMany(), prisma.article.deleteMany(), prisma.news.deleteMany(), prisma.media.deleteMany(),
-    prisma.topic.deleteMany(), prisma.level.deleteMany(), prisma.category.deleteMany(), prisma.author.deleteMany(),
+    prisma.topic.deleteMany(), prisma.level.deleteMany(), prisma.category.deleteMany(),
     prisma.supporter.deleteMany(), prisma.subscriber.deleteMany(), prisma.settings.deleteMany(), prisma.user.deleteMany(),
   ]);
 }
@@ -59,7 +60,10 @@ export async function seed(prisma: PrismaClient, opts: { force?: boolean; quiet?
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   // demo accounts are created already confirmed
   await prisma.user.createMany({ data: data.users.map((u: Row) => ({ ...prep('User', u), email: String(u.email).toLowerCase(), passwordHash, emailVerifiedAt: prep('User', u).createdAt ?? new Date() })) });
-  await prisma.author.createMany({ data: data.authors.map((x: Row) => prep('Author', x)) as never });
+  // authors and speakers of the demo are profile-only accounts (no password)
+  await prisma.user.createMany({ data: authorAccounts() as never });
+  // public profile links: /perfil/<handle>#<tag>
+  await ensureProfileIds(prisma);
   await prisma.category.createMany({ data: data.categories.map((x: Row) => prep('Category', x)) as never });
   await prisma.topic.createMany({ data: data.topics.map((x: Row) => prep('Topic', x)) as never });
   await prisma.level.createMany({ data: data.levels.map((x: Row) => prep('Level', x)) as never });
@@ -81,32 +85,36 @@ export async function seed(prisma: PrismaClient, opts: { force?: boolean; quiet?
   if (!opts.quiet) console.log('[seed] concluído', counts);
 }
 
+/** Demo authors/speakers (seed-data.json "authors") as accounts marked Autor/Palestrante. */
+function authorAccounts() {
+  const writers = new Set([...data.articles, ...data.news].map((x: Row) => String(x.authorId)));
+  const speakers = new Set((data.events as Row[]).flatMap((e) => ((e.speakers ?? []) as Row[]).map((s) => String(s.profileId))));
+  return (data.authors as Row[]).map((a) => ({
+    id: String(a.id),
+    name: String(a.name),
+    email: `perfil-${a.slug}@sem-conta.invalid`,
+    passwordHash: '',
+    role: 'leitor',
+    status: 'active',
+    slug: a.slug,
+    position: a.role || null,
+    affiliation: a.affiliation || null,
+    bio: a.bio || null,
+    hue: a.hue ?? '#6C8CFF',
+    ...(a.avatar ? { avatar: a.avatar } : {}),
+    ...(a.links ? { links: a.links } : {}),
+    isAuthor: writers.has(String(a.id)) || !speakers.has(String(a.id)),
+    isSpeaker: speakers.has(String(a.id)),
+  }));
+}
+
 /**
- * Brings databases seeded by older versions up to date without touching user data:
- * adds the demo profiles that are missing and links event speakers to profiles.
+ * Brings databases seeded by older versions up to date without touching user data.
+ * (Author profiles became accounts in the migration 20261221120000.)
  */
 export async function upgrade(prisma: PrismaClient) {
-  let changes = 0;
-  const existing = new Set((await prisma.author.findMany({ select: { id: true } })).map((a) => a.id));
-  for (const a of data.authors as Row[]) {
-    if (existing.has(String(a.id))) {
-      const r = await prisma.author.updateMany({ where: { id: String(a.id), slug: String(a.id) }, data: { slug: String(a.slug) } });
-      changes += r.count;
-    } else {
-      await prisma.author.create({ data: prep('Author', a) as never });
-      changes++;
-    }
-  }
-  const profiles = await prisma.author.findMany();
-  const byName = new Map(profiles.map((p) => [p.name.toLowerCase(), p]));
-  for (const ev of await prisma.event.findMany({ select: { id: true, speakers: true } })) {
-    const speakers = (ev.speakers ?? []) as Row[];
-    if (!speakers.some((s) => !s.profileId)) continue;
-    const linked = speakers.map((s) => (s.profileId ? s : { ...s, profileId: byName.get(String(s.name).toLowerCase())?.id }));
-    await prisma.event.update({ where: { id: ev.id }, data: { speakers: linked as never } });
-    changes++;
-  }
-  return changes;
+  // accounts created before public profiles existed get their link
+  return ensureProfileIds(prisma);
 }
 
 // CLI: `tsx prisma/seed.ts` (not when imported by the tests)

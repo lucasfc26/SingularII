@@ -3,8 +3,7 @@ import { prisma } from '../db.js';
 import { resource } from '../lib/resource.js';
 import { forbidden, HttpError } from '../lib/errors.js';
 import { can, canManage, isAdmin, isStaff } from '../lib/permissions.js';
-import { isHexColor, liveWhere } from '../lib/domain.js';
-import { assertAvatar } from '../lib/accounts.js';
+import { liveWhere } from '../lib/domain.js';
 import type { AuthUser } from '../lib/auth.js';
 
 /**
@@ -73,6 +72,7 @@ export const eventsRouter = resource({
     if ('committee' in data) await linkCommittee(data);
     if ('updates' in data) data.updates = checkUpdates(data.updates);
     if ('schedule' in data) data.schedule = checkSchedule(data.schedule);
+    for (const k of ['summaryBlocks', 'descriptionBlocks'] as const) if (k in data) data[k] = checkBlocks(data[k]);
     if ('liveAttendancePercent' in data && data.liveAttendancePercent != null) {
       const pct = Number(data.liveAttendancePercent);
       if (!Number.isInteger(pct) || pct < 1 || pct > 100) throw new HttpError(400, 'O percentual de presença deve ser um número inteiro de 1 a 100.');
@@ -118,68 +118,18 @@ export const categoriesRouter = resource({
   perms: { create: 'taxonomy:manage', update: 'taxonomy:manage', remove: 'taxonomy:manage' },
 });
 
-/**
- * Public profiles (authors and speakers). Editors create the profiles they need
- * and manage the ones they created; admins manage all of them.
- */
-export const authorsRouter = resource({
-  model: 'Author',
-  delegate: prisma.author as never,
-  orderBy: { name: 'asc' },
-  perms: { create: 'content:edit', update: 'content:edit', remove: 'content:edit' },
-  owned: true,
-  beforeWrite: async (data, { existing }) => {
-    if ('name' in data || !existing) {
-      if (typeof data.name !== 'string' || data.name.trim().length < 2) throw new HttpError(400, 'Informe o nome do perfil.');
-      data.name = data.name.trim();
-    }
-    if ('email' in data && data.email) {
-      const e = z.string().trim().email().safeParse(data.email);
-      if (!e.success) throw new HttpError(400, 'Informe um e-mail válido.');
-      data.email = e.data.toLowerCase();
-    }
-    if ('avatar' in data) assertAvatar(data.avatar);
-    if ('hue' in data && data.hue && !isHexColor(data.hue)) throw new HttpError(400, 'Cor inválida.');
-    if ('links' in data && data.links != null) {
-      const links = z.array(z.object({ label: z.string().trim().min(1).max(60), url: z.string().trim().url().refine((u) => /^https?:\/\//i.test(u), 'Use links http(s).') })).max(8).safeParse(data.links);
-      if (!links.success) throw new HttpError(400, links.error.issues[0]?.message ?? 'Links inválidos.');
-      data.links = links.data;
-    }
-    if ('userId' in data && data.userId && !(await prisma.user.findUnique({ where: { id: String(data.userId) } }))) throw new HttpError(400, 'Conta vinculada não encontrada.');
-    // readable, unique address: /perfis/helena-vasconcelos
-    if (!existing || 'slug' in data || ('name' in data && !existing.slug)) {
-      const base = slugify(String(data.slug || data.name || existing?.name || 'perfil')) || 'perfil';
-      let slug = base;
-      for (let i = 2; await prisma.author.findFirst({ where: { slug, NOT: existing ? { id: String(existing.id) } : undefined } }); i++) slug = `${base}-${i}`;
-      data.slug = slug;
-    }
-  },
-  beforeRemove: async (row) => {
-    const id = String(row.id);
-    const [a, n, events] = await Promise.all([
-      prisma.article.count({ where: { authorId: id } }),
-      prisma.news.count({ where: { authorId: id } }),
-      prisma.event.findMany({ select: { speakers: true } }),
-    ]);
-    const talks = events.filter((e) => (e.speakers as { profileId?: string }[] | null)?.some((s) => s.profileId === id)).length;
-    if (a + n + talks) throw new HttpError(409, `Este perfil está em uso (${a} artigo(s), ${n} notícia(s), ${talks} evento(s)). Troque o autor/palestrante antes de excluir.`);
-  },
-  // contact e-mail is only shown to the team
-  present: (row, user) => (user && can(user.role, 'content:edit') ? row : { ...row, email: null }),
-});
-
-/** Every speaker must point to a public profile; name/role/affiliation are copied from it. */
+/** Every speaker is a platform account (Usuários); name/role/affiliation are copied from it. */
 async function linkSpeakers(data: Record<string, unknown>) {
   const speakers = (Array.isArray(data.speakers) ? data.speakers : []) as Record<string, unknown>[];
   const missing = speakers.filter((s) => !s.profileId);
-  if (missing.length) throw new HttpError(400, 'Cada palestrante precisa de um perfil. Escolha ou crie o perfil de cada um.');
+  if (missing.length) throw new HttpError(400, 'Cada palestrante precisa de um perfil. Escolha um usuário palestrante ou crie o perfil.');
   const ids = [...new Set(speakers.map((s) => String(s.profileId)))];
-  const profiles = await prisma.author.findMany({ where: { id: { in: ids } } });
+  const profiles = await prisma.user.findMany({ where: { id: { in: ids } } });
   if (profiles.length !== ids.length) throw new HttpError(400, 'Perfil de palestrante não encontrado.');
   const byId = new Map(profiles.map((p) => [p.id, p]));
   data.speakers = speakers.map((s) => {
     const p = byId.get(String(s.profileId))!;
-    return { ...s, id: s.id ?? p.id, profileId: p.id, name: p.name, role: s.role || p.role, affiliation: s.affiliation || p.affiliation, hue: p.hue };
+    return { ...s, id: s.id ?? p.id, profileId: p.id, name: p.name, role: s.role || p.position || '', affiliation: s.affiliation || p.affiliation || '', hue: p.hue };
   });
 }
 
@@ -204,6 +154,18 @@ async function linkCommittee(data: Record<string, unknown>) {
 const httpUrl = z.string().trim().max(500).refine((u) => /^(https?:\/\/|\/)/i.test(u), 'O link deve começar com https:// ou /');
 
 /** News and links posted inside the event. */
+const BLOCK_TYPES = new Set(['heading', 'paragraph', 'list', 'quote', 'image', 'video', 'formula', 'chart', 'callout']);
+/** Event descriptions written in the block editor: known block types, bounded size (HTML is sanitized when shown). */
+function checkBlocks(v: unknown) {
+  if (v == null) return null;
+  if (!Array.isArray(v) || v.length > 200) throw new HttpError(400, 'Descrição inválida.');
+  for (const b of v) {
+    if (!b || typeof b !== 'object' || typeof (b as { id?: unknown }).id !== 'string' || !BLOCK_TYPES.has(String((b as { type?: unknown }).type))) throw new HttpError(400, 'Descrição com bloco inválido.');
+  }
+  if (JSON.stringify(v).length > 2_000_000) throw new HttpError(413, 'A descrição ficou grande demais. Use imagens por link ou menores.');
+  return v.length ? v : null;
+}
+
 function checkUpdates(v: unknown) {
   if (v == null) return v;
   const parsed = z.array(z.object({

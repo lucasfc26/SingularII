@@ -117,7 +117,7 @@ export function NewsEditor({ initial, isNew, startTouched = false, startDirty = 
     <div className="@container">
       <div className="grid gap-4 @md:grid-cols-2">
         <Field label="Categoria">{(id) => <Select id={id} value={draft.categoryId} onChange={(e) => set('categoryId', e.target.value)}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}</Field>
-        <Field label="Autor">{(id) => <Select id={id} value={draft.authorId} onChange={(e) => set('authorId', e.target.value)}>{authors.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>}</Field>
+        <Field label="Autor">{(id) => <Select id={id} value={draft.authorId} onChange={(e) => set('authorId', e.target.value)}>{authors.filter((a) => a.isAuthor || a.id === draft.authorId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>}</Field>
         <Field label="Fonte" required error={err(!draft.source.name.trim(), 'Informe a fonte.')}>{(id) => <Input id={id} value={draft.source.name} placeholder="Ex.: NASA" onChange={(e) => set('source', { ...draft.source, name: e.target.value })} />}</Field>
         <Field label="Link da fonte">{(id) => <Input id={id} type="url" value={draft.source.url} placeholder="https://" onChange={(e) => set('source', { ...draft.source, url: e.target.value })} />}</Field>
       </div>

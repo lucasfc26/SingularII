@@ -8,9 +8,9 @@ import { VideoEmbed } from './VideoEmbed';
 
 export const headingId = (text: string) => slugify(text).slice(0, 60);
 
-export function BlockRenderer({ blocks }: { blocks: Block[] }) {
+export function BlockRenderer({ blocks, className }: { blocks: Block[]; className?: string }) {
   return (
-    <div className="prose-cosmos">
+    <div className={className ? `prose-cosmos ${className}` : 'prose-cosmos'}>
       {blocks.map((b) => {
         switch (b.type) {
           case 'heading':

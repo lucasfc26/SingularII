@@ -1,13 +1,14 @@
 import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
-  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem, StoredLiveWatch, CommitteePerson,
+  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem, StoredLiveWatch, CommitteePerson, PublicPerson, PersonRef,
 } from '@/types';
 import { authors as authorSeed } from '@/data/authors';
 import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
-import { assertPasswordRules, normalizeEmail, slugify } from './rules';
+import { assertPasswordRules, normalizeEmail } from './rules';
 import { supporters as supporterSeed } from '@/data/supporters';
 import { fileFamily } from '@/utils/files';
+import { demoTag, hasRealEmail, personHandle } from '@/utils/people';
 import { articles as articleSeed, news as newsSeed, events as eventSeed } from '@/data/seed';
 import { levels as levelSeed } from '@/data/levels';
 import { media as mediaSeed } from '@/data/media';
@@ -22,12 +23,23 @@ import { sortTopics } from '@/utils/topicLayout';
 import { uid } from '@/utils/format';
 
 /* ---------------- Collections ---------------- */
+/** Demo authors/speakers become accounts without a password, marked Autor/Palestrante (same as the API seed). */
+function authorAccounts(): User[] {
+  const writers = new Set([...articleSeed, ...newsSeed].map((x) => x.authorId));
+  const talkers = new Set(eventSeed.flatMap((e) => e.speakers.map((s) => s.profileId)));
+  const since = new Date(Date.now() - 500 * 86_400_000).toISOString();
+  return authorSeed.map((a) => ({
+    id: a.id, name: a.name, email: `perfil-${a.slug}@sem-conta.invalid`, role: 'leitor', status: 'active', createdAt: since, lastSeenAt: since,
+    interests: [], newsletter: false, hue: a.hue, avatar: a.avatar, bio: a.bio, position: a.role, affiliation: a.affiliation, links: a.links ?? [],
+    slug: a.slug, isAuthor: writers.has(a.id) || !talkers.has(a.id), isSpeaker: talkers.has(a.id), profileOnly: true,
+  }));
+}
 export const db = {
   articles: createCollection<Article>('articles', articleSeed),
   news: createCollection<NewsItem>('news', newsSeed),
   events: createCollection<EventItem>('events', eventSeed),
   media: createCollection<MediaItem>('media', mediaSeed),
-  users: createCollection<User>('users', userSeed),
+  users: createCollection<User>('users', [...userSeed, ...authorAccounts()]),
   registrations: createCollection<Registration>('registrations', regSeed),
   categories: createCollection<Category>('categories', categorySeed),
   subscribers: createCollection<Subscriber>('subscribers', []),
@@ -35,7 +47,6 @@ export const db = {
   topics: createCollection<Topic>('topics', topicSeed),
   levels: createCollection<Level>('levels', levelSeed),
   certificates: createCollection<Certificate>('certificates', []),
-  authors: createCollection<Author>('authors', authorSeed),
   /** Demo mode only: salted password hashes and one-time e-mail secrets. */
   credentials: createCollection<{ id: string; salt: string; hash: string }>('credentials', []),
   authTokens: createCollection<DemoToken>('authTokens', []),
@@ -212,7 +223,7 @@ export const eventsService = {
     const users = await db.users.list();
     return event.committee.flatMap((m) => {
       const u = users.find((x) => x.id === m.userId);
-      return u ? [{ ...m, name: u.name, hue: u.hue, avatar: u.avatar }] : [];
+      return u ? [{ ...m, name: u.name, hue: u.hue, avatar: u.avatar, handle: personRefOf(u).handle, tag: personRefOf(u).tag }] : [];
     });
   },
 
@@ -509,6 +520,7 @@ const demo = {
     else await db.credentials.create(row);
   },
   async checkPassword(userId: string, password: string) {
+    if (db.users.snapshot().find((u) => u.id === userId)?.profileOnly) return false;
     const c = db.credentials.snapshot().find((x) => x.id === userId);
     // demo accounts without a stored password keep the shared demo password
     return c ? c.hash === (await hashSecret(password, c.salt)) : password === DEMO_PASSWORD;
@@ -592,7 +604,9 @@ export const usersService = {
       clean.email = email;
     }
     if (clean.name !== undefined && clean.name.trim().length < 2) throw new ApiError('Informe um nome com ao menos 2 caracteres.', 400);
-    return db.users.update(id, clean);
+    const updated = await db.users.update(id, clean);
+    await syncSpeakerCopies(updated);
+    return updated;
   },
   /** Admin creates an account; without a password the person gets an invite with a temporary password. */
   async create(input: { name: string; email: string; role: Role; sendInvite?: boolean }): Promise<User & MailResult> {
@@ -618,11 +632,25 @@ export const usersService = {
     const target = await db.users.get(id);
     demo.assertCanManageUser(target);
     if (target.status === 'suspended') throw new ApiError('Reative a conta antes de enviar a redefinição.', 409);
+    if (!hasRealEmail(target.email)) throw new ApiError('Este perfil ainda não tem e-mail. Cadastre o e-mail da pessoa antes de enviar o convite.', 409);
     const preview = await demo.sendReset(target, target.status === 'pending', false);
     return { message: `Enviamos uma senha temporária para ${target.email}.`, preview };
   },
-  remove: (id: string) => db.users.remove(id),
+  async remove(id: string) {
+    if (!API_MODE) {
+      demo.assertCanManageUser(await db.users.get(id));
+      await assertNotInUse(id, 'Esta conta');
+    }
+    return db.users.remove(id);
+  },
 };
+
+/** Accounts used as author/speaker keep the content's credits: they can't be deleted while in use (same rule as the API). */
+async function assertNotInUse(id: string, who: string) {
+  const u = await profilesService.usage(id);
+  const parts = [u.articles.length && `${u.articles.length} artigo(s)`, u.news.length && `${u.news.length} notícia(s)`, u.events.length && `${u.events.length} evento(s) como palestrante`].filter(Boolean);
+  if (parts.length) throw new ApiError(`${who} aparece como autor(a)/palestrante em ${parts.join(', ')}. Peça à equipe para trocar o autor/palestrante antes de excluir.`, 409, 'PROFILE_IN_USE');
+}
 
 export const authService = {
   async login(email: string, password: string) {
@@ -679,7 +707,7 @@ export const authService = {
     await delay(400, 700);
     const user = findUserByEmail(email);
     let preview: MailPreview | undefined;
-    if (user && user.status !== 'suspended') {
+    if (user && user.status !== 'suspended' && hasRealEmail(user.email)) {
       try {
         preview = await demo.sendReset(user);
       } catch (e) {
@@ -701,7 +729,7 @@ export const authService = {
     await demo.consume(user.id, 'reset', input.tempPassword);
     await demo.setPassword(user.id, input.newPassword);
     const now = new Date().toISOString();
-    return db.users.update(user.id, { emailVerifiedAt: user.emailVerifiedAt ?? now, status: user.status === 'pending' ? 'active' : user.status, lastSeenAt: now });
+    return db.users.update(user.id, { emailVerifiedAt: user.emailVerifiedAt ?? now, status: user.status === 'pending' ? 'active' : user.status, lastSeenAt: now, profileOnly: undefined });
   },
   async changePassword(input: { currentPassword: string; newPassword: string; newPasswordConfirm: string }) {
     if (API_MODE) {
@@ -714,33 +742,157 @@ export const authService = {
     if (!(await demo.checkPassword(userId, input.currentPassword))) throw new ApiError('A senha atual está incorreta.', 400);
     await demo.setPassword(userId, input.newPassword);
   },
+  /** Change the login e-mail (needs the password); the new address must be confirmed again. */
+  async changeEmail(input: { password: string; email: string }): Promise<{ user: User; verificationRequired: boolean; preview?: MailPreview }> {
+    if (API_MODE) return request('/auth/change-email', { method: 'POST', body: input });
+    const { userId } = session.get();
+    if (!userId) throw new ApiError('Entre na sua conta para continuar.', 401);
+    if (!(await demo.checkPassword(userId, input.password))) throw new ApiError('Senha incorreta.', 400, 'WRONG_PASSWORD');
+    const email = normalizeEmail(input.email);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new ApiError('Informe um e-mail válido.', 400);
+    const me = await db.users.get(userId);
+    if (email === me.email) throw new ApiError('Este já é o seu e-mail.', 400);
+    if (findUserByEmail(email)) throw new ApiError('Já existe uma conta com este e-mail.', 409);
+    for (const t of db.authTokens.snapshot().filter((x) => x.userId === userId && !x.usedAt)) await db.authTokens.update(t.id, { usedAt: new Date().toISOString() });
+    const user = await db.users.update(userId, { email, emailVerifiedAt: undefined });
+    const preview = await demo.sendVerification(user, false);
+    return { user, verificationRequired: false, preview };
+  },
+  /** Delete the signed-in account (needs the password). */
+  async deleteAccount(password: string) {
+    if (API_MODE) {
+      await request('/auth/delete-account', { method: 'POST', body: { password } });
+      tokenStore.set(null);
+      return;
+    }
+    const { userId } = session.get();
+    if (!userId) throw new ApiError('Entre na sua conta para continuar.', 401);
+    if (!(await demo.checkPassword(userId, password))) throw new ApiError('Senha incorreta.', 400, 'WRONG_PASSWORD');
+    const me = await db.users.get(userId);
+    if (me.role === 'superadmin' && db.users.snapshot().filter((u) => u.role === 'superadmin' && u.status !== 'suspended').length <= 1) {
+      throw new ApiError('Você é o único superadministrador. Passe o papel para outra pessoa antes de excluir sua conta.', 409);
+    }
+    await assertNotInUse(userId, 'Sua conta');
+    await db.users.remove(userId);
+    if (db.credentials.snapshot().some((c) => c.id === userId)) await db.credentials.remove(userId);
+  },
   /** Current user from the stored token (API mode). */
   me: () => request<User>('/auth/me'),
   logout: () => tokenStore.set(null),
 };
 
-/* ---------------- Public profiles (authors & speakers) ---------------- */
+/* ---------------- Authors & speakers (accounts marked Autor/Palestrante) ---------------- */
+export type ProfileDraft = Partial<Pick<Author, 'name' | 'role' | 'affiliation' | 'bio' | 'hue' | 'avatar' | 'links' | 'email' | 'isAuthor' | 'isSpeaker'>>;
+
+/** Author/speaker card of an account (what articles, news and events show). */
+export function profileOf(u: User, team = false): Author {
+  const ref = personRefOf(u);
+  return {
+    id: u.id, userId: u.id, name: u.name, handle: ref.handle, tag: ref.tag, slug: u.slug, role: u.position ?? '', affiliation: u.affiliation ?? '', bio: u.bio ?? '',
+    hue: u.hue, avatar: u.avatar, links: u.links ?? [], isAuthor: !!u.isAuthor, isSpeaker: !!u.isSpeaker,
+    ...(team && { profileOnly: !!u.profileOnly, createdById: u.createdById, ...(u.profileOnly && hasRealEmail(u.email) && { email: u.email }) }),
+  };
+}
+const isStaffRole = (role?: Role | null) => !!role && role !== 'leitor';
+
+/** Ids of the accounts used as authors (articles/news) or speakers (events). */
+async function usedProfileIds() {
+  const [a, n, e] = await Promise.all([db.articles.list(), db.news.list(), db.events.list()]);
+  return new Set<string>([...a.map((x) => x.authorId), ...n.map((x) => x.authorId), ...e.flatMap((x) => x.speakers.map((s) => s.profileId).filter((id): id is string => !!id))]);
+}
+
+function profileFields(p: ProfileDraft): Partial<User> {
+  const out: Partial<User> = {};
+  if (p.name !== undefined) {
+    if (p.name.trim().length < 2) throw new ApiError('Informe o nome.', 400);
+    out.name = p.name.trim();
+  }
+  if (p.role !== undefined) out.position = p.role.trim() || undefined;
+  if (p.affiliation !== undefined) out.affiliation = p.affiliation.trim() || undefined;
+  if (p.bio !== undefined) out.bio = p.bio.trim() || undefined;
+  if (p.hue !== undefined) {
+    if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(p.hue)) throw new ApiError('Cor inválida.', 400);
+    out.hue = p.hue;
+  }
+  if (p.avatar !== undefined) out.avatar = p.avatar || undefined;
+  if (p.links !== undefined) {
+    const links = p.links ?? [];
+    if (links.length > 8) throw new ApiError('Use até 8 links.', 400);
+    if (links.some((l) => !l.label.trim() || !/^https?:\/\/\S+\.\S+/i.test(l.url.trim()))) throw new ApiError('Link inválido.', 400);
+    out.links = links.map((l) => ({ label: l.label.trim(), url: l.url.trim() }));
+  }
+  if (p.isAuthor !== undefined) out.isAuthor = p.isAuthor;
+  if (p.isSpeaker !== undefined) out.isSpeaker = p.isSpeaker;
+  return out;
+}
+function demoLoginEmail(raw: string | undefined, exceptId?: string) {
+  if (!raw?.trim()) return undefined;
+  const email = normalizeEmail(raw);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new ApiError('Informe um e-mail válido.', 400);
+  const other = findUserByEmail(email);
+  if (other && other.id !== exceptId) throw new ApiError('Já existe uma conta com este e-mail. Marque essa conta como autor/palestrante em Usuários.', 409, 'EMAIL_IN_USE');
+  return email;
+}
+
 export const profilesService = {
-  list: async () => (await db.authors.list()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
-  get: (id: string) => db.authors.get(id),
-  getBySlug: (slug: string) => db.authors.find((a) => a.slug === slug || a.id === slug),
-  async create(p: Omit<Author, 'id' | 'slug'> & { id?: string; slug?: string }) {
-    if (API_MODE) return db.authors.create(p as Author);
-    const all = await db.authors.list();
-    return db.authors.create(stamp({ ...p, id: p.id ?? uid('a'), slug: uniqueSlug(p.slug || p.name, all) } as Author));
+  /** Accounts marked as author/speaker plus any account already used in content. */
+  async list(): Promise<Author[]> {
+    if (API_MODE) return request<Author[]>('/profiles');
+    const [users, used] = await Promise.all([db.users.list(), usedProfileIds()]);
+    const team = isStaffRole(session.get().role);
+    return users.filter((u) => u.isAuthor || u.isSpeaker || used.has(u.id)).map((u) => profileOf(u, team)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   },
-  async update(id: string, patch: Partial<Author>) {
-    if (API_MODE) return db.authors.update(id, patch);
-    await assertCanManage(() => db.authors.get(id));
-    const all = await db.authors.list();
-    const next = { ...patch };
-    if (patch.slug !== undefined) next.slug = uniqueSlug(patch.slug || patch.name || id, all.filter((a) => a.id !== id));
-    const updated = await db.authors.update(id, next);
-    // keep the copies inside events in sync
-    for (const ev of (await db.events.list()).filter((e) => e.speakers.some((s) => s.profileId === id))) {
-      await db.events.update(ev.id, { speakers: ev.speakers.map((s) => (s.profileId === id ? { ...s, name: updated.name, hue: updated.hue, role: s.role || updated.role, affiliation: s.affiliation || updated.affiliation } : s)) });
+  async get(id: string) {
+    const p = (await profilesService.list()).find((x) => x.id === id);
+    if (!p) throw new ApiError('Perfil não encontrado.', 404);
+    return p;
+  },
+  /** Old author pages (/perfis/<slug>). */
+  async getBySlug(slug: string) {
+    const p = (await profilesService.list()).find((x) => x.slug === slug || x.id === slug);
+    if (!p) throw new ApiError('Perfil não encontrado.', 404);
+    return p;
+  },
+  /** A profile-only account (no password) for someone without an account yet. */
+  async create(p: ProfileDraft & { name: string }): Promise<Author> {
+    if (API_MODE) {
+      const created = await request<Author>('/profiles', { method: 'POST', body: p });
+      emitChange('users');
+      return created;
     }
-    return updated;
+    const me = session.get();
+    if (!isStaffRole(me.role)) throw new ApiError('Você não tem permissão para esta ação.', 403);
+    const fields = profileFields(p);
+    const email = demoLoginEmail(p.email) ?? `perfil-${personHandle(p.name)}-${uid('x').slice(-6)}@sem-conta.invalid`;
+    const now = new Date().toISOString();
+    const user = await db.users.create({
+      id: uid('u'), name: p.name.trim(), email, role: 'leitor', status: 'active', createdAt: now, lastSeenAt: now, interests: [], newsletter: false, hue: '#6C8CFF',
+      ...fields, isAuthor: fields.isAuthor || !fields.isSpeaker, isSpeaker: !!fields.isSpeaker, profileOnly: true, createdById: me.userId ?? undefined,
+    });
+    return profileOf(user, true);
+  },
+  async update(id: string, patch: ProfileDraft): Promise<Author> {
+    if (API_MODE) {
+      const updated = await request<Author>(`/profiles/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch });
+      emitChange('users');
+      emitChange('events');
+      return updated;
+    }
+    const me = session.get();
+    if (!isStaffRole(me.role) && me.userId !== id) throw new ApiError('Você não tem permissão para esta ação.', 403);
+    const target = await db.users.get(id);
+    const allowed = me.userId === id
+      || (target.role === 'superadmin' ? me.role === 'superadmin' : isAdminRole(me.role))
+      || (target.profileOnly && target.createdById === me.userId);
+    if (!allowed) throw new ApiError(target.role === 'superadmin' ? 'Apenas o superadministrador altera este perfil.' : 'Você só pode alterar perfis criados por você. Peça a um administrador.', 403);
+    const next = profileFields(patch);
+    if (target.profileOnly && patch.email) {
+      const email = demoLoginEmail(patch.email, id);
+      if (email) next.email = email;
+    }
+    const updated = await db.users.update(id, next);
+    await syncSpeakerCopies(updated);
+    return profileOf(updated, true);
   },
   /** Public page: published articles/news by the person and events where they speak. */
   async content(id: string) {
@@ -751,27 +903,18 @@ export const profilesService = {
       events: e.filter((x) => x.speakers.some((s) => s.profileId === id)).sort(byDate((x) => x.startsAt)),
     };
   },
-  /** Where a profile is used (blocks deletion). */
+  /** Where an account is used as author/speaker (blocks deleting it). */
   async usage(id: string) {
     const [a, n, e] = await Promise.all([db.articles.list(), db.news.list(), db.events.list()]);
     return { articles: a.filter((x) => x.authorId === id), news: n.filter((x) => x.authorId === id), events: e.filter((x) => x.speakers.some((s) => s.profileId === id)) };
   },
-  async remove(id: string) {
-    if (!API_MODE) {
-      await assertCanManage(() => db.authors.get(id));
-      const u = await profilesService.usage(id);
-      const total = u.articles.length + u.news.length + u.events.length;
-      if (total) throw new ApiError(`Este perfil está em uso (${u.articles.length} artigo(s), ${u.news.length} notícia(s), ${u.events.length} evento(s)). Troque o autor/palestrante antes de excluir.`, 409);
-    }
-    return db.authors.remove(id);
-  },
 };
 
-function uniqueSlug(source: string, others: Author[]) {
-  const base = slugify(source) || 'perfil';
-  let slug = base;
-  for (let i = 2; others.some((a) => a.slug === slug); i++) slug = `${base}-${i}`;
-  return slug;
+/** Events keep a copy of each speaker's name/color: refresh it after a change (demo; the API does the same). */
+async function syncSpeakerCopies(u: Pick<User, 'id' | 'name' | 'hue'>) {
+  for (const ev of (await db.events.list()).filter((e) => e.speakers.some((s) => s.profileId === u.id && (s.name !== u.name || s.hue !== u.hue)))) {
+    await db.events.update(ev.id, { speakers: ev.speakers.map((s) => (s.profileId === u.id ? { ...s, name: u.name, hue: u.hue } : s)) });
+  }
 }
 
 /* ---------------- Newsletter ---------------- */
@@ -911,3 +1054,35 @@ export async function searchAll(q: string): Promise<SearchHit[]> {
     ...m.slice(0, 5).map((x) => ({ kind: 'mídia' as const, title: x.fileName ?? x.title, subtitle: x.sources?.length ? `Em: ${x.sources.map((s) => s.title).join(' · ')}` : x.description, to: `/downloads?item=${encodeURIComponent(x.id)}`, image: x.thumb || undefined })),
   ];
 }
+
+/* ---------------- Public profiles of accounts: /perfil/<handle>#<tag> ---------------- */
+export type PersonLookup = { person: PublicPerson } | { choices: (PersonRef & { name: string; hue: string; avatar?: string; affiliation?: string })[] };
+
+/** Link fields of an account (demo mode derives them; the API stores them). */
+export function personRefOf(u: { id: string; name: string; handle?: string; tag?: string }): PersonRef {
+  if (API_MODE) return { name: u.name, handle: u.handle, tag: u.tag };
+  return { name: u.name, handle: u.handle ?? personHandle(u.name), tag: u.tag ?? demoTag(u.id) };
+}
+
+export const peopleService = {
+  /** With the tag the account is found even after a name change; without it, a shared name returns the choices. */
+  async get(handle: string, tag?: string): Promise<PersonLookup> {
+    const h = personHandle(handle);
+    const t = tag && /^[0-9a-f]{4}$/i.test(tag) ? tag.toUpperCase() : undefined;
+    if (API_MODE) return request<PersonLookup>(`/people/${encodeURIComponent(h)}${t ? `?tag=${t}` : ''}`);
+    const users = (await db.users.list()).filter((u) => u.status !== 'suspended');
+    const full = (u: User): PublicPerson => {
+      const ref = personRefOf(u);
+      return {
+        id: u.id, name: u.name, handle: ref.handle!, tag: ref.tag!, hue: u.hue, avatar: u.avatar, position: u.position, affiliation: u.affiliation,
+        contactEmail: u.contactEmail, bio: u.bio, location: u.location, links: u.links ?? [], memberSince: u.createdAt, staff: u.role !== 'leitor', isAuthor: !!u.isAuthor, isSpeaker: !!u.isSpeaker,
+      };
+    };
+    const byTag = t ? users.find((u) => personRefOf(u).tag === t) : undefined;
+    if (byTag) return { person: full(byTag) };
+    const same = users.filter((u) => personRefOf(u).handle === h);
+    if (same.length === 1) return { person: full(same[0]!) };
+    if (!same.length) throw new ApiError('Perfil não encontrado.', 404);
+    return { choices: same.map((u) => ({ ...personRefOf(u), name: u.name, hue: u.hue, avatar: u.avatar, affiliation: u.affiliation })) };
+  },
+};

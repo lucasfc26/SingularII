@@ -92,29 +92,55 @@ describe('administração de contas', () => {
   });
 });
 
-describe('perfis de autores e palestrantes', () => {
-  it('every seeded speaker has a profile and every author exists', async () => {
+describe('autores e palestrantes são usuários', () => {
+  it('every seeded speaker and author is an account marked with the category; nobody signs in to them', async () => {
     const ids = new Set((await profilesService.list()).map((p) => p.id));
-    for (const e of await db.events.list()) for (const s of e.speakers) expect(ids.has(s.profileId!)).toBe(true);
+    for (const e of await db.events.list()) for (const sp of e.speakers) expect(ids.has(sp.profileId!)).toBe(true);
     for (const a of await db.articles.list()) expect(ids.has(a.authorId)).toBe(true);
+    const helena = await db.users.get('a1');
+    expect(helena).toMatchObject({ name: 'Helena Vasconcelos', isAuthor: true, profileOnly: true, slug: 'helena-vasconcelos' });
+    await expect(authService.login(helena.email, 'cosmos123')).rejects.toMatchObject({ status: 401 });
   });
-  it('creates profiles with unique slugs and lists their public content', async () => {
+  it('an editor creates a profile-only account and lists its public content', async () => {
     session.set('u3', 'editor');
-    const p = await profilesService.create({ name: 'Helena Vasconcelos', role: '', affiliation: '', bio: '', hue: '#6C8CFF' });
-    expect(p.slug).toBe('helena-vasconcelos-2');
-    expect(p.createdById).toBe('u3');
+    const p = await profilesService.create({ name: 'Helena Vasconcelos', role: 'Astrofísica', isSpeaker: true });
+    expect(p).toMatchObject({ isSpeaker: true, isAuthor: false, profileOnly: true, createdById: 'u3' });
+    expect((await db.users.get(p.id)).role).toBe('leitor');
+    await expect(profilesService.create({ name: 'Outra', email: (await db.users.get('u6')).email })).rejects.toMatchObject({ status: 409 });
     const c = await profilesService.content('a1');
     expect(c.articles.length + c.events.length).toBeGreaterThan(0);
   });
-  it('editing a profile updates the speaker copies; a profile in use cannot be deleted', async () => {
+  it('editing updates the speaker copies; an account in use cannot be deleted', async () => {
     session.set('u1', 'superadmin');
     await profilesService.update('a1', { name: 'Helena V. Souza' });
-    const ev = (await db.events.list()).find((e) => e.speakers.some((s) => s.profileId === 'a1'))!;
-    expect(ev.speakers.find((s) => s.profileId === 'a1')!.name).toBe('Helena V. Souza');
-    await expect(profilesService.remove('a1')).rejects.toMatchObject({ status: 409 });
+    const ev = (await db.events.list()).find((e) => e.speakers.some((sp) => sp.profileId === 'a1'))!;
+    expect(ev.speakers.find((sp) => sp.profileId === 'a1')!.name).toBe('Helena V. Souza');
+    await expect(usersService.remove('a1')).rejects.toMatchObject({ status: 409 });
   });
   it('editors only edit the profiles they created', async () => {
     session.set('u3', 'editor');
     await expect(profilesService.update('a2', { bio: 'x' })).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+describe('Meu perfil: e-mail e exclusão', () => {
+  it('changing the e-mail needs the password and sends a code to the new address', async () => {
+    const me = await authService.login((await db.users.get('u7')).email, 'cosmos123');
+    session.set(me.id, me.role);
+    await expect(authService.changeEmail({ password: 'errada', email: 'novo@x.com' })).rejects.toMatchObject({ status: 400 });
+    await expect(authService.changeEmail({ password: 'cosmos123', email: (await db.users.get('u6')).email })).rejects.toMatchObject({ status: 409 });
+    const r = await authService.changeEmail({ password: 'cosmos123', email: 'Novo@X.com' });
+    expect(r.user).toMatchObject({ email: 'novo@x.com', emailVerifiedAt: undefined });
+    expect(r.preview?.to).toBe('novo@x.com');
+    await expect(authService.login('novo@x.com', 'cosmos123')).resolves.toMatchObject({ id: me.id });
+  });
+  it('deleting needs the password; the only superadmin cannot', async () => {
+    const reg = await authService.register({ ...base, email: 'tchau@x.com', password: 'segredo123', passwordConfirm: 'segredo123' });
+    session.set(reg.user!.id, 'leitor');
+    await expect(authService.deleteAccount('errada')).rejects.toMatchObject({ status: 400 });
+    await authService.deleteAccount('segredo123');
+    await expect(authService.login('tchau@x.com', 'segredo123')).rejects.toMatchObject({ status: 401 });
+    session.set('u1', 'superadmin');
+    await expect(authService.deleteAccount('cosmos123')).rejects.toMatchObject({ status: 409 });
   });
 });

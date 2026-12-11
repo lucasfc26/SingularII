@@ -1,6 +1,6 @@
 import { delay, ApiError, API_MODE, MUTATION_EVENT, request, tokenStore } from './http';
 
-const PREFIX = 'horizonte:v7:';
+const PREFIX = 'horizonte:v8:'; // v8: authors/speakers became accounts
 export const CHANGE_EVENT = 'horizonte:change';
 
 export function emitChange(collection: string) {

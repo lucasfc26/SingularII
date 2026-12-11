@@ -156,9 +156,9 @@ describe('chat do Ao Vivo', () => {
     const ev = (await prisma.event.findFirst({ where: { NOT: { id: { in: [] } } }, orderBy: { startsAt: 'desc' } }))!;
     eventId = ev.id;
     const now = Date.now();
-    // the colaborador is linked to a speaker profile of this event
+    // the colaborador is a speaker of this event
     const colab = (await prisma.user.findUnique({ where: { email: EMAILS.colaborador } }))!;
-    const profile = await prisma.author.create({ data: { name: 'Palestrante Teste', slug: `palestrante-teste-${now}`, userId: colab.id, hue: '#6C8CFF' } as never });
+    const profile = await prisma.user.update({ where: { id: colab.id }, data: { isSpeaker: true } });
     await prisma.event.update({
       where: { id: eventId },
       data: { startsAt: new Date(now - 10 * 60_000), endsAt: new Date(now + 60 * 60_000), streamUrl: 'https://youtu.be/dQw4w9WgXcQ', liveVisibility: 'public', liveChatOpen: false, createdById: null, speakers: [{ id: 'sp-t', name: 'Palestrante Teste', role: '', affiliation: '', hue: '#6C8CFF', profileId: profile.id }] },

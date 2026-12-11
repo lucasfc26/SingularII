@@ -1,6 +1,8 @@
 import { ExternalLink, Megaphone, Users } from 'lucide-react';
 import type { CommitteePerson, CommitteeRole, EventUpdate } from '@/types';
+import { Link } from 'react-router-dom';
 import { Avatar } from '@/components/ui/Misc';
+import { personTo } from '@/utils/people';
 import { formatDate, relativeTime } from '@/utils/format';
 
 export const COMMITTEE_ROLE_LABEL: Record<CommitteeRole, string> = {
@@ -44,12 +46,20 @@ export function CommitteeSection({ committee }: { committee: CommitteePerson[] }
   const lead = people.filter((p) => p.role !== 'member');
   const members = people.filter((p) => p.role === 'member');
   const card = (p: CommitteePerson, big: boolean) => (
-    <li key={p.id} className="panel flex items-center gap-4 p-4">
-      <Avatar name={p.name} hue={p.hue} src={p.avatar} size={big ? 64 : 44} />
-      <div className="min-w-0">
-        <p className="truncate font-medium">{p.name}</p>
-        <p className="text-sm text-muted">{COMMITTEE_ROLE_LABEL[p.role]}</p>
-      </div>
+    <li key={p.id}>
+      {(() => {
+        const body = (
+          <>
+            <Avatar name={p.name} hue={p.hue} src={p.avatar} size={big ? 64 : 44} />
+            <div className="min-w-0">
+              <p className="truncate font-medium">{p.name}</p>
+              <p className="text-sm text-muted">{COMMITTEE_ROLE_LABEL[p.role]}</p>
+            </div>
+          </>
+        );
+        const to = personTo(p);
+        return to ? <Link to={to} className="panel flex h-full items-center gap-4 p-4 transition hover:border-line-strong">{body}</Link> : <div className="panel flex h-full items-center gap-4 p-4">{body}</div>;
+      })()}
     </li>
   );
   return (

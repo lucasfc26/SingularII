@@ -78,20 +78,30 @@ export type TopicVisualKind =
   | 'darkmatter'
   | 'darkenergy';
 
-/** Public profile of a person: authors (articles/news) and event speakers. */
+/**
+ * Author (articles/news) or speaker (events): a platform account marked with the
+ * categories Autor/Palestrante in Usuários. id = the account id.
+ */
 export interface Author {
   id: ID;
-  slug: string;
+  /** Old address of the author page (/perfis/<slug>) */
+  slug?: string;
+  handle?: string;
+  tag?: string;
   name: string;
   role: string;
   affiliation: string;
   bio: string;
   hue: string;
   avatar?: string;
-  /** Contact e-mail (only visible to the team). */
+  /** Login e-mail of a profile-only account (only visible to the team). */
   email?: string;
+  isAuthor?: boolean;
+  isSpeaker?: boolean;
+  /** Account without a password, created as a profile only (team only). */
+  profileOnly?: boolean;
   links?: { label: string; url: string }[];
-  /** Linked platform account, if the person has one. */
+  /** Same as id (the account). */
   userId?: ID;
   createdById?: ID;
 }
@@ -251,6 +261,8 @@ export interface CommitteeMember {
 export interface CommitteePerson extends CommitteeMember {
   hue: string;
   avatar?: string;
+  handle?: string;
+  tag?: string;
 }
 
 /** One person who watched an event in the Ao Vivo room (organizers' view). */
@@ -275,8 +287,13 @@ export interface EventItem extends Owned {
   views?: number;
   slug: string;
   title: string;
+  /** Plain text of the short description (cards, search, e-mails); kept in sync with summaryBlocks. */
   summary: string;
+  /** Plain text of the detailed description; kept in sync with descriptionBlocks. */
   description: string;
+  /** Short/detailed descriptions written in the block editor (headings, lists, images…). */
+  summaryBlocks?: Block[];
+  descriptionBlocks?: Block[];
   cover: string;
   type: EventType;
   modality: Modality;
@@ -408,7 +425,48 @@ export interface User {
   emailVerifiedAt?: ISODate;
   /** Panel features granted to the role (sent by the server for the signed-in person). */
   permissions?: string[];
+  /** Public profile: /perfil/<handle>#<tag> */
+  handle?: string;
+  tag?: string;
+  /** Função shown on the public profile */
+  position?: string;
+  /** Instituição */
+  affiliation?: string;
+  /** E-mail shown on the public profile (not the login e-mail) */
+  contactEmail?: string;
+  links?: { label: string; url: string }[];
+  /** Categories: listed as author (articles/news) and/or speaker (events) */
+  isAuthor?: boolean;
+  isSpeaker?: boolean;
+  /** Old address of the author page (/perfis/<slug>) */
+  slug?: string;
+  /** Account created as a profile only (no password: nobody signs in) */
+  profileOnly?: boolean;
+  createdById?: ID;
 }
+
+/** Public profile of a platform account (what anyone may see). */
+export interface PublicPerson {
+  id: ID;
+  name: string;
+  handle: string;
+  tag: string;
+  hue: string;
+  avatar?: string;
+  position?: string;
+  affiliation?: string;
+  contactEmail?: string;
+  bio?: string;
+  location?: string;
+  links: { label: string; url: string }[];
+  memberSince: ISODate;
+  staff?: boolean;
+  isAuthor?: boolean;
+  isSpeaker?: boolean;
+}
+
+/** Who a link to a profile needs. */
+export interface PersonRef { name?: string; handle?: string; tag?: string }
 
 export interface Registration {
   id: ID;
@@ -437,7 +495,7 @@ export interface CommentItem {
   id: ID;
   body: string;
   createdAt: ISODate;
-  user: { id: ID; name: string; hue: string; avatar?: string };
+  user: { id: ID; name: string; hue: string; avatar?: string; handle?: string; tag?: string };
   canDelete?: boolean;
   /** The author can change the text */
   canEdit?: boolean;
