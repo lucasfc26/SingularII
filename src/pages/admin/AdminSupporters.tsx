@@ -82,8 +82,8 @@ export default function AdminSupporters() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {data.map((s) => (
             <div key={s.id} className="panel flex flex-col overflow-hidden">
-              <div className="grid h-32 place-items-center bg-white p-4">
-                <img src={s.logo} alt={s.name} className="max-h-full max-w-full object-contain" />
+              <div className="flex h-32 shrink-0 items-center justify-center overflow-hidden bg-white p-4">
+                <img src={s.logo} alt={s.name} className="size-full object-contain" />
               </div>
               <div className="flex flex-1 flex-col p-4">
                 <p className="font-medium">{s.name}</p>

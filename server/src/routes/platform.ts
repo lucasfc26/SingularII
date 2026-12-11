@@ -9,6 +9,7 @@ import { env } from '../env.js';
 import { ah, forbidden, HttpError, notFound } from '../lib/errors.js';
 import { requireAuth, requirePerm, type AuthUser } from '../lib/auth.js';
 import { canWatch } from './community.js';
+import { isEventTeam } from '../lib/eventTeam.js';
 import { ALL_FEATURES, can, featuresOf, LOCKED_FOR_SUPERADMIN, loadGrants, ROLES } from '../lib/permissions.js';
 import { createLimiter } from '../lib/rateLimit.js';
 import { getSettings } from '../lib/settings.js';
@@ -82,6 +83,15 @@ async function findTarget(type: Target, id: string) {
   return prisma.event.findUnique({ where: { id }, select: { id: true, title: true, slug: true, allowComments: true, createdById: true } });
 }
 
+/** Pinning: moderators anywhere; on events and their live chat, also the event's team (committee included). */
+async function canPin(type: Target, targetId: string, user: AuthUser | undefined) {
+  if (!user) return false;
+  if (can(user.role, 'comments:moderate')) return true;
+  if (type !== 'event' && type !== 'live') return false;
+  const ev = await prisma.event.findUnique({ where: { id: targetId }, select: { createdById: true, speakers: true, committee: true } });
+  return !!ev && isEventTeam(user, ev);
+}
+
 /** Comments follow the platform switch; the live chat only its own switch (and who may watch). */
 function commentsOpen(type: Target, target: { allowComments: boolean }, globalOn: boolean) {
   return type === 'live' ? target.allowComments : globalOn && target.allowComments;
@@ -110,19 +120,25 @@ commentsRouter.get('/', ah(async (req, res) => {
     take: 1000,
   });
   const moderator = can(req.user?.role, 'comments:moderate');
+  const pinner = await canPin(q.type, q.id, req.user);
   const view = (c: (typeof rows)[number]) => ({
     id: c.id,
     body: c.body,
     createdAt: c.createdAt,
+    editedAt: c.editedAt,
+    pinned: c.pinned,
     user: c.user,
     parentId: c.parentId,
     canDelete: moderator || c.userId === req.user?.id,
+    canEdit: !!req.user && c.userId === req.user.id,
     reactions: { heart: c.reactions.filter((r) => r.kind === 'heart').length, like: c.reactions.filter((r) => r.kind === 'like').length },
     mine: c.reactions.filter((r) => r.userId === req.user?.id).map((r) => r.kind),
   });
   // threads: top-level comments with their replies (replies of hidden comments are not shown)
-  const top = rows.filter((c) => !c.parentId);
+  // pinned comments come first (oldest pin on top), then the rest in order
+  const top = rows.filter((c) => !c.parentId).sort((a, b) => Number(b.pinned) - Number(a.pinned));
   res.json({
+    canPin: pinner,
     enabled: commentsOpen(q.type, target, !!settings?.commentsEnabled),
     globalEnabled: q.type === 'live' ? true : !!settings?.commentsEnabled,
     itemEnabled: target.allowComments,
@@ -167,7 +183,32 @@ commentsRouter.post('/', ah(async (req, res) => {
       },
     });
   }
-  res.status(201).json({ id: c.id, body: c.body, createdAt: c.createdAt, user: c.user, parentId: c.parentId, canDelete: true, reactions: { heart: 0, like: 0 }, mine: [], replies: [] });
+  res.status(201).json({ id: c.id, body: c.body, createdAt: c.createdAt, user: c.user, parentId: c.parentId, canDelete: true, canEdit: true, pinned: false, reactions: { heart: 0, like: 0 }, mine: [], replies: [] });
+}));
+
+/** The author edits the text; the comment shows "editado" from then on. */
+commentsRouter.put('/:id', ah(async (req, res) => {
+  const user = requireAuth(req);
+  const { body } = z.object({ body: z.string().trim().min(2, 'Escreva um comentário.').max(2000, 'Use até 2000 caracteres.') }).parse(req.body);
+  const c = await prisma.comment.findUnique({ where: { id: req.params.id } });
+  if (!c || c.status !== 'visible') throw notFound('Comentário não encontrado.');
+  if (c.userId !== user.id) throw forbidden('Você só pode editar os seus comentários.');
+  commentLimit(req, 'edit');
+  if (body === c.body) return res.json({ id: c.id, body: c.body, editedAt: c.editedAt });
+  const saved = await prisma.comment.update({ where: { id: c.id }, data: { body, editedAt: new Date() } });
+  res.json({ id: saved.id, body: saved.body, editedAt: saved.editedAt });
+}));
+
+/** Pin/unpin a top-level comment (event team on events and the live chat; moderators anywhere). */
+commentsRouter.post('/:id/pin', ah(async (req, res) => {
+  const user = requireAuth(req);
+  const { pinned } = z.object({ pinned: z.boolean() }).parse(req.body);
+  const c = await prisma.comment.findUnique({ where: { id: req.params.id } });
+  if (!c || c.status !== 'visible') throw notFound('Comentário não encontrado.');
+  if (c.parentId) throw new HttpError(400, 'Só comentários principais podem ser fixados, não respostas.');
+  if (!(await canPin(c.targetType as Target, c.targetId, user))) throw forbidden('Só a organização do evento e a moderação fixam comentários.');
+  const saved = await prisma.comment.update({ where: { id: c.id }, data: { pinned } });
+  res.json({ id: saved.id, pinned: saved.pinned });
 }));
 
 /** Heart / thumbs-up: toggles the signed-in person's reaction. */

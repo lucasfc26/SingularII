@@ -202,6 +202,6 @@ describe('chat do Ao Vivo', () => {
     await api().put(`/api/live/${eventId}/controls`).set(await bearer('admin')).send({ certificateOpen: true }).expect(400);
     await prisma.event.update({ where: { id: eventId }, data: { certificateEnabled: true, certificateCode: 'CHAT-CERT-1' } });
     const r = await api().put(`/api/live/${eventId}/controls`).set(await bearer('admin')).send({ certificateOpen: true }).expect(200);
-    expect(r.body).toEqual({ chatOpen: true, certificateOpen: true });
+    expect(r.body).toEqual({ chatOpen: true, certificateOpen: true, checkinOpen: false, autoRegister: false });
   });
 });

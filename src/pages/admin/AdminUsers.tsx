@@ -15,6 +15,7 @@ import { Field, Input, Select, Switch } from '@/components/ui/Form';
 import { EmailField, MailPreviewNotice } from '@/components/auth/AuthFields';
 import { emailError } from '@/utils/validation';
 import { Avatar } from '@/components/ui/Misc';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { formatDate, relativeTime } from '@/utils/format';
@@ -55,6 +56,19 @@ export default function AdminUsers() {
 
   // admins manage readers; only the superadmin manages staff accounts
   const canManageUser = (u: User) => can('users:manage') && (u.role === 'leitor' || can('admins:manage') || u.id === me?.id);
+  // the photo: administrators change it on any account but a superadmin's (the superadmin on all)
+  const canChangePhoto = (u: User) => can('users:manage') && (u.role !== 'superadmin' || can('admins:manage') || u.id === me?.id);
+  const savePhoto = async (avatar: string | null) => {
+    if (!sel) return;
+    try {
+      // undefined clears the photo (sent to the API as null)
+      const nu = await usersService.update(sel.id, { avatar: avatar ?? undefined });
+      setSel(nu);
+      toast({ title: avatar ? 'Foto atualizada' : 'Foto removida', description: nu.name });
+    } catch (e) {
+      toast({ title: 'Não foi possível salvar a foto', description: (e as Error).message, variant: 'error' });
+    }
+  };
   const idErrs = { name: identity.name.trim().length < 2 ? 'Informe o nome.' : undefined, email: emailError(identity.email) };
 
   const saveIdentity = async () => {
@@ -138,7 +152,11 @@ export default function AdminUsers() {
         {sel && (
           <div className="space-y-6">
             <div className="flex items-center gap-4">
-              <Avatar name={sel.name} hue={sel.hue} src={sel.avatar} size={56} />
+              {canChangePhoto(sel) ? (
+                <AvatarUpload name={sel.name} hue={sel.hue} value={sel.avatar} onChange={savePhoto} size={72} />
+              ) : (
+                <Avatar name={sel.name} hue={sel.hue} src={sel.avatar} size={56} />
+              )}
               <div>
                 <p className="font-display text-xl font-semibold">{sel.name}</p>
                 <p className="flex items-center gap-1.5 text-sm text-muted">{sel.email}{sel.emailVerifiedAt ? <BadgeCheck className="size-4 text-success" aria-label="e-mail confirmado" /> : <span className="inline-flex items-center gap-1 text-xs text-warning"><MailWarning className="size-3.5" /> não confirmado</span>}</p>

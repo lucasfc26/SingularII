@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { api, bearer, prisma, reseed, resetTokens } from './helpers.js';
+import { api, bearer, EMAILS, prisma, reseed, resetTokens } from './helpers.js';
 
 beforeAll(async () => {
   await reseed();
@@ -84,5 +84,24 @@ describe('newsletter & settings', () => {
     const res = await api().get('/api/nao-existe');
     expect(res.status).toBe(404);
     expect(res.body.error).toBeTruthy();
+  });
+});
+
+describe('foto dos usuários pelo painel', () => {
+  const PHOTO = 'https://example.com/foto.jpg';
+  const idOf = async (email: string) => (await prisma.user.findUniqueOrThrow({ where: { email } })).id;
+  it('admins change the photo of readers and of the team (not of a superadmin); nothing else of the team', async () => {
+    const admin = await bearer('admin');
+    const editor = await idOf(EMAILS.editor);
+    await api().patch(`/api/users/${await idOf(EMAILS.leitor)}`).set(admin).send({ avatar: PHOTO }).expect(200);
+    const ok = await api().patch(`/api/users/${editor}`).set(admin).send({ avatar: PHOTO }).expect(200);
+    expect(ok.body.avatar).toBe(PHOTO);
+    await api().patch(`/api/users/${editor}`).set(admin).send({ avatar: PHOTO, name: 'Outro nome' }).expect(403);
+    await api().patch(`/api/users/${await idOf(EMAILS.superadmin)}`).set(admin).send({ avatar: PHOTO }).expect(403);
+    await api().patch(`/api/users/${editor}`).set(admin).send({ avatar: 'data:text/html;base64,AAA=' }).expect(400);
+    await api().patch(`/api/users/${editor}`).set(admin).send({ avatar: null }).expect(200);
+    await api().patch(`/api/users/${await idOf(EMAILS.admin)}`).set(await bearer('superadmin')).send({ avatar: PHOTO }).expect(200);
+    // editors cannot change other people's photos
+    await api().patch(`/api/users/${await idOf(EMAILS.leitor)}`).set(await bearer('editor')).send({ avatar: PHOTO }).expect(403);
   });
 });

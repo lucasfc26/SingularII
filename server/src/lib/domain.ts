@@ -64,6 +64,29 @@ export function eventHours(ev: EventLike) {
   return Math.max(0.5, Math.round(h * 2) / 2);
 }
 
+/* ---------------- Ao Vivo attendance ---------------- */
+
+/** The room sends a heartbeat every 30 s while the stream is open and visible. */
+export const HEARTBEAT_SECONDS = 30;
+/** Longest gap between two heartbeats still counted (a slow or throttled tab). */
+export const MAX_HEARTBEAT_GAP = 75;
+
+/** Seconds of watching to add for a heartbeat: the time since the previous one, capped. */
+export function heartbeatDelta(lastSeenAt: Date | string | null | undefined, now = new Date()) {
+  if (!lastSeenAt) return 0;
+  const gap = (now.getTime() - new Date(lastSeenAt).getTime()) / 1000;
+  return gap > 0 ? Math.min(Math.round(gap), MAX_HEARTBEAT_GAP) : 0;
+}
+
+export const eventSeconds = (ev: { startsAt: Date | string; endsAt: Date | string }) => Math.max(0, Math.round((+new Date(ev.endsAt) - +new Date(ev.startsAt)) / 1000));
+
+/** Seconds a person must watch for automatic attendance (null when the rule is off). */
+export function requiredWatchSeconds(ev: { startsAt: Date | string; endsAt: Date | string; liveAttendancePercent?: number | null }) {
+  const pct = ev.liveAttendancePercent;
+  if (!pct || pct <= 0) return null;
+  return Math.ceil((eventSeconds(ev) * Math.min(100, pct)) / 100);
+}
+
 /** Topic layout validation: widths on a 6-column grid. */
 export const COL_SPANS = [2, 3, 4, 6] as const;
 export function validLayout(l: unknown): l is { colSpan: 2 | 3 | 4 | 6; rowSpan: 1 | 2 } {

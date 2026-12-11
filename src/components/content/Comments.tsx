@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Heart, MessageSquare, Reply, ThumbsUp, Trash2 } from 'lucide-react';
+import { Heart, MessageSquare, Pencil, Pin, PinOff, Reply, ThumbsUp, Trash2 } from 'lucide-react';
 import type { CommentItem, CommentTarget, ReactionKind } from '@/types';
 import { commentsService } from '@/services/platform';
 import { useQuery } from '@/hooks/useQuery';
@@ -28,6 +28,7 @@ export function Comments({ type, id, compact, chat }: { type: CommentTarget; id:
   const confirm = useConfirm();
   const { data, loading, refetch } = useQuery(() => commentsService.list(type, id), [type, id, user?.id], ['comments', 'settings']);
   const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
 
   // the chat refreshes itself while the tab is visible
   useEffect(() => {
@@ -70,20 +71,48 @@ export function Comments({ type, id, compact, chat }: { type: CommentTarget; id:
     }
   };
 
+  const pin = async (c: CommentItem) => {
+    try {
+      await commentsService.pin(c.id, !c.pinned);
+      refetch();
+      toast({ title: c.pinned ? 'Comentário desafixado' : 'Comentário fixado no topo', variant: 'info' });
+    } catch (err) {
+      toast({ title: 'Não foi possível fixar', description: (err as Error).message, variant: 'error' });
+    }
+  };
+
   const item = (c: CommentItem, threadId: string, reply = false) => (
-    <li key={c.id} id={`comentario-${c.id}`} className={cn('flex scroll-mt-28 gap-3 rounded-xl transition-colors duration-700', reply && 'mt-4')}>
+    <li key={c.id} id={`comentario-${c.id}`} className={cn('flex scroll-mt-28 gap-3 rounded-xl transition-colors duration-700', reply && 'mt-4', c.pinned && !reply && 'border border-warning/40 bg-warning/[0.07] p-3 shadow-[0_0_0_1px_color-mix(in_oklab,var(--warning)_12%,transparent)]')}>
       <Avatar name={c.user.name} hue={c.user.hue} src={c.user.avatar} size={reply ? 28 : 36} />
       <div className="min-w-0 flex-1">
+        {c.pinned && !reply && (
+          <p className="mb-1 inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-widest text-warning uppercase"><Pin className="size-3 fill-current" /> Fixado pela organização</p>
+        )}
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
           <span className="font-medium">{c.user.name}</span>
           <time dateTime={c.createdAt} title={formatDate(c.createdAt)} className="font-mono text-[11px] text-muted">{relativeTime(c.createdAt)}</time>
+          {c.editedAt && <span className="font-mono text-[11px] text-muted italic" title={`Editado ${relativeTime(c.editedAt)}`}>(editado)</span>}
         </p>
-        <p className="mt-1 text-[15px] leading-relaxed whitespace-pre-line text-fg/90 [overflow-wrap:anywhere]">{c.body}</p>
+        {editing === c.id ? (
+          <EditForm comment={c} onDone={() => { setEditing(null); refetch(); }} onCancel={() => setEditing(null)} />
+        ) : (
+          <p className="mt-1 text-[15px] leading-relaxed whitespace-pre-line text-fg/90 [overflow-wrap:anywhere]">{c.body}</p>
+        )}
         <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted">
           <Reactions comment={c} enabled={data.enabled} signedIn={!!user} />
           {data.enabled && user && (
             <button type="button" onClick={() => setReplyTo(replyTo === c.id ? null : c.id)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-fg/5 hover:text-fg" aria-expanded={replyTo === c.id}>
               <Reply className="size-3.5" /> Responder
+            </button>
+          )}
+          {c.canEdit && editing !== c.id && (
+            <button type="button" onClick={() => setEditing(c.id)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-fg/5 hover:text-fg" aria-label="Editar comentário">
+              <Pencil className="size-3.5" /> Editar
+            </button>
+          )}
+          {data.canPin && !reply && (
+            <button type="button" onClick={() => pin(c)} className={cn('inline-flex items-center gap-1 rounded-md px-2 py-1 transition hover:bg-warning/10 hover:text-warning', c.pinned && 'text-warning')} aria-pressed={!!c.pinned}>
+              {c.pinned ? <><PinOff className="size-3.5" /> Desafixar</> : <><Pin className="size-3.5" /> Fixar</>}
             </button>
           )}
           {c.canDelete && (
@@ -181,6 +210,43 @@ function Composer({ type, id, replyTo, placeholder, initial = '', autoFocus, onD
         <div className="flex gap-2">
           {onCancel && <Button type="button" size="sm" variant="ghost" onClick={onCancel}>Cancelar</Button>}
           <Button type="submit" size="sm" loading={sending}>{replyTo ? 'Responder' : chat ? 'Enviar' : 'Comentar'}</Button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+/** Inline edit of one's own comment. */
+function EditForm({ comment, onDone, onCancel }: { comment: CommentItem; onDone: () => void; onCancel: () => void }) {
+  const [body, setBody] = useState(comment.body);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fieldId = `comentario-editar-${comment.id}`;
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (body.trim().length < 2) return setError('Escreva um comentário.');
+    setSaving(true);
+    try {
+      await commentsService.edit(comment.id, body);
+      onDone();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <form onSubmit={submit} className="mt-2" noValidate>
+      <label htmlFor={fieldId} className="sr-only">Editar comentário</label>
+      <Textarea id={fieldId} rows={3} maxLength={MAX} value={body} invalid={!!error} autoFocus
+        onChange={(e) => { setBody(e.target.value); setError(null); }}
+        onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); }} />
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <span className="text-xs text-muted">{error ? <span className="text-danger" role="alert">{error}</span> : `${body.length}/${MAX}`}</span>
+        <div className="flex gap-2">
+          <Button type="button" size="sm" variant="ghost" onClick={onCancel}>Cancelar</Button>
+          <Button type="submit" size="sm" loading={saving}>Salvar</Button>
         </div>
       </div>
     </form>

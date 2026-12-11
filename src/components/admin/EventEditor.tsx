@@ -1,8 +1,11 @@
 import { memo, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, UserPlus, X } from 'lucide-react';
-import type { EventItem, EventStatus, ScheduleItem, Speaker } from '@/types';
-import { eventsService, supportersService } from '@/services';
+import { ChevronDown, Plus, UserPlus, X } from 'lucide-react';
+import type { CommitteeMember, CommitteeRole, EventItem, EventStatus, EventUpdate, ScheduleItem, Speaker, User } from '@/types';
+import { eventsService, supportersService, usersService } from '@/services';
+import { useAuth } from '@/contexts/AuthContext';
+import { COMMITTEE_ROLE_LABEL } from '@/components/content/EventExtras';
+import { dateLabel, eventDays, isMultiDay } from '@/utils/schedule';
 import { useQuery } from '@/hooks/useQuery';
 import { useToast } from '@/contexts/ToastContext';
 import { useSiteSettings } from '@/contexts/SettingsContext';
@@ -97,6 +100,10 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
         : undefined,
     cover: !draft.cover ? 'Escolha uma imagem de capa.' : undefined,
     speakers: draft.speakers.some((s) => !s.profileId) ? 'Escolha o perfil de cada palestrante (ou crie um novo).' : undefined,
+    updates: (draft.updates ?? []).some((u) => u.title.trim().length < 2) ? 'Dê um título a cada aviso.' : (draft.updates ?? []).some((u) => u.url && !/^(https?:\/\/|\/)/i.test(u.url.trim())) ? 'Os links dos avisos devem começar com https:// ou /.' : undefined,
+    committee: (draft.committee ?? []).some((m) => !m.userId) ? 'Escolha a conta de cada pessoa da comissão (ou remova a linha).' : undefined,
+    attendance: draft.liveAttendancePercent != null && !(Number.isInteger(draft.liveAttendancePercent) && draft.liveAttendancePercent >= 1 && draft.liveAttendancePercent <= 100) ? 'Use um número inteiro de 1 a 100.' : undefined,
+    schedule: isMultiDay(draft) && draft.schedule.some((s) => s.date && !eventDays(draft).includes(s.date)) ? 'Há atividades em dias fora do período do evento.' : undefined,
   };
   const e = (k: keyof typeof errors) => (touched ? errors[k] : undefined);
 
@@ -104,7 +111,16 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
     setTouched(true);
     if (Object.values(errors).some(Boolean)) return toast({ title: 'Revise os campos destacados', variant: 'error' });
     setSaving(true);
-    const payload = { ...draft, slug: draft.slug || slugify(draft.title), location: draft.modality === 'online' ? undefined : draft.location, videos: (draft.videos ?? []).map((v) => v.trim()).filter(Boolean) };
+    const days = eventDays(draft);
+    const payload = {
+      ...draft,
+      slug: draft.slug || slugify(draft.title),
+      location: draft.modality === 'online' ? undefined : draft.location,
+      videos: (draft.videos ?? []).map((v) => v.trim()).filter(Boolean),
+      updates: (draft.updates ?? []).map((u) => ({ ...u, title: u.title.trim(), body: u.body?.trim() || undefined, url: u.url?.trim() || undefined, linkLabel: u.linkLabel?.trim() || undefined })),
+      // one-day events keep no dates; items of the first day need none either
+      schedule: draft.schedule.map((s) => ({ ...s, date: days.length > 1 && s.date && s.date !== days[0] ? s.date : undefined, description: s.description?.trim() || undefined })),
+    };
     try {
       if (isNew) await eventsService.create(payload);
       else await eventsService.update(payload.id, payload);
@@ -127,7 +143,7 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
   /* ---- sections, arranged differently in the side panel and on the page ---- */
   const copiedNote = copiedFrom && (
     <p className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-[13px] leading-relaxed">
-      Cópia de <strong>{copiedFrom}</strong>: programação, palestrantes, local, apoiadores e anexos foram copiados. <strong>Inscritos, presenças e certificados não</strong> (os certificados começam desligados e ganham um código novo ao serem ativados). Confira as datas e o nome; nada é salvo até você clicar em Criar evento.
+      Cópia de <strong>{copiedFrom}</strong>: programação, palestrantes, local, apoiadores e anexos foram copiados. <strong>Inscritos, presenças, avisos e certificados não</strong> (os certificados começam desligados e ganham um código novo ao serem ativados). Confira as datas e o nome; nada é salvo até você clicar em Criar evento.
     </p>
   );
   const basics = (
@@ -170,6 +186,10 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
               <option value="registered">Privado: só quem tem inscrição confirmada</option>
             </Select>
           )}</Field>
+          <Field label="Presença automática por tempo assistido (%)" error={e('attendance')} hint="Quem tem conta e assistir na sala Ao Vivo pelo menos esta parte do evento ganha a presença confirmada (para o certificado). Em branco: desligado. Vale só para inscritos, a menos que a inscrição automática esteja ligada. A organização também pode abrir o botão “Confirmar presença” durante a transmissão.">
+            {(id) => <Input id={id} type="number" min={1} max={100} step={1} placeholder="Ex.: 75" value={draft.liveAttendancePercent ?? ''} onChange={(x) => set('liveAttendancePercent', x.target.value === '' ? null : Math.round(Number(x.target.value)))} className="w-32" />}
+          </Field>
+          <Switch checked={!!draft.liveAutoRegister} onChange={(v) => set('liveAutoRegister', v)} label="Inscrição automática pelo Ao Vivo" description="Desligado (padrão): só quem tem inscrição confirmada ganha presença e vê o botão “Confirmar presença”. Ligado: quem assiste sem inscrição também ganha presença e é inscrito automaticamente, com direito ao certificado." />
           {draft.certificateEnabled && (
             <Switch checked={!!draft.liveCertificateOpen} onChange={(v) => set('liveCertificateOpen', v)} label="Liberar o QR Code do certificado na sala Ao Vivo" description="Os inscritos veem o código e o QR Code para emitir o certificado. Você também pode liberar durante a transmissão." />
           )}
@@ -197,7 +217,9 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
   const comments = (
     <Switch checked={draft.allowComments !== false} onChange={(v) => set('allowComments', v)} label="Permitir comentários" description={settings.commentsEnabled ? 'Leitores com conta podem comentar neste conteúdo.' : 'Os comentários estão desligados em Configurações; esta opção vale quando forem ligados.'} />
   );
-  const program = <ScheduleEditor value={draft.schedule} speakers={draft.speakers} onChange={field('schedule')} />;
+  const program = <ScheduleEditor value={draft.schedule} speakers={draft.speakers} onChange={field('schedule')} startsAt={draft.startsAt} endsAt={draft.endsAt} error={e('schedule')} />;
+  const updates = <UpdatesEditor value={draft.updates ?? NONE} onChange={field('updates')} error={e('updates')} />;
+  const committee = <CommitteeEditor value={draft.committee ?? NONE} onChange={field('committee')} error={e('committee')} />;
   const attachments = (
     <div className="rounded-xl border border-line p-4">
       <p className="mb-1 text-[13px] font-medium">Downloads (anexos)</p>
@@ -290,7 +312,9 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
             {when}
             {where}
             {speakers}
+            {committee}
             {program}
+            {updates}
             {videos}
             {attachments}
             {links}
@@ -327,8 +351,10 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
           {cover}
           {organizer}
           {speakers}
+          {committee}
           <div className="rounded-xl border border-line p-4">{comments}</div>
           {program}
+          {updates}
           {attachments}
           {links}
           {backers}
@@ -411,27 +437,134 @@ const SpeakersEditor = memo(function SpeakersEditor({ value, onChange, showMissi
   );
 });
 
-const ScheduleEditor = memo(function ScheduleEditor({ value, speakers, onChange }: { value: ScheduleItem[]; speakers: Speaker[]; onChange: (v: ScheduleItem[]) => void }) {
+const ScheduleEditor = memo(function ScheduleEditor({ value, speakers, onChange, startsAt, endsAt, error }: { value: ScheduleItem[]; speakers: Speaker[]; onChange: (v: ScheduleItem[]) => void; startsAt: string; endsAt: string; error?: string }) {
+  const [open, setOpen] = useState<string | null>(null);
   const patch = (i: number, p: Partial<ScheduleItem>) => onChange(value.map((y, j) => (j === i ? { ...y, ...p } : y)));
+  const range = { startsAt, endsAt };
+  const days = eventDays(range);
+  const multi = days.length > 1;
+  const cols = multi ? 'grid-cols-[150px_90px_1fr_140px_auto_auto]' : 'grid-cols-[90px_1fr_140px_auto_auto]';
   return (
     <div className="rounded-xl border border-line p-4">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-medium">Programação</p>
-        <Button size="sm" variant="secondary" onClick={() => onChange([...value, { id: uid('sc'), time: '19:00', title: '' }])} icon={<Plus className="size-3.5" />}>Adicionar</Button>
+        <Button size="sm" variant="secondary" onClick={() => onChange([...value, { id: uid('sc'), time: '19:00', title: '', ...(multi && value.length && { date: value[value.length - 1]!.date }) }])} icon={<Plus className="size-3.5" />}>Adicionar</Button>
       </div>
+      <p className="mb-3 text-xs text-muted">
+        {multi ? 'O evento dura mais de um dia: escolha o dia de cada atividade. ' : ''}Abra uma atividade (seta) para escrever a descrição, que aparece quando o visitante clica nela.
+      </p>
       <div className="space-y-2">
         {value.map((s, i) => (
-          <div key={s.id} className="grid grid-cols-[90px_1fr_140px_auto] gap-2">
-            <Input type="time" value={s.time} onChange={(x) => patch(i, { time: x.target.value })} className="h-8 text-xs" aria-label="Horário" />
-            <Input value={s.title} placeholder="Atividade" onChange={(x) => patch(i, { title: x.target.value })} className="h-8 text-xs" aria-label="Atividade" />
-            <Select value={s.speakerId ?? ''} onChange={(x) => patch(i, { speakerId: x.target.value || undefined })} className="h-8 text-xs" aria-label="Palestrante">
-              <option value="">—</option>
-              {speakers.map((sp) => <option key={sp.id} value={sp.id}>{sp.name || 'Sem nome'}</option>)}
-            </Select>
-            <button onClick={() => onChange(value.filter((_, j) => j !== i))} className="px-1 text-muted hover:text-danger" aria-label="Remover atividade"><X className="size-4" /></button>
+          <div key={s.id} className="rounded-lg">
+            <div className={`grid ${cols} items-center gap-2`}>
+              {multi && (
+                <Select value={s.date || days[0]} onChange={(x) => patch(i, { date: x.target.value })} className={`h-8 text-xs ${s.date && !days.includes(s.date) ? 'border-danger' : ''}`} aria-label="Dia">
+                  {s.date && !days.includes(s.date) && <option value={s.date}>{s.date} (fora do período)</option>}
+                  {days.map((d) => <option key={d} value={d}>{dateLabel(d, true)}</option>)}
+                </Select>
+              )}
+              <Input type="time" value={s.time} onChange={(x) => patch(i, { time: x.target.value })} className="h-8 text-xs" aria-label="Horário" />
+              <Input value={s.title} placeholder="Atividade" onChange={(x) => patch(i, { title: x.target.value })} className="h-8 text-xs" aria-label="Atividade" />
+              <Select value={s.speakerId ?? ''} onChange={(x) => patch(i, { speakerId: x.target.value || undefined })} className="h-8 text-xs" aria-label="Palestrante">
+                <option value="">—</option>
+                {speakers.map((sp) => <option key={sp.id} value={sp.id}>{sp.name || 'Sem nome'}</option>)}
+              </Select>
+              <button type="button" onClick={() => setOpen(open === s.id ? null : s.id)} className={`px-1 transition hover:text-fg ${s.description?.trim() ? 'text-accent' : 'text-muted'}`} aria-expanded={open === s.id} aria-label={open === s.id ? 'Fechar descrição' : 'Editar descrição'} title="Descrição">
+                <ChevronDown className={`size-4 transition-transform ${open === s.id ? 'rotate-180' : ''}`} />
+              </button>
+              <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="px-1 text-muted hover:text-danger" aria-label="Remover atividade"><X className="size-4" /></button>
+            </div>
+            {open === s.id && (
+              <Textarea value={s.description ?? ''} onChange={(x) => patch(i, { description: x.target.value })} placeholder="Descrição da atividade: o que vai acontecer, materiais, sala…" className="mt-2 min-h-20 text-xs" aria-label={`Descrição de ${s.title || 'atividade'}`} autoFocus />
+            )}
           </div>
         ))}
       </div>
+      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+    </div>
+  );
+});
+
+/** News, notices and links shown at the top of the event page. */
+const UpdatesEditor = memo(function UpdatesEditor({ value, onChange, error }: { value: EventUpdate[]; onChange: (v: EventUpdate[]) => void; error?: string }) {
+  const patch = (i: number, p: Partial<EventUpdate>) => onChange(value.map((u, j) => (j === i ? { ...u, ...p } : u)));
+  return (
+    <div className="rounded-xl border border-line p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[13px] font-medium">Avisos e notícias do evento</p>
+        <Button size="sm" variant="secondary" onClick={() => onChange([{ id: uid('upd'), title: '', createdAt: new Date().toISOString() }, ...value])} icon={<Plus className="size-3.5" />}>Novo aviso</Button>
+      </div>
+      <p className="mb-3 text-xs text-muted">Aparecem no topo da página do evento, do mais novo para o mais antigo: mudanças de sala, notícias, links para inscrições, gravações…</p>
+      {!value.length && <p className="text-xs text-muted">Nenhum aviso publicado.</p>}
+      <div className="space-y-3">
+        {value.map((u, i) => (
+          <div key={u.id} className="space-y-2 rounded-lg border border-line p-3">
+            <div className="flex items-center gap-2">
+              <Input value={u.title} placeholder="Título do aviso" onChange={(x) => patch(i, { title: x.target.value })} className="h-8 text-xs" aria-label="Título do aviso" invalid={!!error && u.title.trim().length < 2} />
+              <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="px-1 text-muted hover:text-danger" aria-label="Remover aviso"><X className="size-4" /></button>
+            </div>
+            <Textarea value={u.body ?? ''} placeholder="Texto (opcional)" onChange={(x) => patch(i, { body: x.target.value })} className="min-h-16 text-xs" aria-label="Texto do aviso" />
+            <div className="grid gap-2 sm:grid-cols-[1fr_180px]">
+              <Input value={u.url ?? ''} placeholder="Link (opcional): https://…" onChange={(x) => patch(i, { url: x.target.value })} className="h-8 text-xs" aria-label="Link do aviso" invalid={!!u.url && !/^(https?:\/\/|\/)/i.test(u.url.trim())} />
+              <Input value={u.linkLabel ?? ''} placeholder="Texto do link" onChange={(x) => patch(i, { linkLabel: x.target.value })} className="h-8 text-xs" aria-label="Texto do link" disabled={!u.url} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+    </div>
+  );
+});
+
+const ROLE_ORDER: CommitteeRole[] = ['coordinator', 'vice', 'member'];
+
+/** Organizing committee: accounts from Usuários, as coordinator, vice-coordinator or member. */
+const CommitteeEditor = memo(function CommitteeEditor({ value, onChange, error }: { value: CommitteeMember[]; onChange: (v: CommitteeMember[]) => void; error?: string }) {
+  const { can } = useAuth();
+  const allowed = can('users:view');
+  const users = useQuery(() => (allowed ? usersService.list() : Promise.resolve([] as User[])), [allowed], ['users']);
+  const byId = new Map((users.data ?? []).map((u) => [u.id, u]));
+  const sorted = (users.data ?? []).filter((u) => u.status !== 'suspended').sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const taken = (role: CommitteeRole, except?: string) => value.some((m) => m.role === role && m.id !== except);
+  const add = (role: CommitteeRole) => onChange([...value, { id: uid('cm'), userId: '', role, name: '' }]);
+  const patch = (id: string, p: Partial<CommitteeMember>) => onChange(value.map((m) => (m.id === id ? { ...m, ...p } : m)));
+  const pick = (id: string, userId: string) => patch(id, { userId, name: byId.get(userId)?.name ?? '' });
+  const rows = [...value].sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+
+  return (
+    <div className="rounded-xl border border-line p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[13px] font-medium">Comissão organizadora</p>
+        <div className="flex flex-wrap gap-2">
+          {!taken('coordinator') && <Button size="sm" variant="ghost" onClick={() => add('coordinator')} icon={<Plus className="size-3.5" />}>Coordenador(a)</Button>}
+          {!taken('vice') && <Button size="sm" variant="ghost" onClick={() => add('vice')} icon={<Plus className="size-3.5" />}>Vice</Button>}
+          <Button size="sm" variant="secondary" onClick={() => add('member')} icon={<Plus className="size-3.5" />}>Membro</Button>
+        </div>
+      </div>
+      <p className="mb-3 text-xs text-muted">Escolha contas cadastradas em Usuários. A comissão aparece na página do evento e, como a organização, controla a sala Ao Vivo, fixa comentários e vê quem assistiu online.</p>
+      {!allowed && <p className="mb-3 text-xs text-warning">Seu papel não pode ver a lista de usuários; peça a um administrador para montar a comissão.</p>}
+      {!value.length && <p className="text-xs text-muted">Nenhuma pessoa na comissão.</p>}
+      <div className="space-y-2">
+        {rows.map((m) => {
+          const u = byId.get(m.userId);
+          const used = new Set(value.filter((x) => x.id !== m.id).map((x) => x.userId));
+          return (
+            <div key={m.id} className="grid grid-cols-[150px_1fr_auto_auto] items-center gap-2">
+              <Select value={m.role} onChange={(x) => patch(m.id, { role: x.target.value as CommitteeRole })} className="h-8 text-xs" aria-label="Função na comissão">
+                {ROLE_ORDER.map((r) => <option key={r} value={r} disabled={r !== 'member' && taken(r, m.id)}>{COMMITTEE_ROLE_LABEL[r]}</option>)}
+              </Select>
+              <Select value={m.userId} onChange={(x) => pick(m.id, x.target.value)} className={`h-8 text-xs ${error && !m.userId ? 'border-danger' : ''}`} aria-label="Conta" disabled={!allowed}>
+                <option value="">Escolha a pessoa…</option>
+                {m.userId && !u && <option value={m.userId}>{m.name || 'Conta selecionada'}</option>}
+                {sorted.filter((x) => !used.has(x.id)).map((x) => <option key={x.id} value={x.id}>{x.name} — {x.email}</option>)}
+              </Select>
+              {m.userId ? <Avatar name={u?.name ?? m.name} hue={u?.hue ?? '#6C8CFF'} src={u?.avatar} size={28} /> : <span className="size-7" />}
+              <button type="button" onClick={() => onChange(value.filter((x) => x.id !== m.id))} className="px-1 text-muted hover:text-danger" aria-label="Remover da comissão"><X className="size-4" /></button>
+            </div>
+          );
+        })}
+      </div>
+      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
     </div>
   );
 });

@@ -2,7 +2,9 @@
 export const INSTITUTION = {
   name: 'Universidade Federal do Ceará',
   shortName: 'UFC',
-  sector: 'Setor de Física',
+  universityUrl: 'https://www.ufc.br/pt',
+  departmentUrl: 'https://www.fisica.ufc.br/portal/',
+  sector: 'Departamento de Física',
   url: 'https://fisica.ufc.br/pos',
   urlLabel: 'fisica.ufc.br/pos',
   city: 'Fortaleza',

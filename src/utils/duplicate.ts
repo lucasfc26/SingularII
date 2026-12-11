@@ -33,6 +33,10 @@ export function duplicateEvent(e: EventItem): EventItem {
     featured: false,
     certificateEnabled: false,
     liveCertificateOpen: false,
+    liveCheckinOpen: false,
+    liveCheckinOpenedAt: undefined,
+    // notices belong to the original edition
+    updates: [],
     certificateCode: undefined,
     createdById: undefined,
   };

@@ -5,6 +5,8 @@ import { liveService, notificationsService, tickerService } from './community';
 import { session } from './session';
 import { parseVideoUrl, isEmbeddable } from '@/utils/video';
 import { countdown, currentScheduleIndex } from '@/utils/live';
+import { dateLabel, dayLabel, eventDays, groupSchedule, isMultiDay } from '@/utils/schedule';
+import type { EventItem } from '@/types';
 import { pageForPath } from '@/utils/permissions';
 
 /** Replies, reactions, notifications, ticker, Ao Vivo and video links (demo mode, same rules as the API). */
@@ -198,5 +200,153 @@ describe('chat do Ao Vivo', () => {
     const m = await commentsService.create('live', ev.id, 'Pergunta pelo chat');
     expect((await commentsService.list('live', ev.id)).items.map((c) => c.id)).toContain(m.id);
     expect((await liveService.room(ev.slug)).chatOpen).toBe(true);
+  });
+});
+
+describe('programação em vários dias', () => {
+  it('groups by day and finds the item happening now across days', () => {
+    const start = new Date(2026, 11, 12, 9, 0);
+    const end = new Date(2026, 11, 13, 18, 0);
+    const ev = { startsAt: start.toISOString(), endsAt: end.toISOString(), schedule: [
+      { id: 'b', date: '2026-12-13', time: '09:00', title: 'Dia 2' },
+      { id: 'a', time: '10:00', title: 'Dia 1, tarde' },
+      { id: 'c', time: '09:00', title: 'Abertura' },
+    ] };
+    expect(isMultiDay(ev)).toBe(true);
+    expect(eventDays(ev)).toEqual(['2026-12-12', '2026-12-13']);
+    const days = groupSchedule(ev);
+    expect(days.map((d) => d.date)).toEqual(['2026-12-12', '2026-12-13']);
+    expect(days[0]!.items.map((x) => x.item.id)).toEqual(['c', 'a']);
+    expect(currentScheduleIndex(ev.schedule, ev.startsAt, ev.endsAt, new Date(2026, 11, 12, 15, 0).getTime())).toBe(1);
+    expect(currentScheduleIndex(ev.schedule, ev.startsAt, ev.endsAt, new Date(2026, 11, 13, 9, 30).getTime())).toBe(0);
+    expect(dayLabel('2026-12-13', ev)).toMatch(/^Dia 2 · /);
+    // weekly course: days are counted among the days with activities (1, 2, 3…, not 1, 8, 15…)
+    const weekly = { startsAt: new Date(2027, 0, 2, 9).toISOString(), endsAt: new Date(2027, 0, 23, 12).toISOString(), schedule: [
+      { id: 'w1', time: '09:00', title: 'Aula 1' },
+      { id: 'w2', date: '2027-01-09', time: '09:00', title: 'Aula 2' },
+      { id: 'w3', date: '2027-01-16', time: '09:00', title: 'Aula 3' },
+    ] };
+    expect(dayLabel('2027-01-09', weekly)).toMatch(/^Dia 2 · /);
+    expect(dayLabel('2027-01-16', weekly)).toMatch(/^Dia 3 · /);
+    expect(dateLabel('2027-01-09', true)).toMatch(/09\/01/);
+  });
+});
+
+describe('comentários fixados e editados', () => {
+  it('the author edits (marked as edited); the event committee pins on the event page', async () => {
+    const ev = (await db.events.list())[0]!;
+    const reader = await as(READER);
+    const c = await commentsService.create('event', ev.id, 'Texto original');
+    const other = await commentsService.create('event', ev.id, 'Outro comentário');
+    await commentsService.edit(c.id, 'Texto corrigido');
+    let list = await commentsService.list('event', ev.id);
+    expect(list.items.find((x) => x.id === c.id)).toMatchObject({ body: 'Texto corrigido', canEdit: true });
+    expect(list.items.find((x) => x.id === c.id)!.editedAt).toBeTruthy();
+    expect(list.canPin).toBe(false);
+    await expect(commentsService.pin(other.id, true)).rejects.toMatchObject({ status: 403 });
+
+    const colab = await as(COLAB);
+    await expect(commentsService.edit(c.id, 'invasão')).rejects.toMatchObject({ status: 403 });
+    await db.events.update(ev.id, { committee: [{ id: 'cm1', userId: colab.id, role: 'coordinator', name: colab.name }] });
+    expect((await commentsService.list('event', ev.id)).canPin).toBe(true);
+    await commentsService.pin(other.id, true);
+    list = await commentsService.list('event', ev.id);
+    expect(list.items[0]).toMatchObject({ id: other.id, pinned: true });
+
+    await as(READER);
+    const reply = await commentsService.create('event', ev.id, 'resposta', c.id);
+    await as(EDITOR);
+    await expect(commentsService.pin(reply.id, true)).rejects.toMatchObject({ status: 400 });
+    expect(reader.id).toBeTruthy();
+  });
+});
+
+describe('presença pelo Ao Vivo', () => {
+  const live = async (patch: Partial<EventItem> = {}) => {
+    const ev = (await db.events.list())[0]!;
+    const now = Date.now();
+    await db.events.update(ev.id, { startsAt: new Date(now - 60_000).toISOString(), endsAt: new Date(now + 100 * 60_000).toISOString(), streamUrl: 'https://youtu.be/dQw4w9WgXcQ', liveVisibility: 'public', liveCheckinOpen: false, liveCheckinOpenedAt: null, liveAutoRegister: false, ...patch });
+    // the reader starts without a registration in this event
+    for (const r of (await db.registrations.list()).filter((x) => x.eventId === ev.id && x.email === READER)) await db.registrations.remove(r.id);
+    return db.events.get(ev.id);
+  };
+  const register = async (eventId: string, u: { id: string; name: string; email: string }) =>
+    db.registrations.create({ id: `reg-${u.id}`, eventId, userId: u.id, name: u.name, email: u.email, status: 'confirmed', code: 'R-1', createdAt: new Date().toISOString() });
+  const rewind = async (userId: string, ms: number) => {
+    const w = (await db.liveWatches.list()).find((x) => x.userId === userId)!;
+    await db.liveWatches.update(w.id, { lastSeenAt: new Date(Date.now() - ms).toISOString() });
+  };
+
+  it('counts time between heartbeats (capped); only registered people get attendance', async () => {
+    const ev = await live({ liveAttendancePercent: 1 }); // 1% of 101 min ≈ 61 s
+    const reader = await as(READER);
+    expect((await liveService.room(ev.slug)).requiredSeconds).toBe(61);
+    await liveService.heartbeat(ev.id);
+    await rewind(reader.id, 60_000);
+    let r = await liveService.heartbeat(ev.id);
+    expect(r).toMatchObject({ seconds: 60, attended: false, canConfirm: false });
+    // a long gap counts 75 s at most; enough time, but no registration: no attendance
+    await rewind(reader.id, 10 * 60_000);
+    r = await liveService.heartbeat(ev.id);
+    expect(r).toMatchObject({ seconds: 135, attended: false });
+    expect((await db.registrations.list()).some((x) => x.eventId === ev.id && x.userId === reader.id)).toBe(false);
+    // once registered, the time already watched counts
+    await register(ev.id, reader);
+    r = await liveService.heartbeat(ev.id);
+    expect(r).toMatchObject({ attended: true, canConfirm: true });
+  });
+
+  it('automatic registration (opt-in): reaching the time registers the person', async () => {
+    const ev = await live({ liveAttendancePercent: 1, liveAutoRegister: true });
+    const reader = await as(READER);
+    await liveService.heartbeat(ev.id);
+    await rewind(reader.id, 70_000);
+    const r = await liveService.heartbeat(ev.id);
+    expect(r).toMatchObject({ attended: true, registered: true });
+    expect((await db.registrations.list()).find((x) => x.eventId === ev.id && x.userId === reader.id)).toMatchObject({ status: 'confirmed', attended: true });
+  });
+
+  it('check-in: registered only, once per opening; the team controls it and sees who watched', async () => {
+    const ev = await live({ schedule: [{ id: 'p1', time: '00:00', title: 'Abertura' }] });
+    const reader = await as(READER);
+    await expect(liveService.checkin(ev.id, 'p1')).rejects.toMatchObject({ code: 'CHECKIN_CLOSED' });
+    await expect(liveService.controls(ev.id, { checkinOpen: true })).rejects.toMatchObject({ status: 403 });
+    await expect(liveService.attendance(ev.id)).rejects.toMatchObject({ status: 403 });
+
+    const colab = await as(COLAB);
+    await db.events.update(ev.id, { committee: [{ id: 'cm1', userId: colab.id, role: 'member', name: colab.name }] });
+    await liveService.controls(ev.id, { checkinOpen: true });
+
+    await as(READER);
+    await expect(liveService.checkin(ev.id, 'p1')).rejects.toMatchObject({ status: 403, code: 'REGISTRATION_REQUIRED' });
+    await register(ev.id, reader);
+    const r = await liveService.checkin(ev.id, 'p1');
+    expect(r).toMatchObject({ attended: true, checkedIn: true });
+    expect(r.checkins[0]).toMatchObject({ itemId: 'p1', label: 'Abertura' });
+    // same opening: still one check-in, whatever part is sent
+    expect((await liveService.checkin(ev.id, 'outra')).checkins).toHaveLength(1);
+
+    // closing and opening again starts a new round
+    await as(COLAB);
+    await liveService.controls(ev.id, { checkinOpen: false });
+    await new Promise((ok) => setTimeout(ok, 5));
+    await liveService.controls(ev.id, { checkinOpen: true });
+    await as(READER);
+    expect((await liveService.room(ev.slug)).me?.checkedIn).toBe(false);
+    expect((await liveService.checkin(ev.id, 'p1')).checkins).toHaveLength(2);
+
+    await as(COLAB);
+    const att = await liveService.attendance(ev.id);
+    expect(att.rows.find((x) => x.userId === reader.id)).toMatchObject({ attended: true });
+  });
+
+  it('automatic registration also lets people without a registration check in', async () => {
+    const ev = await live({ liveAutoRegister: true });
+    await as(EDITOR);
+    await liveService.controls(ev.id, { checkinOpen: true });
+    const reader = await as(READER);
+    expect((await liveService.room(ev.slug)).me?.canConfirm).toBe(true);
+    expect((await liveService.checkin(ev.id)).attended).toBe(true);
+    expect((await db.registrations.list()).find((x) => x.eventId === ev.id && x.userId === reader.id)).toMatchObject({ status: 'confirmed', attended: true });
   });
 });

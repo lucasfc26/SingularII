@@ -2,13 +2,14 @@
  * Notifications (the bell), the "Agora" ticker and the Ao Vivo room.
  * API mode uses the dedicated endpoints; demo mode keeps everything in localStorage.
  */
-import type { AppNotification, EventItem, NewsItem, TickerItem } from '@/types';
+import type { AppNotification, EventItem, LiveAttendanceRow, LiveCheckin, NewsItem, Registration, TickerItem, User } from '@/types';
 import { db } from './index';
 import { ApiError, API_MODE, request } from './http';
 import { emitChange } from './store';
 import { session } from './session';
 import { isStaff } from '@/utils/permissions';
 import { uid } from '@/utils/format';
+import { demoIsEventTeam, eventSeconds, MAX_HEARTBEAT_GAP, requiredWatchSeconds } from './eventTeam';
 
 const me = () => session.get();
 const requireUser = () => {
@@ -137,6 +138,17 @@ export const tickerService = {
 
 /* ================================================================ Ao Vivo */
 export type LiveEvent = Pick<EventItem, 'id' | 'slug' | 'title' | 'summary' | 'cover' | 'type' | 'modality' | 'startsAt' | 'endsAt' | 'liveVisibility' | 'organizer' | 'speakers'> & { onAir: boolean };
+/** Online attendance of the signed-in person. */
+export interface MyLiveAttendance {
+  seconds: number;
+  checkins: LiveCheckin[];
+  attended: boolean;
+  registered: boolean;
+  /** attendance can count: confirmed registration, or automatic registration turned on */
+  canConfirm: boolean;
+  /** already checked in since the organizers last opened the check-in */
+  checkedIn: boolean;
+}
 export interface LiveRoom {
   id: string;
   slug: string;
@@ -150,12 +162,61 @@ export interface LiveRoom {
   /** certificates are turned on for the event (needed to release the QR code) */
   certificateEnabled?: boolean;
   chatOpen?: boolean;
-  /** this person runs the room (team, editors, the event's speakers) */
+  /** "Confirmar presença" button open to viewers */
+  checkinOpen?: boolean;
+  /** people without a registration get one when they reach the attendance */
+  autoRegister?: boolean;
+  /** share of the event (%) that confirms attendance automatically */
+  attendancePercent?: number;
+  requiredSeconds?: number;
+  me?: MyLiveAttendance;
+  /** this person runs the room (team, committee, editors, the event's speakers) */
   canRun?: boolean;
 }
+export interface LiveControls { chatOpen?: boolean; certificateOpen?: boolean; checkinOpen?: boolean; autoRegister?: boolean }
+export interface LiveAttendance { totalSeconds: number; requiredSeconds?: number; percent?: number; rows: LiveAttendanceRow[] }
+
 /** The room opens 15 minutes before the start. */
 export const SOON_MS = 15 * 60_000;
 const isOnAir = (e: Pick<EventItem, 'startsAt' | 'endsAt'>, now = Date.now()) => Date.parse(e.startsAt) - SOON_MS <= now && now <= Date.parse(e.endsAt);
+
+/* ---- demo helpers ---- */
+const signedInUser = async () => {
+  const s = me();
+  return s.userId ? (await db.users.list()).find((u) => u.id === s.userId) : undefined;
+};
+const findLive = async (idOrSlug: string) => {
+  const e = (await db.events.list()).find((x) => x.id === idOrSlug || x.slug === idOrSlug);
+  if (!e || !e.streamUrl) throw new ApiError('Esta transmissão não existe.', 404);
+  return e;
+};
+const isMine = (r: Registration, u: User) => r.userId === u.id || r.email.toLowerCase() === u.email.toLowerCase();
+async function demoAccess(e: EventItem, user: User | undefined) {
+  const registered = !!user && (await db.registrations.list()).some((r) => r.eventId === e.id && r.status === 'confirmed' && isMine(r, user));
+  const manager = await demoIsEventTeam(e, user);
+  const canWatch = (e.liveVisibility ?? 'public') === 'public' || manager || registered;
+  return { registered, manager, canWatch };
+}
+async function demoMine(e: EventItem, u: User): Promise<MyLiveAttendance> {
+  const w = (await db.liveWatches.list()).find((x) => x.eventId === e.id && x.userId === u.id);
+  const reg = (await db.registrations.list()).find((r) => r.eventId === e.id && r.status === 'confirmed' && isMine(r, u));
+  const checkins = w?.checkins ?? [];
+  const round = e.liveCheckinOpenedAt;
+  return { seconds: w?.seconds ?? 0, checkins, attended: !!reg?.attended, registered: !!reg, canConfirm: !!reg || !!e.liveAutoRegister, checkedIn: !!round && checkins.some((c) => c.round === round) };
+}
+/** Confirms attendance of confirmed registrations; others only with the automatic registration on (same as the API). */
+async function demoMarkAttended(e: EventItem, u: User) {
+  const reg = (await db.registrations.list()).find((r) => r.eventId === e.id && r.status !== 'cancelled' && isMine(r, u));
+  if (reg?.status === 'confirmed' && reg.attended) return;
+  if (reg?.status !== 'confirmed' && !e.liveAutoRegister) return;
+  if (reg) await db.registrations.update(reg.id, { attended: true, status: 'confirmed' });
+  else await db.registrations.create({ id: uid('reg'), eventId: e.id, userId: u.id, name: u.name, email: u.email, createdAt: new Date().toISOString(), status: 'confirmed', attended: true, code: `HZ-${Math.random().toString(36).slice(2, 7).toUpperCase()}` });
+  if (reg?.status !== 'confirmed') {
+    const fresh = await db.events.get(e.id);
+    await db.events.update(e.id, { registeredCount: fresh.registeredCount + 1 });
+  }
+  emitChange('registrations');
+}
 
 export const liveService = {
   async list(): Promise<{ now: LiveEvent[]; upcoming: LiveEvent[] }> {
@@ -169,16 +230,10 @@ export const liveService = {
   },
   async room(idOrSlug: string): Promise<LiveRoom> {
     if (API_MODE) return request(`/live/${encodeURIComponent(idOrSlug)}`);
-    const e = (await db.events.list()).find((x) => x.id === idOrSlug || x.slug === idOrSlug);
-    if (!e || !e.streamUrl) throw new ApiError('Esta transmissão não existe.', 404);
-    const s = me();
-    const user = s.userId ? (await db.users.list()).find((u) => u.id === s.userId) : undefined;
-    const registered = !!user && (await db.registrations.list()).some((r) => r.eventId === e.id && r.status === 'confirmed' && (r.userId === user.id || r.email === user.email));
-    const profiles = (e.speakers ?? []).map((sp) => sp.profileId).filter(Boolean) as string[];
-    const speaker = !!user && profiles.length > 0 && (await db.authors.list()).some((a) => profiles.includes(a.id) && (a as { userId?: string }).userId === user.id);
-    const manager = !!user && (user.role === 'superadmin' || user.role === 'admin' || user.role === 'editor' || e.createdById === user.id || speaker);
+    const e = await findLive(idOrSlug);
+    const user = await signedInUser();
+    const { registered, manager, canWatch } = await demoAccess(e, user);
     const visibility = e.liveVisibility ?? 'public';
-    const canWatch = visibility === 'public' || manager || registered;
     const open = !!e.certificateEnabled && !!e.liveCertificateOpen && !!e.certificateCode;
     return {
       id: e.id, slug: e.slug, onAir: isOnAir(e), ended: Date.now() > Date.parse(e.endsAt), visibility, canWatch,
@@ -187,21 +242,97 @@ export const liveService = {
       certificate: open ? (manager || registered ? { open: true, code: e.certificateCode } : { open: true }) : { open: false },
       certificateEnabled: !!e.certificateEnabled && !!e.certificateCode,
       chatOpen: !!e.liveChatOpen,
+      checkinOpen: !!e.liveCheckinOpen,
+      autoRegister: !!e.liveAutoRegister,
+      attendancePercent: e.liveAttendancePercent ?? undefined,
+      requiredSeconds: requiredWatchSeconds(e) ?? undefined,
+      me: user && canWatch ? await demoMine(e, user) : undefined,
       canRun: manager,
     };
   },
-  /** Open/close the chat or release the certificate QR code, from the room. */
-  async controls(idOrSlug: string, input: { chatOpen?: boolean; certificateOpen?: boolean }): Promise<{ chatOpen: boolean; certificateOpen: boolean }> {
+  /** Open/close the chat or the check-in, or release the certificate QR code, from the room. */
+  async controls(idOrSlug: string, input: LiveControls): Promise<Required<LiveControls>> {
     if (API_MODE) {
-      const r = await request<{ chatOpen: boolean; certificateOpen: boolean }>(`/live/${encodeURIComponent(idOrSlug)}/controls`, { method: 'PUT', body: input });
+      const r = await request<Required<LiveControls>>(`/live/${encodeURIComponent(idOrSlug)}/controls`, { method: 'PUT', body: input });
       emitChange('events');
       return r;
     }
     const room = await this.room(idOrSlug);
     if (!room.canRun) throw new ApiError('Só a organização e os palestrantes do evento controlam a sala.', 403);
     if (input.certificateOpen && !room.certificateEnabled) throw new ApiError('Ative os certificados do evento no painel antes de liberar o QR Code.', 400);
-    const e = await db.events.update(room.id, { ...(input.chatOpen !== undefined && { liveChatOpen: input.chatOpen }), ...(input.certificateOpen !== undefined && { liveCertificateOpen: input.certificateOpen }) });
+    const e = await db.events.update(room.id, {
+      ...(input.chatOpen !== undefined && { liveChatOpen: input.chatOpen }),
+      ...(input.certificateOpen !== undefined && { liveCertificateOpen: input.certificateOpen }),
+      ...(input.checkinOpen !== undefined && { liveCheckinOpen: input.checkinOpen }),
+      ...(input.checkinOpen && !(await db.events.get(room.id)).liveCheckinOpen && { liveCheckinOpenedAt: new Date().toISOString() }),
+      ...(input.autoRegister !== undefined && { liveAutoRegister: input.autoRegister }),
+    });
     emitChange('events');
-    return { chatOpen: !!e.liveChatOpen, certificateOpen: !!e.liveCertificateOpen };
+    return { chatOpen: !!e.liveChatOpen, certificateOpen: !!e.liveCertificateOpen, checkinOpen: !!e.liveCheckinOpen, autoRegister: !!e.liveAutoRegister };
+  },
+  /** Heartbeat of the room while the stream is on screen: counts the time watched. */
+  async heartbeat(eventId: string): Promise<MyLiveAttendance & { onAir: boolean }> {
+    if (API_MODE) return request(`/live/${encodeURIComponent(eventId)}/heartbeat`, { method: 'POST' });
+    const s = requireUser();
+    const e = await findLive(eventId);
+    const user = await db.users.get(s.userId!);
+    if (!(await demoAccess(e, user)).canWatch) throw new ApiError('Esta transmissão é só para inscritos.', 403, 'LIVE_PRIVATE');
+    const now = new Date();
+    const onAir = Date.parse(e.startsAt) <= now.getTime() && now.getTime() <= Date.parse(e.endsAt);
+    if (onAir) {
+      const prev = (await db.liveWatches.list()).find((x) => x.eventId === e.id && x.userId === user.id);
+      if (prev) {
+        const gap = Math.round((now.getTime() - Date.parse(prev.lastSeenAt)) / 1000);
+        const seconds = Math.min(eventSeconds(e), prev.seconds + (gap > 0 ? Math.min(gap, MAX_HEARTBEAT_GAP) : 0));
+        await db.liveWatches.update(prev.id, { seconds, lastSeenAt: now.toISOString() });
+        const required = requiredWatchSeconds(e);
+        if (required !== null && seconds >= required) await demoMarkAttended(e, user);
+      } else {
+        await db.liveWatches.create({ id: uid('lw'), eventId: e.id, userId: user.id, seconds: 0, firstSeenAt: now.toISOString(), lastSeenAt: now.toISOString(), checkins: [] });
+      }
+    }
+    return { onAir, ...(await demoMine(e, user)) };
+  },
+  /** "Confirmar presença" during the part of the event happening now. */
+  async checkin(eventId: string, itemId?: string): Promise<MyLiveAttendance> {
+    if (API_MODE) {
+      const r = await request<MyLiveAttendance>(`/live/${encodeURIComponent(eventId)}/checkin`, { method: 'POST', body: { itemId } });
+      emitChange('registrations');
+      return r;
+    }
+    const s = requireUser();
+    const e = await findLive(eventId);
+    const user = await db.users.get(s.userId!);
+    if (!(await demoAccess(e, user)).canWatch) throw new ApiError('Esta transmissão é só para inscritos.', 403, 'LIVE_PRIVATE');
+    const now = Date.now();
+    const round = e.liveCheckinOpenedAt;
+    if (!e.liveCheckinOpen || !round) throw new ApiError('A confirmação de presença não está aberta agora.', 409, 'CHECKIN_CLOSED');
+    if (now < Date.parse(e.startsAt) - SOON_MS || now > Date.parse(e.endsAt)) throw new ApiError('A confirmação de presença só vale durante o evento.', 409, 'CHECKIN_CLOSED');
+    const registered = (await db.registrations.list()).some((r) => r.eventId === e.id && r.status === 'confirmed' && isMine(r, user));
+    if (!registered && !e.liveAutoRegister) throw new ApiError('Só quem tem inscrição confirmada no evento registra presença.', 403, 'REGISTRATION_REQUIRED');
+    const item = e.schedule.find((x) => x.id === itemId);
+    const prev = (await db.liveWatches.list()).find((x) => x.eventId === e.id && x.userId === user.id);
+    const checkins = prev?.checkins ?? [];
+    if (!checkins.some((c) => c.round === round)) {
+      const next = [...checkins, { at: new Date(now).toISOString(), round, ...(item && { itemId: item.id, label: item.title }) }];
+      if (prev) await db.liveWatches.update(prev.id, { checkins: next });
+      else await db.liveWatches.create({ id: uid('lw'), eventId: e.id, userId: user.id, seconds: 0, firstSeenAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), checkins: next });
+    }
+    await demoMarkAttended(e, user);
+    return demoMine(e, user);
+  },
+  /** Organizers: who watched online, for how long, and their check-ins. */
+  async attendance(eventId: string): Promise<LiveAttendance> {
+    if (API_MODE) return request(`/live/${encodeURIComponent(eventId)}/attendance`);
+    const e = (await db.events.list()).find((x) => x.id === eventId || x.slug === eventId);
+    if (!e) throw new ApiError('Evento não encontrado.', 404);
+    if (!(await demoIsEventTeam(e, await signedInUser()))) throw new ApiError('Só a organização do evento vê a participação online.', 403);
+    const [watches, users, regs] = await Promise.all([db.liveWatches.list(), db.users.list(), db.registrations.list()]);
+    const rows = watches.filter((w) => w.eventId === e.id).sort((a, b) => b.seconds - a.seconds).flatMap((w): LiveAttendanceRow[] => {
+      const u = users.find((x) => x.id === w.userId);
+      if (!u) return [];
+      return [{ userId: u.id, name: u.name, email: u.email, hue: u.hue, avatar: u.avatar, seconds: w.seconds, firstSeenAt: w.firstSeenAt, lastSeenAt: w.lastSeenAt, checkins: w.checkins, attended: regs.some((r) => r.eventId === e.id && r.status === 'confirmed' && isMine(r, u) && !!r.attended) }];
+    });
+    return { totalSeconds: eventSeconds(e), requiredSeconds: requiredWatchSeconds(e) ?? undefined, percent: e.liveAttendancePercent ?? undefined, rows };
   },
 };

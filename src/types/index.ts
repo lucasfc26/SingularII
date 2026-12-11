@@ -217,11 +217,58 @@ export interface Speaker {
 
 export interface ScheduleItem {
   id: ID;
+  /** Day of the item (YYYY-MM-DD) in events that last more than one day; empty = first day. */
+  date?: string;
   time: string; // HH:mm
   title: string;
+  /** Shown when the item is opened on the event page. */
   description?: string;
   speakerId?: ID;
 }
+
+/** News, notice or link posted inside an event. */
+export interface EventUpdate {
+  id: ID;
+  title: string;
+  body?: string;
+  url?: string;
+  linkLabel?: string;
+  createdAt: ISODate;
+}
+
+export type CommitteeRole = 'coordinator' | 'vice' | 'member';
+
+/** Member of the organizing committee: a platform account. */
+export interface CommitteeMember {
+  id: ID;
+  userId: ID;
+  role: CommitteeRole;
+  /** Copied from the account when saved (shown even before the people list loads). */
+  name: string;
+}
+
+/** Committee member as shown on the event page (fresh name and photo of the account). */
+export interface CommitteePerson extends CommitteeMember {
+  hue: string;
+  avatar?: string;
+}
+
+/** One person who watched an event in the Ao Vivo room (organizers' view). */
+export interface LiveAttendanceRow {
+  userId: ID;
+  name: string;
+  email: string;
+  hue: string;
+  avatar?: string;
+  seconds: number;
+  firstSeenAt: ISODate;
+  lastSeenAt: ISODate;
+  checkins: LiveCheckin[];
+  /** attendance confirmed on the registration (certificate) */
+  attended: boolean;
+}
+
+export interface LiveCheckin { at: ISODate; /** opening of the check-in it belongs to */ round?: ISODate; itemId?: ID; label?: string }
 
 export interface EventItem extends Owned {
   id: ID;
@@ -271,6 +318,18 @@ export interface EventItem extends Owned {
   certificateCode?: string;
   /** Only participants marked as present can claim. */
   certificateRequiresAttendance?: boolean;
+  /** News, notices and links posted inside the event. */
+  updates?: EventUpdate[];
+  /** Organizing committee: coordinator, vice-coordinator and members (platform accounts). */
+  committee?: CommitteeMember[];
+  /** Ao Vivo: watching at least this share of the event (%) confirms attendance; empty = off. */
+  liveAttendancePercent?: number | null;
+  /** Ao Vivo: viewers can click "Confirmar presença" next to the chat. */
+  liveCheckinOpen?: boolean;
+  /** When the check-in was last opened (one check-in per person per opening; set by the server). */
+  liveCheckinOpenedAt?: ISODate | null;
+  /** Ao Vivo: people without a registration who reach the attendance get one automatically. */
+  liveAutoRegister?: boolean;
 }
 
 export interface Certificate {
@@ -380,6 +439,12 @@ export interface CommentItem {
   createdAt: ISODate;
   user: { id: ID; name: string; hue: string; avatar?: string };
   canDelete?: boolean;
+  /** The author can change the text */
+  canEdit?: boolean;
+  /** Pinned to the top by the event's team or moderators */
+  pinned?: boolean;
+  /** When the text was last edited */
+  editedAt?: ISODate | null;
   /** Top-level comment of the thread when this is a reply */
   parentId?: ID | null;
   reactions?: { heart: number; like: number };
@@ -428,6 +493,8 @@ export interface StoredComment {
   status: 'visible' | 'hidden';
   createdAt: ISODate;
   parentId?: ID | null;
+  pinned?: boolean;
+  editedAt?: ISODate | null;
   user?: { id: ID; name: string; email?: string; hue: string; avatar?: string };
   target?: { title: string; slug: string } | null;
 }
@@ -484,3 +551,6 @@ export interface Paginated<T> {
   page: number;
   pages: number;
 }
+
+/** Demo mode only: watch time of one person in one live room. */
+export interface StoredLiveWatch { id: ID; eventId: ID; userId: ID; seconds: number; firstSeenAt: ISODate; lastSeenAt: ISODate; checkins: LiveCheckin[] }

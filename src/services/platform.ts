@@ -13,6 +13,7 @@ import { ALL_FEATURES, defaultFeatures, FEATURES, can, type FeatureDef } from '@
 import { compressImage, readFileAsDataURL } from '@/utils/files';
 import { uid } from '@/utils/format';
 import { allowed } from '@/utils/consent';
+import { demoIsEventTeam } from './eventTeam';
 
 const isLive = (x: { status: string; publishedAt: string }) =>
   x.status === 'published' || (x.status === 'scheduled' && new Date(x.publishedAt) <= new Date());
@@ -64,7 +65,7 @@ export const featuresService = {
 };
 
 /* ================================================================ comments */
-export interface CommentThread { enabled: boolean; globalEnabled: boolean; itemEnabled: boolean; total?: number; items: CommentItem[] }
+export interface CommentThread { enabled: boolean; globalEnabled: boolean; itemEnabled: boolean; total?: number; items: CommentItem[]; /** the signed-in person can pin comments here */ canPin?: boolean }
 export interface ReactionState { reactions: { heart: number; like: number }; mine: ReactionKind[] }
 const TARGET_PATH: Record<CommentTarget, string> = { article: '/artigos/', news: '/noticias/', event: '/eventos/', live: '/ao-vivo/' };
 
@@ -78,6 +79,16 @@ async function demoTarget(type: CommentTarget, id: string) {
 }
 const openFor = (type: CommentTarget, itemOn: boolean, globalOn: boolean) => (type === 'live' ? itemOn : globalOn && itemOn);
 
+/** Demo: moderators pin anywhere; the event's team (committee included) on events and the live chat. */
+async function demoCanPin(type: CommentTarget, targetId: string) {
+  const s = me();
+  if (!s.userId) return false;
+  if (can(await demoGrants(s.role), 'comments:moderate')) return true;
+  if (type !== 'event' && type !== 'live') return false;
+  const e = (await db.events.list()).find((x) => x.id === targetId);
+  return !!e && demoIsEventTeam(e, { id: s.userId, role: s.role! });
+}
+
 export const commentsService = {
   async list(type: CommentTarget, id: string): Promise<CommentThread> {
     if (API_MODE) return request(`/comments?type=${type}&id=${encodeURIComponent(id)}`);
@@ -90,17 +101,18 @@ export const commentsService = {
       const u = users.find((x) => x.id === c.userId);
       const rs = reactions.filter((r) => r.commentId === c.id);
       return {
-        id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId ?? null,
+        id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId ?? null, pinned: !!c.pinned, editedAt: c.editedAt ?? null,
         user: { id: c.userId, name: u?.name ?? 'Conta removida', hue: u?.hue ?? '#6C8CFF', avatar: u?.avatar },
         canDelete: moderator || c.userId === s.userId,
+        canEdit: !!s.userId && c.userId === s.userId,
         reactions: { heart: rs.filter((r) => r.kind === 'heart').length, like: rs.filter((r) => r.kind === 'like').length },
         mine: rs.filter((r) => r.userId === s.userId).map((r) => r.kind),
       };
     };
-    const top = rows.filter((c) => !c.parentId);
+    const top = rows.filter((c) => !c.parentId).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
     const items = top.map((c) => ({ ...view(c), replies: rows.filter((r) => r.parentId === c.id).map(view) }));
     const itemEnabled = target.allowComments !== false;
-    return { enabled: openFor(type, itemEnabled, settings.commentsEnabled), globalEnabled: type === 'live' || settings.commentsEnabled, itemEnabled, total: items.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0), items };
+    return { enabled: openFor(type, itemEnabled, settings.commentsEnabled), globalEnabled: type === 'live' || settings.commentsEnabled, itemEnabled, total: items.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0), items, canPin: await demoCanPin(type, id) };
   },
   async create(type: CommentTarget, id: string, body: string, replyTo?: string): Promise<CommentItem> {
     if (API_MODE) {
@@ -137,7 +149,39 @@ export const commentsService = {
       });
       emitChange('notifications');
     }
-    return { id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId, user: { id: user.id, name: user.name, hue: user.hue, avatar: user.avatar }, canDelete: true, reactions: { heart: 0, like: 0 }, mine: [], replies: [] };
+    return { id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId, user: { id: user.id, name: user.name, hue: user.hue, avatar: user.avatar }, canDelete: true, canEdit: true, pinned: false, reactions: { heart: 0, like: 0 }, mine: [], replies: [] };
+  },
+  /** The author changes the text; the comment shows "editado" from then on. */
+  async edit(commentId: string, body: string): Promise<{ id: string; body: string; editedAt?: string | null }> {
+    const text = body.trim();
+    if (text.length < 2) throw new ApiError('Escreva um comentário.', 400);
+    if (text.length > 2000) throw new ApiError('Use até 2000 caracteres.', 400);
+    if (API_MODE) {
+      const r = await request<{ id: string; body: string; editedAt?: string | null }>(`/comments/${commentId}`, { method: 'PUT', body: { body: text } });
+      emitChange('comments');
+      return r;
+    }
+    const u = requireUser();
+    const c = (await db.comments.list()).find((x) => x.id === commentId && x.status === 'visible');
+    if (!c) throw new ApiError('Comentário não encontrado.', 404);
+    if (c.userId !== u.userId) throw new ApiError('Você só pode editar os seus comentários.', 403);
+    if (text === c.body) return { id: c.id, body: c.body, editedAt: c.editedAt };
+    const saved = await db.comments.update(c.id, { body: text, editedAt: new Date().toISOString() });
+    return { id: saved.id, body: saved.body, editedAt: saved.editedAt };
+  },
+  /** Pin/unpin a top-level comment (event team on events and the live chat; moderators anywhere). */
+  async pin(commentId: string, pinned: boolean) {
+    if (API_MODE) {
+      await request(`/comments/${commentId}/pin`, { method: 'POST', body: { pinned } });
+      emitChange('comments');
+      return;
+    }
+    requireUser();
+    const c = (await db.comments.list()).find((x) => x.id === commentId && x.status === 'visible');
+    if (!c) throw new ApiError('Comentário não encontrado.', 404);
+    if (c.parentId) throw new ApiError('Só comentários principais podem ser fixados, não respostas.', 400);
+    if (!(await demoCanPin(c.targetType, c.targetId))) throw new ApiError('Só a organização do evento e a moderação fixam comentários.', 403);
+    await db.comments.update(c.id, { pinned });
   },
   /** Heart / thumbs-up: toggles the signed-in person's reaction. */
   async react(commentId: string, kind: ReactionKind): Promise<ReactionState> {

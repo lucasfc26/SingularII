@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Award, ExternalLink, LayoutDashboard, LogOut, Menu, Search, User as UserIcon, X } from 'lucide-react';
+import { Award, LayoutDashboard, LogOut, Menu, Search, User as UserIcon, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { INSTITUTION } from '@/data/institution';
 import { ThemeToggle } from './ThemeToggle';
@@ -139,23 +139,44 @@ export function Header() {
       >
         <AnimatePresence initial={false}>
           {!scrolled && (
-            <motion.a
-              href={INSTITUTION.url}
-              target="_blank"
-              rel="noopener noreferrer"
+            <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
-              className="pointer-events-auto flex items-center gap-2 overflow-hidden pb-2 font-mono text-[10px] tracking-[0.12em] text-muted uppercase transition-colors hover:text-fg sm:text-[10.5px]"
-              aria-label={`${INSTITUTION.name} — ${INSTITUTION.sector} (abre ${INSTITUTION.urlLabel})`}
+              className="pointer-events-auto flex items-center gap-2 overflow-hidden pb-2 font-mono text-[12px] tracking-[0.12em] text-muted uppercase sm:text-[12.6px]"
             >
-              <img src="/logos/ufc-brasao.webp" alt="" width={11} height={14} className="h-3.5 w-auto shrink-0" aria-hidden />
-              <span>{INSTITUTION.name}</span>
-              <span className="hidden sm:inline">· {INSTITUTION.sector}</span>
-              <span className="hidden text-accent md:inline">· {INSTITUTION.urlLabel}</span>
-              <ExternalLink className="size-3" aria-hidden />
-            </motion.a>
+              <a
+                href={INSTITUTION.universityUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 transition-opacity hover:opacity-80"
+                aria-label={`${INSTITUTION.name} (abre ufc.br)`}
+              >
+                <img src="/logos/ufc-brasao.webp" alt="" width={13} height={17} className="h-[17px] w-auto shrink-0" aria-hidden />
+                <span className="text-[#28A348]">{INSTITUTION.name}</span>
+              </a>
+              <span className="hidden sm:inline" aria-hidden>·</span>
+              <a
+                href={INSTITUTION.departmentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden text-[#3366CC] transition-opacity hover:opacity-80 sm:inline"
+                aria-label={`${INSTITUTION.sector} (abre fisica.ufc.br/portal)`}
+              >
+                {INSTITUTION.sector}
+              </a>
+              <a
+                href={INSTITUTION.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden items-center gap-2 text-accent transition-opacity hover:opacity-80 sm:flex"
+                aria-label={`Pós-Graduação em Física (abre ${INSTITUTION.urlLabel})`}
+              >
+                <span className="hidden md:inline"><span className="text-muted">· </span>{INSTITUTION.urlLabel}</span>
+                <img src="/logos/fisica-ufc.png" alt="" width={24} height={17} className="h-[17px] w-auto shrink-0" aria-hidden />
+              </a>
+            </motion.div>
           )}
         </AnimatePresence>
         <div

@@ -208,8 +208,10 @@ usersRouter.patch('/:id', ah(async (req, res) => {
   const self = me.id === target.id;
   const manager = can(me.role, 'users:manage');
   if (!self && !manager) throw forbidden();
-  if (!self) assertCanManageUser(me.role, target);
   const raw = req.body as Record<string, unknown>;
+  // the photo is the exception: administrators change it on any account but a superadmin's
+  const photoOnly = Object.keys(raw).every((k) => k === 'avatar');
+  if (!self && !(photoOnly && target.role !== 'superadmin')) assertCanManageUser(me.role, target);
   const data = pickFields('User', raw, ['passwordHash', 'id', 'createdAt', 'emailVerifiedAt', 'lastSeenAt']);
   if (!manager) for (const k of Object.keys(data)) if (!SELF_FIELDS.includes(k)) delete data[k];
   if ('avatar' in data) assertAvatar(data.avatar);

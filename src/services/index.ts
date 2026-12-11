@@ -1,7 +1,7 @@
 import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
-  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem,
+  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem, StoredLiveWatch, CommitteePerson,
 } from '@/types';
 import { authors as authorSeed } from '@/data/authors';
 import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
@@ -43,6 +43,7 @@ export const db = {
   comments: createCollection<StoredComment>('comments', []),
   reactions: createCollection<StoredReaction>('reactions', []),
   notifications: createCollection<AppNotification>('notifications', []),
+  liveWatches: createCollection<StoredLiveWatch>('liveWatches', []),
   ticker: createCollection<TickerItem>('ticker', []),
   campaigns: createCollection<NewsletterCampaign>('campaigns', []),
   roleFeatures: createCollection<{ id: Role; features: string[] }>('roleFeatures', []),
@@ -193,11 +194,26 @@ export const eventsService = {
   create: (e: EventItem) => db.events.create(stamp(e)),
   async update(id: string, patch: Partial<EventItem>) {
     await assertCanManage(() => db.events.get(id));
-    return db.events.update(id, patch);
+    if (API_MODE) return db.events.update(id, patch);
+    // demo: opening the check-in starts a new round (the API does the same)
+    const cur = await db.events.get(id);
+    const { liveCheckinOpenedAt: _ignored, ...rest } = patch;
+    return db.events.update(id, { ...rest, ...(rest.liveCheckinOpen && !cur.liveCheckinOpen && { liveCheckinOpenedAt: new Date().toISOString() }) });
   },
   async remove(id: string) {
     await assertCanManage(() => db.events.get(id));
     return db.events.remove(id);
+  },
+
+  /** Organizing committee with the current name and photo of each account. */
+  async committee(event: Pick<EventItem, 'id' | 'committee'>): Promise<CommitteePerson[]> {
+    if (!event.committee?.length) return [];
+    if (API_MODE) return request<CommitteePerson[]>(`/events/${event.id}/committee`);
+    const users = await db.users.list();
+    return event.committee.flatMap((m) => {
+      const u = users.find((x) => x.id === m.userId);
+      return u ? [{ ...m, name: u.name, hue: u.hue, avatar: u.avatar }] : [];
+    });
   },
 
   async registrations(eventId: string) {
@@ -560,7 +576,9 @@ export const usersService = {
     const target = await db.users.get(id);
     const me = session.get();
     const self = me.userId === id;
-    if (!self) demo.assertCanManageUser(target);
+    // the photo is the exception: administrators change it on any account but a superadmin's
+    const photoOnly = Object.keys(patch).every((k) => k === 'avatar');
+    if (!self && !(photoOnly && target.role !== 'superadmin' && isAdminRole(me.role))) demo.assertCanManageUser(target);
     const clean: Partial<User> = { ...patch };
     if (!isAdminRole(me.role)) {
       delete clean.email;

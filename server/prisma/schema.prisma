@@ -13,25 +13,26 @@ datasource db {
 }
 
 model User {
-  id              String      @id @default(cuid())
+  id              String            @id @default(cuid())
   name            String
-  email           String      @unique
+  email           String            @unique
   passwordHash    String
-  role            String      @default("leitor") // superadmin | admin | editor | colaborador | leitor
-  status          String      @default("active") // active | pending | suspended
-  createdAt       DateTime    @default(now())
-  lastSeenAt      DateTime    @default(now())
+  role            String            @default("leitor") // superadmin | admin | editor | colaborador | leitor
+  status          String            @default("active") // active | pending | suspended
+  createdAt       DateTime          @default(now())
+  lastSeenAt      DateTime          @default(now())
   location        String?
   bio             String?
-  interests       String[]    @default([])
-  newsletter      Boolean     @default(false)
-  hue             String      @default("#6C8CFF")
+  interests       String[]          @default([])
+  newsletter      Boolean           @default(false)
+  hue             String            @default("#6C8CFF")
   avatar          String? // data: URL (resized on the client) or https URL
   emailVerifiedAt DateTime?
   authTokens      AuthToken[]
   comments        Comment[]
   reactions       CommentReaction[]
   notifications   Notification[]
+  liveWatches     LiveWatch[]
 }
 
 /// One-time secrets sent by e-mail: account verification codes and temporary
@@ -202,7 +203,20 @@ model Event {
   /// Ao Vivo: chat of the live room, opened by the event's team or speakers
   liveChatOpen                  Boolean        @default(false)
   registrations                 Registration[]
+  /// News, notices and links posted inside the event: [{ id, title, body, url?, linkLabel?, createdAt }]
+  updates                       Json?
+  /// Organizing committee (platform accounts): [{ id, userId, role: coordinator | vice | member, name }]
+  committee                     Json?
+  /// Ao Vivo: minimum share of the event watched (%) for automatic attendance (null = off)
+  liveAttendancePercent         Int?
+  /// Ao Vivo: "Confirmar presença" button open to viewers
+  liveCheckinOpen               Boolean        @default(false)
+  /// Ao Vivo: when the check-in was last opened (one check-in per person per opening)
+  liveCheckinOpenedAt           DateTime?
+  /// Ao Vivo: people without a registration who reach the attendance (time or check-in) get one automatically
+  liveAutoRegister              Boolean        @default(false)
   certificates                  Certificate[]
+  liveWatches                   LiveWatch[]
 
   @@index([startsAt])
   @@index([createdById])
@@ -243,6 +257,24 @@ model Registration {
 
   @@index([eventId])
   @@index([userId])
+}
+
+/// Time a signed-in person watched an event in the Ao Vivo room, and their check-ins.
+model LiveWatch {
+  id          String   @id @default(cuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// seconds watched while the event was on air (heartbeats of the room)
+  seconds     Int      @default(0)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  /// "Confirmar presença" clicks: [{ at, itemId?, label? }]
+  checkins    Json     @default("[]")
+
+  @@unique([eventId, userId])
+  @@index([eventId])
 }
 
 /// Certificado de participação em evento
@@ -294,15 +326,19 @@ model NewsletterCampaign {
 
 /// Comments on articles, news and events.
 model Comment {
-  id         String   @id @default(cuid())
+  id         String            @id @default(cuid())
   targetType String // article | news | event | live (chat of the live room)
   targetId   String
   userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   body       String
-  status     String   @default("visible") // visible | hidden
-  createdAt  DateTime @default(now())
+  status     String            @default("visible") // visible | hidden
+  createdAt  DateTime          @default(now())
   /// Replies: always the top-level comment of the thread (one level of nesting)
+  /// Pinned to the top by the event's team or moderators (top-level comments only)
+  pinned     Boolean           @default(false)
+  /// Set when the author edits the text
+  editedAt   DateTime?
   parentId   String?
   parent     Comment?          @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies    Comment[]         @relation("CommentReplies")

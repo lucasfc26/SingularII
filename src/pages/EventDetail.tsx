@@ -6,7 +6,9 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronDown, Radio, PlayCircle, CalendarClock, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
 import { AttachmentList } from '@/components/content/Downloads';
 import { SupportersShowcase } from '@/components/content/Supporters';
-import type { Registration } from '@/types';
+import type { CommitteePerson, Registration } from '@/types';
+import { EventSchedule } from '@/components/content/Schedule';
+import { CommitteeSection, EventUpdates } from '@/components/content/EventExtras';
 import { eventsService, eventStatus } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle } from '@/hooks/dom';
@@ -42,6 +44,7 @@ export default function EventDetail() {
   useEffect(() => {
     if (event) viewsService.track('event', event.id);
   }, [event?.id]);
+  const committee = useQuery(() => (event ? eventsService.committee(event) : Promise.resolve([] as CommitteePerson[])), [event?.id, JSON.stringify(event?.committee ?? [])], ['users']);
   const regs = useQuery(() => (event ? eventsService.registrations(event.id) : Promise.resolve([] as Registration[])), [event?.id], ['registrations']);
   useDocumentTitle(event?.title);
 
@@ -70,7 +73,6 @@ export default function EventDetail() {
   const status = eventStatus(event);
   const confirmed = regs.data?.filter((r) => r.status === 'confirmed') ?? [];
   const mine = user ? regs.data?.find((r) => r.status !== 'cancelled' && (r.userId === user.id || r.email === user.email)) : undefined;
-  const speaker = (id?: string) => event.speakers.find((s) => s.id === id);
   const days = Math.ceil((+new Date(event.startsAt) - Date.now()) / 86400000);
   const when = (iso: string) => `${formatDate(iso)}, ${formatTime(iso)}`;
   const opens = event.registrationOpensAt;
@@ -118,6 +120,8 @@ export default function EventDetail() {
 
       <div className="shell grid gap-12 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-16">
+          <EventUpdates updates={event.updates} />
+
           <section aria-labelledby="sobre">
             <h2 id="sobre" className="mb-5 font-display text-2xl font-semibold">Sobre o evento</h2>
             <div className="space-y-4 text-[1.0625rem] leading-relaxed text-fg/85">
@@ -135,23 +139,12 @@ export default function EventDetail() {
             </section>
           )}
 
-          <section aria-labelledby="programacao">
-            <h2 id="programacao" className="mb-6 font-display text-2xl font-semibold">Programação</h2>
-            <ol className="relative space-y-1 border-l border-line pl-8">
-              {event.schedule.map((s, i) => {
-                const sp = speaker(s.speakerId);
-                return (
-                  <motion.li key={s.id} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }} className="relative pb-6">
-                    <span className="absolute top-1.5 -left-[37px] size-[9px] rounded-full border-2 border-accent bg-bg shadow-[0_0_10px_var(--accent)]" aria-hidden />
-                    <p className="font-mono text-sm text-accent">{s.time}</p>
-                    <p className="mt-1 font-display text-lg font-medium">{s.title}</p>
-                    {s.description && <p className="mt-1 text-sm text-muted">{s.description}</p>}
-                    {sp && <p className="mt-2 flex items-center gap-2 text-sm text-fg/80"><Avatar name={sp.name} hue={sp.hue} src={sp.profileId ? getProfile(sp.profileId)?.avatar : undefined} size={22} /> {sp.name}</p>}
-                  </motion.li>
-                );
-              })}
-            </ol>
-          </section>
+          {event.schedule.length > 0 && (
+            <section aria-labelledby="programacao">
+              <h2 id="programacao" className="mb-6 font-display text-2xl font-semibold">Programação</h2>
+              <EventSchedule event={event} />
+            </section>
+          )}
 
           <section aria-labelledby="palestrantes">
             <h2 id="palestrantes" className="mb-6 font-display text-2xl font-semibold">Palestrantes</h2>
@@ -213,6 +206,8 @@ export default function EventDetail() {
               )}
             </div>
           </section>
+
+          <CommitteeSection committee={committee.data ?? []} />
 
           {(event.organizers?.length || event.supporters?.length) ? (
             <section aria-labelledby="realizacao">

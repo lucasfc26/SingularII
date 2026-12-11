@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { itemTime } from './schedule';
 
 /** Countdown like "2 h 14 min" / "8 min 05 s". */
 export function countdown(ms: number) {
@@ -20,16 +21,20 @@ export function useNow(every = 1000) {
   return now;
 }
 
-/** Index of the schedule item happening now (times are "HH:MM" on the event's day). */
-export function currentScheduleIndex(schedule: { time: string }[], startsAt: string, endsAt: string, now = Date.now()) {
+/**
+ * Index of the schedule item happening now: the latest one that has started.
+ * Times are "HH:MM" on the item's day (`date`, or the event's first day).
+ */
+export function currentScheduleIndex(schedule: { time: string; date?: string }[], startsAt: string, endsAt: string, now = Date.now()) {
   if (now < Date.parse(startsAt) || now > Date.parse(endsAt)) return -1;
-  const day = new Date(startsAt);
   let idx = -1;
+  let best = -Infinity;
   schedule.forEach((s, i) => {
-    const [h, m] = s.time.split(':').map(Number);
-    const t = new Date(day);
-    t.setHours(h ?? 0, m ?? 0, 0, 0);
-    if (t.getTime() <= now) idx = i;
+    const t = itemTime(s, { startsAt });
+    if (t <= now && t >= best) {
+      best = t;
+      idx = i;
+    }
   });
   return idx;
 }

@@ -52,6 +52,18 @@ async function issue(ev: Event, reg: Registration, by: 'code' | 'staff', userId?
 /* ------------------------------------------------ /events/:id/... */
 export const eventActionsRouter = Router({ mergeParams: true });
 
+/** Organizing committee with the current name and photo of each account (public). */
+eventActionsRouter.get('/:id/committee', ah(async (req, res) => {
+  const ev = await getEvent(req.params.id!);
+  const members = (Array.isArray(ev.committee) ? ev.committee : []) as { id: string; userId: string; role: string; name: string }[];
+  const users = await prisma.user.findMany({ where: { id: { in: members.map((m) => m.userId) } }, select: { id: true, name: true, hue: true, avatar: true } });
+  const byId = new Map(users.map((u) => [u.id, u]));
+  res.json(members.flatMap((m) => {
+    const u = byId.get(m.userId);
+    return u ? [{ id: m.id, userId: m.userId, role: m.role, name: u.name, hue: u.hue, ...(u.avatar && { avatar: u.avatar }) }] : [];
+  }));
+}));
+
 /** Registrations of an event: managers see all; a participant only theirs. */
 eventActionsRouter.get('/:id/registrations', ah(async (req, res) => {
   const ev = await getEvent(req.params.id!);

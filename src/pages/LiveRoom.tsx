@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, Award, Copy, Download, ExternalLink, Lock, LogIn, Maximize2, Radio, Users } from 'lucide-react';
+import { ArrowLeft, Award, CheckCircle2, ClipboardCheck, Copy, Download, ExternalLink, Lock, LogIn, Maximize2, Radio, Timer, Users } from 'lucide-react';
 import { eventsService } from '@/services';
 import { useProfiles } from '@/hooks/useTaxonomy';
-import { liveService } from '@/services/community';
+import { liveService, type MyLiveAttendance } from '@/services/community';
+import { EventSchedule } from '@/components/content/Schedule';
+import { formatDuration, LiveAttendanceList } from '@/components/content/LiveAttendance';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle, useMediaQuery } from '@/hooks/dom';
 import { useQrCode } from '@/hooks/useQrCode';
@@ -98,24 +100,11 @@ export default function LiveRoom() {
           {event.schedule.length > 0 && (
             <section aria-labelledby="programacao-ao-vivo" className="panel p-5">
               <h2 id="programacao-ao-vivo" className="mb-4 font-display text-lg font-semibold">Programação</h2>
-              <ol className="space-y-1">
-                {event.schedule.map((s, i) => {
-                  const sp = event.speakers.find((x) => x.id === s.speakerId);
-                  const isNow = i === current;
-                  return (
-                    <li key={s.id} className={cn('flex gap-4 rounded-lg px-3 py-2.5 transition', isNow ? 'bg-danger/10 ring-1 ring-danger/30' : i < current ? 'opacity-55' : '')} aria-current={isNow ? 'step' : undefined}>
-                      <span className="w-12 shrink-0 font-mono text-sm text-accent">{s.time}</span>
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-2 font-medium">{s.title}{isNow && <span className="rounded bg-danger px-1.5 py-0.5 font-mono text-[9px] tracking-widest text-white uppercase">agora</span>}</span>
-                        {sp && <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><Avatar name={sp.name} hue={sp.hue} src={sp.profileId ? getProfile(sp.profileId)?.avatar : undefined} size={16} /> {sp.name}</span>}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
+              <EventSchedule event={event} variant="live" current={current} />
             </section>
           )}
 
+          {!wide && <AttendanceCard room={r} event={event} current={current} pathname={pathname} signedIn={!!user} onChanged={room.refetch} />}
           {!wide && <LiveChat room={r} eventId={event.id} />}
         </div>
 
@@ -143,6 +132,7 @@ export default function LiveRoom() {
             </section>
           )}
 
+          {wide && <AttendanceCard room={r} event={event} current={current} pathname={pathname} signedIn={!!user} onChanged={room.refetch} />}
           {wide && <LiveChat room={r} eventId={event.id} />}
         </aside>
       </div>
@@ -287,6 +277,148 @@ function CertificateCard({ room, manager, certificateEnabled, onToggle, pathname
             : <><Link to="/login" state={{ from: pathname }} className="text-primary hover:underline">Entre na sua conta</Link> de inscrito para ver o código.</>}
         </p>
       ))}
+    </section>
+  );
+}
+
+const HEARTBEAT_MS = 30_000;
+
+/**
+ * Online attendance, next to the chat. Viewers with a confirmed registration (or
+ * everyone, when the organizers turn on the automatic registration): time watched
+ * against the share set by the organizers, and "Confirmar presença" while it is open.
+ * Organizers: the check-in and automatic-registration switches and who watched.
+ * While the event is on air and the page is open (even in the background), it tells
+ * the server every 30 s; the server measures the time with its own clock.
+ */
+function AttendanceCard({ room, event, current, pathname, signedIn, onChanged }: { room: Room; event: Ev; current: number; pathname: string; signedIn: boolean; onChanged: () => void }) {
+  const toast = useToast();
+  const now = useNow(5000);
+  const [mine, setMine] = useState<MyLiveAttendance | undefined>(room.me);
+  const [busy, setBusy] = useState(false);
+  const [list, setList] = useState(false);
+  const [checkinOpen, setCheckinOpen] = useState(!!room.checkinOpen);
+  const [autoRegister, setAutoRegister] = useState(!!room.autoRegister);
+  useEffect(() => setMine(room.me), [room.me]);
+  // the toast "Presença confirmada" appears once, when the threshold is reached
+  const attendedRef = useRef(!!room.me?.attended);
+  attendedRef.current = !!mine?.attended;
+  useEffect(() => setCheckinOpen(!!room.checkinOpen), [room.checkinOpen]);
+  useEffect(() => setAutoRegister(!!room.autoRegister), [room.autoRegister]);
+  const onAir = now >= Date.parse(event.startsAt) && now <= Date.parse(event.endsAt);
+  const counting = signedIn && room.canWatch && onAir;
+
+  useEffect(() => {
+    if (!counting) return;
+    let stop = false;
+    const beat = () => {
+      liveService.heartbeat(event.id).then((r) => {
+        if (stop) return;
+        if (r.attended && !attendedRef.current) toast({ title: 'Presença confirmada', description: 'Você assistiu o suficiente para ter direito ao certificado.' });
+        setMine(r);
+      }).catch(() => undefined);
+    };
+    beat();
+    const t = window.setInterval(beat, HEARTBEAT_MS);
+    return () => { stop = true; window.clearInterval(t); };
+  }, [counting, event.id]);
+
+  const percent = room.attendancePercent;
+  const required = room.requiredSeconds;
+  if (!room.canWatch || (!room.canRun && !percent && !checkinOpen)) return null;
+
+  const item = current >= 0 ? event.schedule[current] : undefined;
+  const canConfirm = !!mine?.canConfirm;
+  const checkin = async () => {
+    setBusy(true);
+    try {
+      setMine(await liveService.checkin(event.id, item?.id));
+      toast({ title: 'Presença confirmada', description: item ? item.title : event.title });
+    } catch (e) {
+      toast({ title: 'Não foi possível confirmar', description: (e as Error).message, variant: 'error' });
+      onChanged();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const control = async (patch: { checkinOpen?: boolean; autoRegister?: boolean }, undo: () => void, msg: string) => {
+    try {
+      await liveService.controls(event.id, patch);
+      onChanged();
+      toast({ title: msg, variant: 'info' });
+    } catch (e) {
+      undo();
+      toast({ title: 'Não foi possível alterar', description: (e as Error).message, variant: 'error' });
+    }
+  };
+  const toggleCheckin = (v: boolean) => {
+    setCheckinOpen(v);
+    control({ checkinOpen: v }, () => setCheckinOpen(!v), v ? 'Confirmação de presença aberta' : 'Confirmação de presença fechada');
+  };
+  const toggleAuto = (v: boolean) => {
+    setAutoRegister(v);
+    control({ autoRegister: v }, () => setAutoRegister(!v), v ? 'Inscrição automática ligada' : 'Inscrição automática desligada');
+  };
+  const watched = mine?.seconds ?? 0;
+  const progress = required ? Math.min(100, Math.round((watched / required) * 100)) : 0;
+
+  return (
+    <section className={cn('panel p-5', checkinOpen && canConfirm && 'ring-1 ring-primary/40')} aria-labelledby="presenca-ao-vivo">
+      <h2 id="presenca-ao-vivo" className="mb-3 flex items-center gap-2 font-display text-base font-semibold"><ClipboardCheck className="size-4 text-accent" /> Presença</h2>
+      {room.canRun && (
+        <div className="mb-4 space-y-3 rounded-lg border border-dashed border-line p-3">
+          <Switch checked={checkinOpen} onChange={toggleCheckin} label="Abrir confirmação de presença" description={`Os inscritos ganham o botão “Confirmar presença” ao lado do chat${item ? `, valendo para “${item.title}”` : ''}. Cada abertura vale uma confirmação por pessoa.`} />
+          <Switch checked={autoRegister} onChange={toggleAuto} label="Inscrição automática" description="Quem assiste sem estar inscrito também pode confirmar presença (por tempo ou pelo botão) e é inscrito automaticamente, com direito ao certificado." />
+          <p className="text-xs text-muted">{percent ? <>Presença automática para quem assistir <strong className="text-fg">{percent}%</strong> do evento ({formatDuration(required ?? 0)}).</> : 'Presença automática por tempo assistido desligada (configure no painel, no evento).'}</p>
+          <Button size="sm" variant="secondary" icon={<Users className="size-3.5" />} onClick={() => setList(true)}>Quem assistiu online</Button>
+        </div>
+      )}
+      {!signedIn ? (
+        <p className="text-sm text-muted"><Link to="/login" state={{ from: pathname }} className="text-primary hover:underline">Entre na conta</Link> usada na inscrição para registrar sua presença.</p>
+      ) : !canConfirm ? (
+        !room.canRun && (
+          <p className="text-sm text-muted">A presença e o certificado são só para quem tem inscrição confirmada. <Link to={`/eventos/${event.slug}`} className="text-primary hover:underline">Ver inscrição no evento</Link>.</p>
+        )
+      ) : (
+        <div className="space-y-4">
+          {mine?.attended && (
+            <p className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-success"><CheckCircle2 className="size-4" /> Sua presença está confirmada</p>
+          )}
+          {!!percent && required !== undefined && (
+            <div>
+              <p className="flex items-center justify-between gap-2 text-xs text-muted">
+                <span className="inline-flex items-center gap-1.5"><Timer className="size-3.5" /> Tempo assistido</span>
+                <span className="font-mono text-fg">{formatDuration(watched)} / {formatDuration(required)}</span>
+              </p>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-fg/10" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Tempo assistido em relação ao necessário para a presença">
+                <div className={cn('h-full rounded-full transition-[width] duration-700', progress >= 100 ? 'bg-success' : 'bg-primary')} style={{ width: `${progress}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs text-muted">
+                {counting ? 'Contando enquanto esta página estiver aberta.' : room.ended ? 'A transmissão terminou.' : 'A contagem começa no início do evento.'} Assistir {percent}% do evento confirma a presença.
+              </p>
+            </div>
+          )}
+          {checkinOpen && (
+            mine?.checkedIn ? (
+              <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="size-4" /> Presença registrada nesta parte do evento.</p>
+            ) : (
+              <Button className="w-full" loading={busy} onClick={checkin} icon={<ClipboardCheck className="size-4" />}>
+                Confirmar presença{item ? ` · ${item.title}` : ''}
+              </Button>
+            )
+          )}
+          {!!mine?.checkins.length && (
+            <ul className="space-y-1 text-xs text-muted">
+              {mine.checkins.map((c) => <li key={c.at}>✓ {formatTime(c.at)}{c.label ? ` · ${c.label}` : ''}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
+      {room.canRun && (
+        <Modal open={list} onClose={() => setList(false)} size="xl" title="Participação online" description={event.title}>
+          {list && <LiveAttendanceList eventId={event.id} eventSlug={event.slug} />}
+        </Modal>
+      )}
     </section>
   );
 }

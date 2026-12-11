@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Award, Copy, Download, ExternalLink, Pencil, Plus, Search, Trash2, UserCheck, Users } from 'lucide-react';
+import { Award, Copy, Download, ExternalLink, MonitorPlay, Pencil, Plus, Search, Trash2, UserCheck, Users } from 'lucide-react';
 import type { Certificate, EventItem, EventStatus, Registration } from '@/types';
 import { certificatesService, eventsService, eventStatus } from '@/services';
 import { CertificatesPanel } from '@/components/admin/CertificatesPanel';
+import { LiveAttendanceList } from '@/components/content/LiveAttendance';
 import { isAdminRole } from '@/utils/permissions';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@/hooks/useQuery';
@@ -62,6 +63,12 @@ function AttendeesDrawer({ event, onClose }: { event: EventItem | null; onClose:
     <Modal open={!!event} onClose={onClose} side title="Inscritos e certificados" description={event?.title} footer={<Button icon={<Download className="size-4" />} onClick={exportCsv} disabled={!data?.length}>Exportar CSV</Button>}>
       {event && <div className="mb-5"><CapacityBar registered={event.registeredCount} capacity={event.capacity} /></div>}
       {event && <CertificatesPanel event={event} issuedCount={certs.data?.length ?? 0} onIssued={certs.refetch} />}
+      {event && (event.streamUrl || event.streamPrivate) && (
+        <details className="panel mb-5 p-4">
+          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><MonitorPlay className="size-4 text-accent" /> Participação online (Ao Vivo)</summary>
+          <div className="mt-4"><LiveAttendanceList eventId={event.id} eventSlug={event.slug} /></div>
+        </details>
+      )}
       <Input leading={<Search className="size-4" />} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome ou e-mail" className="mb-4" aria-label="Buscar inscritos" />
       {loading ? <Skeleton className="h-40" /> : list.length === 0 ? <EmptyState title="Nenhum inscrito" /> : (
         <ul className="divide-y divide-line">

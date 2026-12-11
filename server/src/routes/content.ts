@@ -64,10 +64,20 @@ export const eventsRouter = resource({
   perms: { create: 'events:manage', update: 'events:manage', remove: 'events:delete' },
   owned: true,
   // certificate code and counters are managed by dedicated endpoints
-  protect: ['certificateCode', 'registeredCount', 'views'],
-  beforeWrite: async (data) => {
+  protect: ['certificateCode', 'registeredCount', 'views', 'liveCheckinOpenedAt'],
+  beforeWrite: async (data, { existing }) => {
+    // opening the check-in starts a new round: one check-in per person per opening
+    if (data.liveCheckinOpen === true && !existing?.liveCheckinOpen) data.liveCheckinOpenedAt = new Date();
     if (typeof data.workloadHours === 'number' && (data.workloadHours < 0 || data.workloadHours > 1000)) throw new HttpError(400, 'Carga horária inválida.');
     if ('speakers' in data) await linkSpeakers(data);
+    if ('committee' in data) await linkCommittee(data);
+    if ('updates' in data) data.updates = checkUpdates(data.updates);
+    if ('schedule' in data) data.schedule = checkSchedule(data.schedule);
+    if ('liveAttendancePercent' in data && data.liveAttendancePercent != null) {
+      const pct = Number(data.liveAttendancePercent);
+      if (!Number.isInteger(pct) || pct < 1 || pct > 100) throw new HttpError(400, 'O percentual de presença deve ser um número inteiro de 1 a 100.');
+      data.liveAttendancePercent = pct;
+    }
   },
   // the claim code is only visible to who manages the event
   // who doesn't manage the event never gets the claim code, and the stream link of a
@@ -171,6 +181,51 @@ async function linkSpeakers(data: Record<string, unknown>) {
     const p = byId.get(String(s.profileId))!;
     return { ...s, id: s.id ?? p.id, profileId: p.id, name: p.name, role: s.role || p.role, affiliation: s.affiliation || p.affiliation, hue: p.hue };
   });
+}
+
+const COMMITTEE_ROLES = ['coordinator', 'vice', 'member'] as const;
+
+/** Organizing committee: platform accounts; one coordinator and one vice at most. Names come from the account. */
+async function linkCommittee(data: Record<string, unknown>) {
+  if (data.committee == null) return;
+  const parsed = z.array(z.object({ id: z.string().min(1).max(80).optional(), userId: z.string().min(1), role: z.enum(COMMITTEE_ROLES) })).max(60).safeParse(data.committee);
+  if (!parsed.success) throw new HttpError(400, 'Comissão organizadora inválida.');
+  const members = parsed.data;
+  if (members.filter((m) => m.role === 'coordinator').length > 1) throw new HttpError(400, 'A comissão tem um só coordenador.');
+  if (members.filter((m) => m.role === 'vice').length > 1) throw new HttpError(400, 'A comissão tem um só vice-coordenador.');
+  const ids = [...new Set(members.map((m) => m.userId))];
+  if (ids.length !== members.length) throw new HttpError(400, 'Cada pessoa aparece uma vez só na comissão.');
+  const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
+  if (users.length !== ids.length) throw new HttpError(400, 'Conta da comissão organizadora não encontrada.');
+  const byId = new Map(users.map((u) => [u.id, u]));
+  data.committee = members.map((m) => ({ id: m.id ?? `cm-${m.userId}`, userId: m.userId, role: m.role, name: byId.get(m.userId)!.name }));
+}
+
+const httpUrl = z.string().trim().max(500).refine((u) => /^(https?:\/\/|\/)/i.test(u), 'O link deve começar com https:// ou /');
+
+/** News and links posted inside the event. */
+function checkUpdates(v: unknown) {
+  if (v == null) return v;
+  const parsed = z.array(z.object({
+    id: z.string().min(1).max(80),
+    title: z.string().trim().min(2, 'Dê um título a cada aviso.').max(160, 'Use até 160 caracteres no título do aviso.'),
+    body: z.string().trim().max(4000).optional(),
+    url: z.union([httpUrl, z.literal('')]).optional(),
+    linkLabel: z.string().trim().max(80).optional(),
+    createdAt: z.string().datetime({ offset: true }),
+  })).max(100).safeParse(v);
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? 'Avisos inválidos.');
+  return parsed.data.map((u) => ({ ...u, url: u.url || undefined }));
+}
+
+/** Program items: optional day (YYYY-MM-DD) and description. */
+function checkSchedule(v: unknown) {
+  if (!Array.isArray(v)) return v;
+  for (const s of v as Record<string, unknown>[]) {
+    if (s.date != null && s.date !== '' && !(typeof s.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.date))) throw new HttpError(400, 'Data inválida na programação.');
+    if (typeof s.description === 'string' && s.description.length > 4000) throw new HttpError(400, 'Use até 4000 caracteres na descrição de cada atividade.');
+  }
+  return v;
 }
 
 export const slugify = (s: string) =>
