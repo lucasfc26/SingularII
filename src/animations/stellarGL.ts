@@ -32,8 +32,8 @@ const VERT = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.
 
 const frag = (hi: boolean) => `
 precision highp float;
-#define OCT ${hi ? 5 : 4}
-#define STEPS ${hi ? 110 : 60}
+#define OCT ${hi ? 4 : 3}
+#define STEPS ${hi ? 72 : 44}
 uniform vec2 uRes;
 uniform vec2 uCenter;
 uniform float uMinPx;
@@ -114,8 +114,9 @@ vec3 stars(vec2 p){
 vec3 galaxy(vec2 p){
   vec2 m = rot(0.55)*(p + vec2(0.0, uScroll*0.12));
   float band = exp(-m.y*m.y*2.6);
+  if (band < 0.02) return vec3(0.0);
   float glow = fbm3(vec3(m*1.3, 4.0));
-  float dust = smoothstep(0.42, 0.68, fbm3(vec3(m*3.4 + 9.0, 1.0)));
+  float dust = smoothstep(0.42, 0.68, vnoise(vec3(m*3.4 + 9.0, 1.0)));
   vec3 c = mix(vec3(0.10, 0.11, 0.20), vec3(0.20, 0.15, 0.13), glow);
   return c*band*(0.35 + glow)*(1.0 - 0.75*dust)*0.09;
 }
@@ -129,8 +130,12 @@ vec3 photosphere(vec2 q, float r){
   vec3 sp = n*cells;
   vec3 warp = vec3(vnoise(sp*0.6 + uTime*0.07), vnoise(sp*0.6 + 17.0 + uTime*0.07), vnoise(sp*0.6 + 31.0 - uTime*0.07)) - 0.5;
   sp += warp*(0.7 + 0.8*uTurb);
-  vec2 w = worley(sp + vec3(0.0, 0.0, uTime*mix(0.06, 0.025, uGiant)));
-  float cell = smoothstep(0.0, 0.16, w.y - w.x);
+  // fine granulation only while the star is compact (the 27-cell search is the costliest part)
+  float cell = 0.6;
+  if (uGiant < 0.85){
+    vec2 w = worley(sp + vec3(0.0, 0.0, uTime*0.05));
+    cell = smoothstep(0.0, 0.16, w.y - w.x);
+  }
   float big = fbm(n*mix(3.0, 1.7, uGiant) + warp*0.6*uGiant + vec3(uTime*0.012));
   // giant: a handful of huge convective plumes, soft-edged (no visible cell pattern)
   float plume = smoothstep(0.32, 0.72, fbm(n*2.1 + vec3(0.0, 0.0, uTime*0.02) + warp*0.5));
@@ -420,8 +425,8 @@ export class StellarRendererGL {
     this.w = rect.width;
     this.h = rect.height;
     // the scene is soft: render below device resolution and cap the pixel count
-    let s = Math.min(window.devicePixelRatio || 1, hi ? 1.25 : 0.8);
-    const maxPx = hi ? 2.1e6 : 0.8e6;
+    let s = Math.min(window.devicePixelRatio || 1, hi ? 0.6 : 0.5);
+    const maxPx = hi ? 0.6e6 : 0.3e6;
     if (this.w * this.h * s * s > maxPx) s = Math.sqrt(maxPx / (this.w * this.h));
     this.scale = s;
     this.canvas.width = Math.max(1, Math.round(this.w * s));
@@ -432,6 +437,11 @@ export class StellarRendererGL {
 
   /* ---------- loop ---------- */
   private loop = (now: number) => {
+    // the scene moves slowly: 30 fps is enough and halves the GPU work
+    if (now - this.last < 31) {
+      this.raf = this.active ? requestAnimationFrame(this.loop) : 0;
+      return;
+    }
     const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000));
     this.last = now;
     if (!this.opts.reducedMotion) {

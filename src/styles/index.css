@@ -21,7 +21,7 @@
   --muted: #929bb0;
   --line: rgb(244 246 252 / 0.08);
   --line-strong: rgb(244 246 252 / 0.16);
-  --glass: rgb(11 16 32 / 0.58);
+  --glass: rgb(11 16 32 / 0.84);
   --glass-strong: rgb(11 16 32 / 0.82);
   --success: #4ade80;
   --warning: #fbbf24;
@@ -47,7 +47,7 @@
   --muted: #667085;
   --line: rgb(17 24 39 / 0.08);
   --line-strong: rgb(17 24 39 / 0.16);
-  --glass: rgb(255 255 255 / 0.62);
+  --glass: rgb(255 255 255 / 0.88);
   --glass-strong: rgb(255 255 255 / 0.88);
   --success: #15803d;
   --warning: #b45309;
@@ -172,13 +172,14 @@ html.theme-fade *::after {
 
   .glass {
     background: var(--glass);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    /* light blur: the backdrop behind it is animated, so every blurred pixel is redone each frame */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--line);
   }
 
   .panel {
-    background: color-mix(in oklab, var(--surface) 72%, transparent);
+    background: color-mix(in oklab, var(--surface) 93%, transparent);
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-soft);

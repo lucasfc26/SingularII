@@ -114,16 +114,17 @@ export function NewsCard({ item, variant = 'default' }: { item: NewsItem; varian
 
   if (variant === 'lead')
     return (
-      <Link to={to} onMouseMove={spotlightHandler} className="spotlight panel group grid h-full overflow-hidden md:grid-cols-[1.25fr_1fr]">
-        <SmartImage size="card" src={item.cover} alt="" className="aspect-[16/10] md:aspect-auto md:h-full" imgClassName="group-hover:scale-[1.04]" />
+      <Link to={to} onMouseMove={spotlightHandler} className="spotlight panel group flex h-full flex-col overflow-hidden">
+        {/* photo on top, text below: side by side the title wrapped into a card taller than the screen */}
+        <SmartImage size="card" src={item.cover} alt="" className="aspect-[2/1] shrink-0" imgClassName="group-hover:scale-[1.04]" />
         <div className="relative z-[2] flex flex-col p-6 md:p-8">
           <div className="flex flex-wrap items-center gap-3">
             {item.highlight && <Badge tone="danger" dot>Importante</Badge>}
             {cat && <HueTag hue={cat.hue}>{cat.name}</HueTag>}
           </div>
-          <h3 className="mt-4 font-display text-2xl leading-tight font-semibold text-fg md:text-[2rem]">{item.title}</h3>
-          <p className="mt-4 text-[15px] leading-relaxed text-muted">{item.excerpt}</p>
-          <div className="mt-auto flex items-center justify-between pt-8 font-mono text-[11px] text-muted">
+          <h3 className="mt-4 line-clamp-3 font-display text-2xl leading-tight font-semibold text-fg md:text-[1.75rem]">{item.title}</h3>
+          <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-muted">{item.excerpt}</p>
+          <div className="mt-auto flex items-center justify-between pt-6 font-mono text-[11px] text-muted">
             <span>{relativeTime(item.publishedAt)} · {item.source.name}</span>
             <span className="flex items-center gap-1 text-fg transition group-hover:text-primary">Ler notícia <ArrowUpRight className="size-3.5" /></span>
           </div>
@@ -133,20 +134,16 @@ export function NewsCard({ item, variant = 'default' }: { item: NewsItem; varian
 
   if (variant === 'row')
     return (
-      <Link to={to} className="group grid grid-cols-[auto_1fr] items-start gap-4 border-b border-line py-5 first:pt-0 last:border-0 sm:grid-cols-[120px_1fr_auto]">
+      <Link to={to} className="group grid grid-cols-[auto_1fr] items-start gap-4 border-b border-line py-5 first:pt-0 last:border-0 last:pb-0 sm:grid-cols-[120px_1fr]">
         <SmartImage size="thumb" src={item.cover} alt="" className="aspect-[4/3] w-24 rounded-lg sm:w-[120px]" imgClassName="group-hover:scale-105" />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-3">
             {cat && <HueTag hue={cat.hue}>{cat.name}</HueTag>}
             {item.highlight && <Badge tone="danger">Importante</Badge>}
           </span>
-          <span className="mt-2 block font-display text-[17px] leading-snug font-medium text-fg transition group-hover:text-primary">{item.title}</span>
-          <span className="mt-1.5 line-clamp-2 hidden text-sm text-muted sm:block">{item.excerpt}</span>
-        </span>
-        <span className="hidden text-right font-mono text-[11px] whitespace-nowrap text-muted sm:block">
-          {formatDate(item.publishedAt)}
-          <br />
-          {item.readingTime} min
+          <span className="mt-2 line-clamp-2 font-display text-[17px] leading-snug font-medium text-fg transition group-hover:text-primary">{item.title}</span>
+          <span className="mt-1 line-clamp-2 hidden text-sm text-muted sm:block">{item.excerpt}</span>
+          <span className="mt-1.5 block font-mono text-[11px] text-muted">{formatDate(item.publishedAt)} · {item.readingTime} min</span>
         </span>
       </Link>
     );
