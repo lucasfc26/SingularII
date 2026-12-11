@@ -100,7 +100,7 @@ vec3 stars(vec2 p){
     vec2 g = (p + vec2(0.0, uScroll*(0.05 + fl*0.04)))*scale + fl*31.7;
     vec2 id = floor(g); vec2 f = fract(g) - 0.5;
     float h = hash21(id + fl*17.0);
-    if (h > 0.8){
+    if (h > 0.87){
       vec2 o = (vec2(hash21(id + 3.1), hash21(id + 7.7)) - 0.5)*0.7;
       float dpx = length(f - o)/scale*uMinPx;
       float m = pow(hash21(id + 11.3), 8.0)*1.6 + 0.05;
