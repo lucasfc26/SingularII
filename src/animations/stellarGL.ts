@@ -100,13 +100,13 @@ vec3 stars(vec2 p){
     vec2 g = (p + vec2(0.0, uScroll*(0.05 + fl*0.04)))*scale + fl*31.7;
     vec2 id = floor(g); vec2 f = fract(g) - 0.5;
     float h = hash21(id + fl*17.0);
-    if (h > 0.935){
+    if (h > (uLight > 0.5 ? 0.935 : 0.962)){
       vec2 o = (vec2(hash21(id + 3.1), hash21(id + 7.7)) - 0.5)*0.7;
       float dpx = length(f - o)/scale*uMinPx;
       float m = pow(hash21(id + 11.3), 8.0)*1.6 + 0.05;
       float tw = 0.85 + 0.15*sin(uTime*(0.7 + h*2.0) + h*40.0);
-      float psf = exp(-dpx*dpx/0.9) + 0.06*m*exp(-dpx/2.6);
-      acc += blackbody(mix(3200.0, 11000.0, hash21(id + 5.9)))*m*psf*tw*(1.0 - fl*0.22);
+      float psf = exp(-dpx*dpx/0.45) + 0.03*m*exp(-dpx/2.0);
+      acc += blackbody(mix(3200.0, 11000.0, hash21(id + 5.9)))*m*psf*tw*(1.0 - fl*0.22)*mix(0.7, 1.0, uLight);
     }
   }
   return acc;
@@ -118,7 +118,7 @@ vec3 galaxy(vec2 p){
   float glow = fbm3(vec3(m*1.3, 4.0));
   float dust = smoothstep(0.42, 0.68, vnoise(vec3(m*3.4 + 9.0, 1.0)));
   vec3 c = mix(vec3(0.10, 0.11, 0.20), vec3(0.20, 0.15, 0.13), glow);
-  return c*band*(0.35 + glow)*(1.0 - 0.75*dust)*0.09;
+  return c*band*(0.35 + glow)*(1.0 - 0.75*dust)*0.04;
 }
 
 /* ---------- the star ---------- */
@@ -161,7 +161,7 @@ vec3 star(vec2 q){
   float halo = mix(0.3, 0.5, uGiant)*exp(-x/(uR*mix(0.1, 0.28, uGiant) + 0.003))
              + 0.035*uR*uR/(d*d + 1e-5)
              + compact*0.00035/(d*d + 0.00012);
-  col += gc*halo*(1.0 - inside);
+  col += gc*halo*(1.0 - inside)*mix(0.55, 1.0, uLight); // dark sky: less haze around the star
 
   // corona streamers around the compact star
   if (uGiant < 0.95 && d < uR*4.0 && d > uR*0.98){
@@ -173,7 +173,7 @@ vec3 star(vec2 q){
   // dusty, slowly lost outer atmosphere of the giant
   if (uGiant > 0.05 && d > uR*0.9 && d < uR*2.0){
     float haze = fbm3(vec3(q/uR*2.2, uTime*0.02));
-    col += blackbody(2400.0)*haze*haze*exp(-x/(uR*0.28))*uGiant*0.3;
+    col += blackbody(2400.0)*haze*haze*exp(-x/(uR*0.28))*uGiant*mix(0.15, 0.3, uLight);
   }
   return col*uLum*uStarA;
 }

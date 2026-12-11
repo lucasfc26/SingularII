@@ -105,7 +105,6 @@ export function EventsSection() {
   const [joining, setJoining] = useState<EventItem | null>(null);
   return (
     <section className="relative py-24 md:py-32" aria-labelledby="eventos">
-      <div className="nebula-bg pointer-events-none absolute inset-0 opacity-70" aria-hidden />
       <div className="shell relative">
         <SectionHeader
           id="eventos"
