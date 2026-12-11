@@ -176,7 +176,7 @@ export function NewsCard({ item, variant = 'default' }: { item: NewsItem; varian
 /* ------------------------------------------------------------------ Events */
 
 export const EVENT_TYPE_LABEL: Record<EventItem['type'], string> = {
-  palestra: 'Palestra', congresso: 'Congresso', workshop: 'Workshop', observacao: 'Observação', live: 'Live', seminario: 'Seminário', encontro: 'Encontro',
+  palestra: 'Palestra', congresso: 'Congresso', workshop: 'Workshop', observacao: 'Observação', live: 'Live', seminario: 'Seminário', encontro: 'Encontro', lancamento: 'Lançamento de Livro',
 };
 export const MODALITY_LABEL: Record<EventItem['modality'], string> = { presencial: 'Presencial', online: 'Online', hibrido: 'Híbrido' };
 

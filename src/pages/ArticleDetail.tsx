@@ -82,7 +82,7 @@ export default function ArticleDetail() {
             <p className="mt-6 max-w-3xl text-lg leading-relaxed text-muted md:text-xl">{article.subtitle}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-y border-line py-5">
               <div className="flex items-center gap-3">
-                <Avatar name={author.name} hue={author.hue} src={author.avatar} size={40} />
+                <Avatar name={author.name} hue={author.hue} src={author.avatar} size={60} />
                 <div>
                   <p className="text-sm font-medium">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
                   <p className="text-xs text-muted">{author.role} · {author.affiliation}</p>
@@ -156,7 +156,7 @@ export default function ArticleDetail() {
             </section>
           ) : null}
           <section className="panel mt-14 flex flex-col gap-5 p-6 sm:flex-row" aria-label="Sobre o autor">
-            <Avatar name={author.name} hue={author.hue} src={author.avatar} size={64} />
+            <Avatar name={author.name} hue={author.hue} src={author.avatar} size={96} />
             <div>
               <p className="eyebrow">Sobre o autor</p>
               <p className="mt-2 font-display text-xl font-semibold">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>

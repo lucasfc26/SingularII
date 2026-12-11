@@ -113,7 +113,7 @@ export default function Profile() {
       <header className="relative overflow-hidden rounded-[22px] border border-line bg-bg-2 p-6 md:p-10">
         <div className="nebula-bg absolute inset-0" aria-hidden />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
-          <AvatarUpload name={user.name} hue={user.hue} value={user.avatar} onChange={savePhoto} size={84} />
+          <AvatarUpload name={user.name} hue={user.hue} value={user.avatar} onChange={savePhoto} size={126} />
           <div className="flex-1">
             <p className="eyebrow">{ROLE_LABEL[user.role]}</p>
             <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{user.name}</h1>

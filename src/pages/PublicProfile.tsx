@@ -28,7 +28,7 @@ export default function PublicProfile() {
       <header className="relative overflow-hidden rounded-[22px] border border-line bg-bg-2 p-6 md:p-10">
         <div className="nebula-bg absolute inset-0" aria-hidden />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
-          <Avatar name={profile.name} hue={profile.hue} src={profile.avatar} size={112} />
+          <Avatar name={profile.name} hue={profile.hue} src={profile.avatar} size={168} />
           <div className="min-w-0 flex-1">
             <p className="eyebrow">{[profile.role, profile.affiliation].filter(Boolean).join(' · ') || 'Perfil'}</p>
             <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{profile.name}</h1>

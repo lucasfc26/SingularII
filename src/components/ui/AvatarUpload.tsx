@@ -2,25 +2,39 @@ import { useRef, useState } from 'react';
 import { Camera, Trash2 } from 'lucide-react';
 import { Avatar } from './Misc';
 import { Button } from './Button';
-import { resizeToSquare } from '@/utils/image';
+import { AvatarCropper } from './AvatarCropper';
+import { assertPhotoFile } from '@/utils/image';
 
-/** Photo picker: crops to a square, resizes in the browser and returns a data URL (or null to remove). */
+/** Photo picker: the person frames the photo (move and zoom), which is saved as a square data URL (or null to remove). */
 export function AvatarUpload({ name, hue, value, onChange, size = 96, disabled }: { name: string; hue?: string; value?: string; onChange: (v: string | null) => void | Promise<void>; size?: number; disabled?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // file waiting to be framed in the cropper
+  const [pending, setPending] = useState<File | null>(null);
 
-  const pick = async (file?: File) => {
+  const pick = (file?: File) => {
+    if (input.current) input.current.value = '';
     if (!file) return;
+    setError(null);
+    try {
+      assertPhotoFile(file);
+      setPending(file);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const save = async (dataUrl: string) => {
     setBusy(true);
     setError(null);
     try {
-      await onChange(await resizeToSquare(file));
+      await onChange(dataUrl);
+      setPending(null);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
-      if (input.current) input.current.value = '';
     }
   };
 
@@ -35,10 +49,11 @@ export function AvatarUpload({ name, hue, value, onChange, size = 96, disabled }
           <Button type="button" size="sm" variant="secondary" loading={busy} disabled={disabled} icon={<Camera className="size-4" />} onClick={() => input.current?.click()}>{value ? 'Trocar foto' : 'Adicionar foto'}</Button>
           {value && <Button type="button" size="sm" variant="ghost" disabled={disabled || busy} icon={<Trash2 className="size-4" />} onClick={() => onChange(null)}>Remover</Button>}
         </div>
-        <p className="text-xs text-muted">PNG, JPG ou WebP. A imagem é recortada em quadrado.</p>
+        <p className="text-xs text-muted">PNG, JPG ou WebP. Você ajusta o enquadramento antes de salvar.</p>
         {error && <p className="text-xs text-danger" role="alert">{error}</p>}
       </div>
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+      <AvatarCropper file={pending} onCancel={() => setPending(null)} onConfirm={save} />
     </div>
   );
 }

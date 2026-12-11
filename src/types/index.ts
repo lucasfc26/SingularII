@@ -198,7 +198,8 @@ export type EventType =
   | 'observacao'
   | 'live'
   | 'seminario'
-  | 'encontro';
+  | 'encontro'
+  | 'lancamento';
 
 export type Modality = 'presencial' | 'online' | 'hibrido';
 export type EventStatus = 'open' | 'closed' | 'full' | 'completed';

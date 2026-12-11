@@ -156,7 +156,7 @@ export default function EventDetail() {
                 const p = s.profileId ? getProfile(s.profileId) : undefined;
                 const body = (
                   <>
-                    <Avatar name={s.name} hue={s.hue} src={p?.avatar} size={52} />
+                    <Avatar name={s.name} hue={s.hue} src={p?.avatar} size={78} />
                     <div>
                       <p className="font-medium transition group-hover:text-primary">{s.name}</p>
                       <p className="text-sm text-muted">{s.role}</p>

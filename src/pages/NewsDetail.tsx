@@ -53,7 +53,7 @@ export default function NewsDetail() {
           <p className="mt-5 text-lg leading-relaxed text-muted">{item.excerpt}</p>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
             <div className="flex items-center gap-3">
-              <Avatar name={author.name} hue={author.hue} src={author.avatar} size={36} />
+              <Avatar name={author.name} hue={author.hue} src={author.avatar} size={54} />
               <div className="text-sm">
                 <p className="font-medium">{author.slug ? <Link to={`/perfis/${author.slug}`} className="hover:text-primary">{author.name}</Link> : author.name}</p>
                 <p className="font-mono text-[11px] text-muted">{formatDateLong(item.publishedAt)} · {formatTime(item.publishedAt)} · {item.readingTime} min</p>

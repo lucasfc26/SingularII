@@ -72,8 +72,8 @@ function ProfileMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.16 }}
-            className="glass absolute top-12 right-0 w-60 origin-top-right rounded-xl p-1.5 shadow-2xl"
-            style={{ background: 'var(--glass-strong)' }}
+            // solid on purpose: inside the header's blurred pill a second backdrop blur has nothing to blur, so a translucent background let the page show through
+            className="absolute top-12 right-0 w-60 origin-top-right rounded-xl border border-line bg-surface p-1.5 shadow-2xl"
           >
             <div className="border-b border-line px-3 py-2.5">
               <p className="truncate text-sm font-medium">{user.name}</p>
