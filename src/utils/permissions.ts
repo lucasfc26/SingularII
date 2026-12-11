@@ -25,11 +25,12 @@ export type Permission =
   | 'levels:manage'
   | 'certificates:manage'
   | 'comments:moderate'
+  | 'ticker:manage'
   | 'newsletter:send';
 
 export type PageKey =
   | 'page:dashboard' | 'page:articles' | 'page:news' | 'page:events' | 'page:downloads' | 'page:supporters' | 'page:profiles'
-  | 'page:comments' | 'page:newsletter' | 'page:home' | 'page:topics' | 'page:levels' | 'page:users' | 'page:admins' | 'page:settings';
+  | 'page:comments' | 'page:ticker' | 'page:newsletter' | 'page:home' | 'page:topics' | 'page:levels' | 'page:users' | 'page:admins' | 'page:settings';
 
 export type FeatureKey = Permission | PageKey;
 
@@ -66,6 +67,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'page:supporters', kind: 'page', label: 'Apoiadores', group: 'Páginas', path: '/admin/apoiadores', icon: 'supporters', roles: EDITORS },
   { key: 'page:profiles', kind: 'page', label: 'Autores e palestrantes', group: 'Páginas', path: '/admin/perfis', icon: 'profiles', roles: STAFF },
   { key: 'page:comments', kind: 'page', label: 'Comentários', group: 'Páginas', path: '/admin/comentarios', icon: 'comments', roles: EDITORS },
+  { key: 'page:ticker', kind: 'page', label: 'Faixa “Agora”', group: 'Páginas', path: '/admin/faixa-agora', icon: 'ticker', roles: EDITORS },
   { key: 'page:newsletter', kind: 'page', label: 'Newsletter', group: 'Páginas', path: '/admin/newsletter', icon: 'newsletter', roles: ADMINS },
   { key: 'page:home', kind: 'page', label: 'Página inicial', group: 'Páginas', path: '/admin/pagina-inicial', icon: 'home', roles: ADMINS },
   { key: 'page:topics', kind: 'page', label: 'Temas', group: 'Páginas', path: '/admin/temas', icon: 'topics', roles: ADMINS },
@@ -80,6 +82,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'content:delete', kind: 'action', label: 'Excluir conteúdos', group: 'Conteúdo', roles: EDITORS },
   { key: 'taxonomy:manage', kind: 'action', label: 'Gerenciar categorias', group: 'Conteúdo', roles: EDITORS },
   { key: 'comments:moderate', kind: 'action', label: 'Moderar comentários', group: 'Conteúdo', roles: EDITORS },
+  { key: 'ticker:manage', kind: 'action', label: 'Editar a faixa “Agora” das notícias', group: 'Conteúdo', roles: EDITORS },
   { key: 'events:manage', kind: 'action', label: 'Gerenciar eventos', group: 'Eventos', roles: EDITORS },
   { key: 'events:delete', kind: 'action', label: 'Excluir eventos', group: 'Eventos', roles: ADMINS },
   { key: 'certificates:manage', kind: 'action', label: 'Liberar e emitir certificados', group: 'Eventos', roles: EDITORS },

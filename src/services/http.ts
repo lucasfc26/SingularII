@@ -34,6 +34,9 @@ export const tokenStore = {
   },
 };
 
+/** Fired after a successful write to the API (lists cached in memory are dropped). */
+export const MUTATION_EVENT = 'singularii:mutated';
+
 /** JSON request against the backend; throws ApiError with the server message. */
 export async function request<T>(path: string, init: Omit<RequestInit, 'body'> & { body?: unknown } = {}): Promise<T> {
   const token = tokenStore.get();
@@ -47,6 +50,10 @@ export async function request<T>(path: string, init: Omit<RequestInit, 'body'> &
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
+  // any successful write may change what lists return: drop the cached lists
+  // (the view counter is the exception, it fires on every page view)
+  const write = (rest.method ?? 'GET').toUpperCase() !== 'GET';
+  if (write && res.ok && path !== '/views') window.dispatchEvent(new Event(MUTATION_EVENT));
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   const data = text ? JSON.parse(text) : undefined;

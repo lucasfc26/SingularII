@@ -15,7 +15,7 @@ import { syncFeatures } from '../src/lib/permissions.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(readFileSync(resolve(here, 'seed-data.json'), 'utf8'));
 const DEMO_PASSWORD = process.env.SEED_PASSWORD ?? 'cosmos123';
-const DATE_KEYS = new Set(['createdAt', 'lastSeenAt', 'publishedAt', 'updatedAt', 'scheduledFor', 'startsAt', 'endsAt', 'registrationDeadline']);
+const DATE_KEYS = new Set(['createdAt', 'lastSeenAt', 'publishedAt', 'updatedAt', 'scheduledFor', 'startsAt', 'endsAt', 'registrationOpensAt', 'registrationDeadline']);
 const shift = Date.now() - new Date(data.exportedAt).getTime();
 
 type Row = Record<string, unknown>;
@@ -34,6 +34,8 @@ function prep(model: Prisma.ModelName, row: Row): Row {
 
 async function wipe(prisma: PrismaClient) {
   await prisma.authToken.deleteMany();
+  await prisma.$transaction([prisma.commentReaction.deleteMany(), prisma.notification.deleteMany(), prisma.tickerItem.deleteMany()]);
+  await prisma.comment.deleteMany({ where: { parentId: { not: null } } });
   await prisma.comment.deleteMany();
   await prisma.$transaction([prisma.roleFeature.deleteMany(), prisma.feature.deleteMany(), prisma.newsletterCampaign.deleteMany(), prisma.dailyView.deleteMany(), prisma.storedFile.deleteMany()]);
   await prisma.certificate.deleteMany();

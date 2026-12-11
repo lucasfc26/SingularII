@@ -1,4 +1,4 @@
-import { delay, ApiError, API_MODE, request } from './http';
+import { delay, ApiError, API_MODE, MUTATION_EVENT, request, tokenStore } from './http';
 
 const PREFIX = 'horizonte:v7:';
 export const CHANGE_EVENT = 'horizonte:change';
@@ -25,22 +25,48 @@ function write<T>(key: string, value: T) {
   }
 }
 
+/**
+ * Short-lived memory cache for API lists (like TanStack Query's
+ * stale-time + request de-duplication): sections that ask for the same list
+ * at the same time share one request, and moving between pages reuses it.
+ * Any change event clears every list, and a login/logout (different token)
+ * never reuses lists fetched by someone else.
+ */
+const FRESH_MS = 60_000;
+const listCache = new Map<string, { at: number; token: string | null; promise: Promise<unknown[]> }>();
+export function invalidateRemoteCaches() {
+  listCache.clear();
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener(CHANGE_EVENT, invalidateRemoteCaches);
+  window.addEventListener(MUTATION_EVENT, invalidateRemoteCaches);
+}
+
 /** Collection backed by the REST API (`/api/<name>`), same shape as the local one. */
 function createRemoteCollection<T extends { id: string }>(name: string) {
   let cache: T[] = [];
   const base = `/${name}`;
+  const fetchList = (): Promise<T[]> => {
+    const token = tokenStore.get();
+    const hit = listCache.get(name);
+    if (hit && hit.token === token && Date.now() - hit.at < FRESH_MS) return hit.promise as Promise<T[]>;
+    const promise = request<T[]>(base).then((rows) => (cache = rows));
+    listCache.set(name, { at: Date.now(), token, promise });
+    // a failed request is not cached
+    promise.catch(() => listCache.get(name)?.promise === promise && listCache.delete(name));
+    return promise;
+  };
   return {
     name,
     snapshot: () => structuredClone(cache),
     async list() {
-      cache = await request<T[]>(base);
-      return structuredClone(cache);
+      return structuredClone(await fetchList());
     },
     get: (id: string) => request<T>(`${base}/${encodeURIComponent(id)}`),
     async find(pred: (x: T) => boolean) {
-      const item = (await this.list()).find(pred);
+      const item = (await fetchList()).find(pred);
       if (!item) throw new ApiError('Não encontrado', 404);
-      return item;
+      return structuredClone(item);
     },
     async create(item: T) {
       const created = await request<T>(base, { method: 'POST', body: item });

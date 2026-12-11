@@ -198,10 +198,12 @@ export type EventType =
   | 'observacao'
   | 'live'
   | 'seminario'
-  | 'encontro';
+  | 'encontro'
+  | 'lancamento';
 
 export type Modality = 'presencial' | 'online' | 'hibrido';
-export type EventStatus = 'open' | 'closed' | 'full' | 'completed';
+/** `soon`: registrations open later (registrationOpensAt in the future). */
+export type EventStatus = 'soon' | 'open' | 'closed' | 'full' | 'completed';
 
 export interface Speaker {
   id: ID;
@@ -234,10 +236,22 @@ export interface EventItem extends Owned {
   startsAt: ISODate;
   endsAt: ISODate;
   location?: { venue: string; address: string; city: string };
-  streamUrl?: string;
+  streamUrl?: string | null;
+  /** The stream link is only given to registered people (see /ao-vivo) */
+  streamPrivate?: boolean;
+  /** Video links (YouTube, Vimeo or files) shown with an inline player */
+  videos?: string[];
+  /** Ao Vivo: who can watch — anyone, or only registered people */
+  liveVisibility?: 'public' | 'registered';
+  /** Ao Vivo: show the certificate code/QR to registered participants */
+  liveCertificateOpen?: boolean;
+  /** Ao Vivo: chat of the room, opened by the event's team or speakers */
+  liveChatOpen?: boolean;
   organizer: { name: string; about: string; contact: string };
   capacity: number;
   registeredCount: number;
+  /** registrations open at this moment (empty = already open) */
+  registrationOpensAt?: ISODate;
   registrationDeadline?: ISODate;
   statusOverride?: EventStatus; // admin can force a status
   speakers: Speaker[];
@@ -357,7 +371,8 @@ export interface Subscriber {
   unsubscribeToken?: string;
 }
 
-export type CommentTarget = 'article' | 'news' | 'event';
+/** `live` = chat of the Ao Vivo room (separate from the event page comments) */
+export type CommentTarget = 'article' | 'news' | 'event' | 'live';
 
 export interface CommentItem {
   id: ID;
@@ -365,6 +380,42 @@ export interface CommentItem {
   createdAt: ISODate;
   user: { id: ID; name: string; hue: string; avatar?: string };
   canDelete?: boolean;
+  /** Top-level comment of the thread when this is a reply */
+  parentId?: ID | null;
+  reactions?: { heart: number; like: number };
+  /** Reactions of the signed-in person */
+  mine?: ReactionKind[];
+  replies?: CommentItem[];
+}
+
+export type ReactionKind = 'heart' | 'like';
+
+/** Demo mode only: one reaction of one person to one comment. */
+export interface StoredReaction { id: ID; commentId: ID; userId: ID; kind: ReactionKind; createdAt: ISODate }
+
+/** In-site notification (the bell). */
+export interface AppNotification {
+  id: ID;
+  userId: ID;
+  kind: 'comment_reply';
+  title: string;
+  body: string;
+  link: string;
+  actorId?: ID | null;
+  readAt?: ISODate | null;
+  createdAt: ISODate;
+}
+
+/** Custom text of the "Agora" ticker on the news page. */
+export interface TickerItem {
+  id: ID;
+  text: string;
+  url?: string | null;
+  active: boolean;
+  position: number;
+  startsAt?: ISODate | null;
+  endsAt?: ISODate | null;
+  createdAt?: ISODate;
 }
 
 /** Comment as stored (demo mode) / as listed in moderation. */
@@ -376,6 +427,7 @@ export interface StoredComment {
   body: string;
   status: 'visible' | 'hidden';
   createdAt: ISODate;
+  parentId?: ID | null;
   user?: { id: ID; name: string; email?: string; hue: string; avatar?: string };
   target?: { title: string; slug: string } | null;
 }
@@ -410,6 +462,8 @@ export interface PlatformSettings {
   newsletterEnabled: boolean;
   commentsEnabled: boolean;
   maintenanceMode: boolean;
+  /** "Agora" ticker: also show the latest news besides the custom texts */
+  tickerShowNews?: boolean;
 }
 
 /* ---------- Query helpers ---------- */

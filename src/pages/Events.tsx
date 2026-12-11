@@ -37,7 +37,7 @@ export default function Events() {
         {next.length > 0 && (
           <ol className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {next.map((e) => (
-              <li key={e.id} className="bg-bg/80 backdrop-blur">
+              <li key={e.id} className="bg-bg/95">
                 <Link to={`/eventos/${e.slug}`} className="group flex gap-4 p-4 transition hover:bg-surface/70">
                   <span className="text-center">
                     <span className="block font-display text-2xl leading-none font-semibold">{formatDay(e.startsAt)}</span>

@@ -78,7 +78,8 @@ export function BlackHoleLoader({ fullscreen = true, onDone }: { fullscreen?: bo
   }, []);
   useEffect(() => {
     if (!onDone) return;
-    const t = setTimeout(onDone, 1900);
+    // short on purpose: the content is usually ready long before this
+    const t = setTimeout(onDone, 1100);
     return () => clearTimeout(t);
   }, [onDone]);
 
@@ -86,7 +87,7 @@ export function BlackHoleLoader({ fullscreen = true, onDone }: { fullscreen?: bo
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.04, filter: 'blur(8px)' }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className={cn('z-[300] flex flex-col items-center justify-center gap-10 bg-[#05060A] text-[#F4F6FC]', fullscreen ? 'fixed inset-0' : 'min-h-[70vh] w-full bg-transparent text-fg')}
       role="status"
       aria-live="polite"

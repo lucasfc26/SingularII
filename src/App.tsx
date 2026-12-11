@@ -1,53 +1,63 @@
-import { lazy, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { BlackHoleLoader } from '@/components/loaders/BlackHoleLoader';
+import { RouteError } from '@/components/layout/RouteError';
+import { retryImport } from '@/utils/chunkReload';
 import Home from '@/pages/Home';
 
-const Explore = lazy(() => import('@/pages/Explore'));
-const CategoryPage = lazy(() => import('@/pages/CategoryPage'));
-const Articles = lazy(() => import('@/pages/Articles'));
-const ArticleDetail = lazy(() => import('@/pages/ArticleDetail'));
-const News = lazy(() => import('@/pages/News'));
-const NewsDetail = lazy(() => import('@/pages/NewsDetail'));
-const Events = lazy(() => import('@/pages/Events'));
-const EventDetail = lazy(() => import('@/pages/EventDetail'));
-const Downloads = lazy(() => import('@/pages/Multimedia'));
-const Profile = lazy(() => import('@/pages/Profile'));
-const Login = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Login })));
-const Register = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.Register })));
-const VerifyEmail = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.VerifyEmail })));
-const ForgotPassword = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.ForgotPassword })));
-const ResetPassword = lazy(() => import('@/pages/Auth').then((m) => ({ default: m.ResetPassword })));
-const PublicProfile = lazy(() => import('@/pages/PublicProfile'));
-const StaticPage = lazy(() => import('@/pages/StaticPage'));
-const Unsubscribe = lazy(() => import('@/pages/Unsubscribe'));
-const NotFound = lazy(() => import('@/pages/NotFound'));
+const Explore = lazy(retryImport(() => import('@/pages/Explore')));
+const CategoryPage = lazy(retryImport(() => import('@/pages/CategoryPage')));
+const Articles = lazy(retryImport(() => import('@/pages/Articles')));
+const ArticleDetail = lazy(retryImport(() => import('@/pages/ArticleDetail')));
+const News = lazy(retryImport(() => import('@/pages/News')));
+const NewsDetail = lazy(retryImport(() => import('@/pages/NewsDetail')));
+const Events = lazy(retryImport(() => import('@/pages/Events')));
+const EventDetail = lazy(retryImport(() => import('@/pages/EventDetail')));
+const Downloads = lazy(retryImport(() => import('@/pages/Multimedia')));
+const Profile = lazy(retryImport(() => import('@/pages/Profile')));
+const Login = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.Login }))));
+const Register = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.Register }))));
+const VerifyEmail = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.VerifyEmail }))));
+const ForgotPassword = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.ForgotPassword }))));
+const ResetPassword = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.ResetPassword }))));
+const PublicProfile = lazy(retryImport(() => import('@/pages/PublicProfile')));
+const StaticPage = lazy(retryImport(() => import('@/pages/StaticPage')));
+const PrivacyPolicy = lazy(retryImport(() => import('@/pages/legal/PrivacyPolicy')));
+const TermsOfUse = lazy(retryImport(() => import('@/pages/legal/TermsOfUse')));
+const Unsubscribe = lazy(retryImport(() => import('@/pages/Unsubscribe')));
+const NotFound = lazy(retryImport(() => import('@/pages/NotFound')));
 
-const AdminLayout = lazy(() => import('@/layouts/AdminLayout'));
-const Dashboard = lazy(() => import('@/pages/admin/Dashboard'));
-const AdminArticles = lazy(() => import('@/pages/admin/AdminArticles'));
-const ArticleEditorPage = lazy(() => import('@/pages/admin/ArticleEditorPage'));
-const AdminNews = lazy(() => import('@/pages/admin/AdminNews'));
-const AdminEvents = lazy(() => import('@/pages/admin/AdminEvents'));
-const AdminMedia = lazy(() => import('@/pages/admin/AdminMedia'));
-const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
-const AdminAdmins = lazy(() => import('@/pages/admin/AdminAdmins'));
-const AdminSettings = lazy(() => import('@/pages/admin/AdminSettings'));
-const AdminSupporters = lazy(() => import('@/pages/admin/AdminSupporters'));
-const AdminTopics = lazy(() => import('@/pages/admin/AdminTopics'));
-const AdminLevels = lazy(() => import('@/pages/admin/AdminLevels'));
-const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
-const AdminProfiles = lazy(() => import('@/pages/admin/AdminProfiles'));
-const AdminComments = lazy(() => import('@/pages/admin/AdminComments'));
-const AdminNewsletter = lazy(() => import('@/pages/admin/AdminNewsletter'));
-const Certificates = lazy(() => import('@/pages/Certificates'));
-const CertificateView = lazy(() => import('@/pages/CertificateView'));
+const AdminLayout = lazy(retryImport(() => import('@/layouts/AdminLayout')));
+const Dashboard = lazy(retryImport(() => import('@/pages/admin/Dashboard')));
+const AdminArticles = lazy(retryImport(() => import('@/pages/admin/AdminArticles')));
+const ArticleEditorPage = lazy(retryImport(() => import('@/pages/admin/ArticleEditorPage')));
+const AdminNews = lazy(retryImport(() => import('@/pages/admin/AdminNews')));
+const AdminEvents = lazy(retryImport(() => import('@/pages/admin/AdminEvents')));
+const NewsEditorPage = lazy(retryImport(() => import('@/pages/admin/NewsEditorPage')));
+const EventEditorPage = lazy(retryImport(() => import('@/pages/admin/EventEditorPage')));
+const AdminMedia = lazy(retryImport(() => import('@/pages/admin/AdminMedia')));
+const AdminUsers = lazy(retryImport(() => import('@/pages/admin/AdminUsers')));
+const AdminAdmins = lazy(retryImport(() => import('@/pages/admin/AdminAdmins')));
+const AdminSettings = lazy(retryImport(() => import('@/pages/admin/AdminSettings')));
+const AdminSupporters = lazy(retryImport(() => import('@/pages/admin/AdminSupporters')));
+const AdminTopics = lazy(retryImport(() => import('@/pages/admin/AdminTopics')));
+const AdminLevels = lazy(retryImport(() => import('@/pages/admin/AdminLevels')));
+const AdminHome = lazy(retryImport(() => import('@/pages/admin/AdminHome')));
+const AdminProfiles = lazy(retryImport(() => import('@/pages/admin/AdminProfiles')));
+const AdminComments = lazy(retryImport(() => import('@/pages/admin/AdminComments')));
+const AdminNewsletter = lazy(retryImport(() => import('@/pages/admin/AdminNewsletter')));
+const AdminTicker = lazy(retryImport(() => import('@/pages/admin/AdminTicker')));
+const Live = lazy(retryImport(() => import('@/pages/Live')));
+const LiveRoom = lazy(retryImport(() => import('@/pages/LiveRoom')));
+const Certificates = lazy(retryImport(() => import('@/pages/Certificates')));
+const CertificateView = lazy(retryImport(() => import('@/pages/CertificateView')));
 
 const router = createBrowserRouter([
   {
     element: <PublicLayout />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/explorar', element: <Explore /> },
@@ -71,23 +81,31 @@ const router = createBrowserRouter([
       { path: '/redefinir-senha', element: <ResetPassword /> },
       { path: '/perfis/:slug', element: <PublicProfile /> },
       { path: '/newsletter/cancelar', element: <Unsubscribe /> },
+      { path: '/ao-vivo', element: <Live /> },
+      { path: '/ao-vivo/:slug', element: <LiveRoom /> },
       { path: '/sobre', element: <StaticPage page="sobre" /> },
       { path: '/contato', element: <StaticPage page="contato" /> },
-      { path: '/privacidade', element: <StaticPage page="privacidade" /> },
-      { path: '/termos', element: <StaticPage page="termos" /> },
+      { path: '/privacidade', element: <PrivacyPolicy /> },
+      { path: '/termos', element: <TermsOfUse /> },
       { path: '*', element: <NotFound /> },
     ],
   },
   {
     path: '/admin',
-    element: <AdminLayout />,
+    errorElement: <RouteError />,
+    // the panel's code loads on demand: show a loader instead of failing (React error #426)
+    element: <Suspense fallback={<BlackHoleLoader fullscreen={false} />}><AdminLayout /></Suspense>,
     children: [
       { index: true, element: <Dashboard /> },
       { path: 'artigos', element: <AdminArticles /> },
       { path: 'artigos/novo', element: <ArticleEditorPage /> },
       { path: 'artigos/:id/editar', element: <ArticleEditorPage /> },
       { path: 'noticias', element: <AdminNews /> },
+      { path: 'noticias/nova', element: <NewsEditorPage /> },
+      { path: 'noticias/:id/editar', element: <NewsEditorPage /> },
       { path: 'eventos', element: <AdminEvents /> },
+      { path: 'eventos/novo', element: <EventEditorPage /> },
+      { path: 'eventos/:id/editar', element: <EventEditorPage /> },
       { path: 'downloads', element: <AdminMedia /> },
       { path: 'multimidia', element: <Navigate to="/admin/downloads" replace /> },
       { path: 'apoiadores', element: <AdminSupporters /> },
@@ -95,6 +113,7 @@ const router = createBrowserRouter([
       { path: 'perfis', element: <AdminProfiles /> },
       { path: 'comentarios', element: <AdminComments /> },
       { path: 'newsletter', element: <AdminNewsletter /> },
+      { path: 'faixa-agora', element: <AdminTicker /> },
       { path: 'temas', element: <AdminTopics /> },
       { path: 'niveis', element: <AdminLevels /> },
       { path: 'usuarios', element: <AdminUsers /> },
@@ -106,6 +125,9 @@ const router = createBrowserRouter([
 
 export default function App() {
   const [booting, setBooting] = useState(() => {
+    // intro only when the visit starts on the home page: links to an article,
+    // event, etc. open straight away
+    if (window.location.pathname !== '/') return false;
     try {
       return !sessionStorage.getItem('horizonte:booted');
     } catch {
@@ -122,7 +144,8 @@ export default function App() {
   }, []);
   return (
     <>
-      <RouterProvider router={router} />
+      {/* navigations run as transitions: the current page stays until the next one has loaded */}
+      <RouterProvider router={router} future={{ v7_startTransition: true }} />
       <AnimatePresence>{booting && <BlackHoleLoader key="boot" onDone={done} />}</AnimatePresence>
     </>
   );

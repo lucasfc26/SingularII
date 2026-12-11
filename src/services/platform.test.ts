@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { authService, db, newsletterService, settingsService } from './index';
 import { campaignsService, commentsService, featuresService, statsService, trend, viewsService } from './platform';
 import { session } from './session';
+import { saveConsent } from '@/utils/consent';
 import { can, defaultFeatures, FEATURES, pageForPath } from '@/utils/permissions';
 
 /** Regression suite for the platform features in demo mode (same rules as the API). */
@@ -152,7 +153,13 @@ describe('stats', () => {
     expect(trend([d(1)], now)).toBeNull();
     expect(trend([], now)).toBe(0);
   });
+  it('counts views only with the statistics consent', async () => {
+    const a = (await db.articles.list())[1]!;
+    await viewsService.track('article', a.id);
+    expect((await db.articles.get(a.id)).views).toBe(a.views ?? 0);
+  });
   it('counts a view once per page load', async () => {
+    saveConsent({ preferences: false, statistics: true });
     const a = (await db.articles.list())[0]!;
     await viewsService.track('article', a.id);
     await viewsService.track('article', a.id);

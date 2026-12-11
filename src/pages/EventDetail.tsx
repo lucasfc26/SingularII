@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useProfiles } from '@/hooks/useTaxonomy';
 import { useSiteSettings } from '@/contexts/SettingsContext';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Radio, PlayCircle, CalendarClock, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
 import { AttachmentList } from '@/components/content/Downloads';
 import { SupportersShowcase } from '@/components/content/Supporters';
 import type { Registration } from '@/types';
@@ -20,12 +20,14 @@ import { Avatar, SmartImage } from '@/components/ui/Misc';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ArticleSkeleton, ErrorState } from '@/components/ui/States';
-import { formatDateLong, formatTime } from '@/utils/format';
+import { formatDate, formatDateLong, formatTime } from '@/utils/format';
 import { EASE } from '@/animations/variants';
 import NotFound from './NotFound';
 import { LevelBadges } from '@/components/content/LevelBadges';
 import { formatHours, eventHours } from '@/utils/certificates';
 import { Comments } from '@/components/content/Comments';
+import { VideoEmbed } from '@/components/content/VideoEmbed';
+import { smoothScrollTo } from '@/utils/scroll';
 import { viewsService } from '@/services/platform';
 
 export default function EventDetail() {
@@ -43,6 +45,24 @@ export default function EventDetail() {
   const regs = useQuery(() => (event ? eventsService.registrations(event.id) : Promise.resolve([] as Registration[])), [event?.id], ['registrations']);
   useDocumentTitle(event?.title);
 
+  // opening the event: show the cover for a moment, then glide down to the title
+  const titleRef = useRef<HTMLDivElement>(null);
+  const glided = useRef<string | null>(null);
+  const toTitle = () => {
+    const el = titleRef.current;
+    if (!el) return () => undefined;
+    return smoothScrollTo(Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96), 1400);
+  };
+  useEffect(() => {
+    if (!event || glided.current === event.id) return;
+    glided.current = event.id;
+    // only on a fresh open at the top of the page (not when coming back or opening #comentario-…)
+    if (window.scrollY > 40 || window.location.hash) return;
+    let stop = () => {};
+    const t = window.setTimeout(() => { if (window.scrollY < 40) stop = toTitle(); }, 1100);
+    return () => { window.clearTimeout(t); stop(); };
+  }, [event?.id]);
+
   if (loading && !event) return <ArticleSkeleton />;
   if (error && (error as { status?: number }).status === 404) return <NotFound />;
   if (error || !event) return <div className="shell pt-40"><ErrorState message={error?.message} onRetry={refetch} /></div>;
@@ -52,6 +72,10 @@ export default function EventDetail() {
   const mine = user ? regs.data?.find((r) => r.status !== 'cancelled' && (r.userId === user.id || r.email === user.email)) : undefined;
   const speaker = (id?: string) => event.speakers.find((s) => s.id === id);
   const days = Math.ceil((+new Date(event.startsAt) - Date.now()) / 86400000);
+  const when = (iso: string) => `${formatDate(iso)}, ${formatTime(iso)}`;
+  const opens = event.registrationOpensAt;
+  const until = event.registrationDeadline;
+  const period = opens && until ? `${when(opens)} até ${when(until)}` : opens ? `a partir de ${when(opens)}` : until ? `até ${when(until)}` : null;
 
   const cancel = async () => {
     if (!mine) return;
@@ -63,12 +87,22 @@ export default function EventDetail() {
 
   return (
     <>
-      <header className="relative min-h-[70vh] overflow-hidden pt-28">
-        <SmartImage src={event.cover} alt="" priority className="absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/75 to-bg/30" />
-        <div className="shell relative flex min-h-[calc(70vh-7rem)] flex-col justify-end pb-12">
-          <Link to="/eventos" className="mb-auto inline-flex w-fit items-center gap-2 rounded-full bg-bg/60 px-3 py-1.5 text-sm text-fg/80 backdrop-blur transition hover:text-fg"><ArrowLeft className="size-4" /> Eventos</Link>
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE }} className="mt-16">
+      <header className="relative">
+        {/* the cover is shown whole first; the page then glides down to the title */}
+        <div className="relative h-[92svh] min-h-[520px] overflow-hidden">
+          <motion.div className="absolute inset-0" initial={{ scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: EASE }}>
+            <SmartImage src={event.cover} alt="" priority className="absolute inset-0" />
+          </motion.div>
+          <div className="absolute inset-0 bg-gradient-to-b from-bg/50 via-transparent to-bg" />
+          <div className="shell relative pt-28">
+            <Link to="/eventos" className="inline-flex w-fit items-center gap-2 rounded-full bg-bg/60 px-3 py-1.5 text-sm text-fg/80 backdrop-blur transition hover:text-fg"><ArrowLeft className="size-4" /> Eventos</Link>
+          </div>
+          <button type="button" onClick={() => toTitle()} className="absolute bottom-48 left-1/2 grid size-11 -translate-x-1/2 place-items-center rounded-full bg-bg/50 text-fg/80 backdrop-blur transition hover:text-fg" aria-label="Ir para o título do evento">
+            <ChevronDown className="size-5 animate-bounce" />
+          </button>
+        </div>
+        <div ref={titleRef} className="shell relative -mt-40 pb-12">
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.5, ease: EASE }}>
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="secondary">{EVENT_TYPE_LABEL[event.type]}</Badge>
               <Badge tone="primary">{MODALITY_LABEL[event.modality]}</Badge>
@@ -93,6 +127,13 @@ export default function EventDetail() {
               {event.tags.map((t) => <span key={t} className="rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted">#{t}</span>)}
             </div>
           </section>
+
+          {!!event.videos?.length && (
+            <section aria-labelledby="videos">
+              <h2 id="videos" className="mb-2 flex items-center gap-2 font-display text-2xl font-semibold"><PlayCircle className="size-5 text-accent" /> Vídeos</h2>
+              {event.videos.map((v, i) => <VideoEmbed key={`${v}-${i}`} url={v} title={`${event.title} — vídeo ${i + 1}`} className="my-5" />)}
+            </section>
+          )}
 
           <section aria-labelledby="programacao">
             <h2 id="programacao" className="mb-6 font-display text-2xl font-semibold">Programação</h2>
@@ -119,7 +160,7 @@ export default function EventDetail() {
                 const p = s.profileId ? getProfile(s.profileId) : undefined;
                 const body = (
                   <>
-                    <Avatar name={s.name} hue={s.hue} src={p?.avatar} size={52} />
+                    <Avatar name={s.name} hue={s.hue} src={p?.avatar} size={78} />
                     <div>
                       <p className="font-medium transition group-hover:text-primary">{s.name}</p>
                       <p className="text-sm text-muted">{s.role}</p>
@@ -154,15 +195,19 @@ export default function EventDetail() {
                   </div>
                 </div>
               )}
-              {event.streamUrl && (
+              {(event.streamUrl || event.streamPrivate) && (
                 <div className="panel flex flex-col justify-between p-5">
                   <div>
                     <Video className="mb-4 size-6 text-accent" />
                     <p className="font-medium">Transmissão ao vivo</p>
-                    <p className="mt-1 text-sm text-muted">{mine?.status === 'confirmed' || status === 'completed' ? 'O link fica disponível para inscritos e a gravação, após o evento.' : 'Confirme sua inscrição para receber o link e os lembretes.'}</p>
+                    <p className="mt-1 text-sm text-muted">
+                      {event.liveVisibility === 'registered'
+                        ? 'Só para inscritos: confirme sua inscrição e assista na página Ao Vivo, com comentários, downloads e o certificado.'
+                        : 'Assista na página Ao Vivo, com comentários, downloads e o certificado do evento.'}
+                    </p>
                   </div>
-                  <Button variant="secondary" size="sm" className="mt-4 w-fit" href={event.streamUrl} iconRight={<ExternalLink className="size-3.5" />}>
-                    {status === 'completed' ? 'Ver gravação' : 'Acessar transmissão'}
+                  <Button variant="secondary" size="sm" className="mt-4 w-fit" to={`/ao-vivo/${event.slug}`} icon={<Radio className="size-3.5" />}>
+                    {status === 'completed' ? 'Ver a sala da transmissão' : 'Abrir a sala Ao Vivo'}
                   </Button>
                 </div>
               )}
@@ -192,6 +237,9 @@ export default function EventDetail() {
               <div className="flex gap-3"><CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" /><div><dt className="sr-only">Data</dt><dd className="font-medium first-letter:uppercase">{formatDateLong(event.startsAt)}</dd></div></div>
               <div className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-accent" /><div><dt className="sr-only">Horário</dt><dd>{formatTime(event.startsAt)} – {formatTime(event.endsAt)}</dd></div></div>
               <div className="flex gap-3">{event.modality === 'online' ? <Globe2 className="mt-0.5 size-4 shrink-0 text-accent" /> : <MapPin className="mt-0.5 size-4 shrink-0 text-accent" />}<div><dt className="sr-only">Local</dt><dd>{event.location ? `${event.location.venue}, ${event.location.city}` : 'Online'}{event.modality === 'hibrido' && ' + transmissão'}</dd></div></div>
+              {period && status !== 'completed' && (
+                <div className="flex gap-3"><CalendarClock className="mt-0.5 size-4 shrink-0 text-accent" /><div><dt className="text-xs text-muted">Inscrições</dt><dd>{period}</dd></div></div>
+              )}
             </dl>
             <div className="my-6 border-t border-line pt-5">
               <CapacityBar registered={event.registeredCount} capacity={event.capacity} />
@@ -209,7 +257,7 @@ export default function EventDetail() {
             ) : (
               <div className="space-y-2">
                 <Button className="w-full" size="lg" disabled={status !== 'open' || !regsOn} onClick={() => setMode('confirmed')}>
-                  {!regsOn && status !== 'completed' ? 'Inscrições desativadas' : status === 'open' ? 'Participar do evento' : status === 'full' ? 'Evento lotado' : status === 'completed' ? 'Evento concluído' : 'Inscrições encerradas'}
+                  {!regsOn && status !== 'completed' ? 'Inscrições desativadas' : status === 'open' ? 'Participar do evento' : status === 'soon' ? (opens ? `Inscrições abrem em ${when(opens)}` : 'Inscrições em breve') : status === 'full' ? 'Evento lotado' : status === 'completed' ? 'Evento concluído' : 'Inscrições encerradas'}
                 </Button>
                 {!regsOn && status !== 'completed' && <p className="pt-1 text-center text-xs text-muted">As inscrições estão temporariamente desativadas pela organização.</p>}
                 {status !== 'completed' && regsOn && (
@@ -218,6 +266,7 @@ export default function EventDetail() {
                   </Button>
                 )}
                 {status === 'closed' && <p className="pt-1 text-center text-xs text-muted">Registre interesse para ser avisado de novas turmas.</p>}
+                {status === 'soon' && regsOn && <p className="pt-1 text-center text-xs text-muted">Registre interesse para lembrar de se inscrever quando abrir.</p>}
               </div>
             )}
 

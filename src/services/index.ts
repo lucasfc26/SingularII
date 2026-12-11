@@ -1,7 +1,7 @@
 import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
-  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign,
+  Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem,
 } from '@/types';
 import { authors as authorSeed } from '@/data/authors';
 import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
@@ -41,6 +41,9 @@ export const db = {
   authTokens: createCollection<DemoToken>('authTokens', []),
   /** Demo mode only — in API mode these go through dedicated endpoints (services/platform.ts). */
   comments: createCollection<StoredComment>('comments', []),
+  reactions: createCollection<StoredReaction>('reactions', []),
+  notifications: createCollection<AppNotification>('notifications', []),
+  ticker: createCollection<TickerItem>('ticker', []),
   campaigns: createCollection<NewsletterCampaign>('campaigns', []),
   roleFeatures: createCollection<{ id: Role; features: string[] }>('roleFeatures', []),
   dailyViews: createCollection<{ id: string; day: string; kind: string; targetId: string; count: number }>('dailyViews', []),
@@ -140,6 +143,7 @@ export const newsService = {
     return paginate(items, params.page, params.pageSize ?? 100);
   },
   getBySlug: (slug: string) => db.news.find((n) => n.slug === slug),
+  get: (id: string) => db.news.get(id),
   async related(item: NewsItem, limit = 3) {
     const all = (await db.news.list()).filter((n) => n.id !== item.id && isLive(n));
     return all.sort((a, b) => Number(b.categoryId === item.categoryId) - Number(a.categoryId === item.categoryId)).slice(0, limit);
@@ -161,8 +165,13 @@ export function eventStatus(e: EventItem, now = new Date()): EventStatus {
   if (e.statusOverride) return e.statusOverride;
   if (e.registeredCount >= e.capacity) return 'full';
   if (e.registrationDeadline && new Date(e.registrationDeadline) < now) return 'closed';
+  if (e.registrationOpensAt && new Date(e.registrationOpensAt) > now) return 'soon';
   return 'open';
 }
+
+/** Why a confirmed registration is refused, for a status other than `open`. */
+export const registrationClosedMessage = (st: EventStatus) =>
+  st === 'full' ? 'Este evento atingiu o limite de participantes.' : st === 'soon' ? 'As inscrições para este evento ainda não abriram.' : 'As inscrições para este evento estão encerradas.';
 
 export const eventsService = {
   async list(params: OwnerParams & { q?: string; type?: string; modality?: string; status?: EventStatus | 'all'; when?: 'upcoming' | 'past' | 'all'; topic?: string } = {}) {
@@ -211,7 +220,7 @@ export const eventsService = {
     const fresh = await db.events.get(event.id);
     const status = eventStatus(fresh);
     if (input.status === 'confirmed' && status !== 'open') {
-      throw new ApiError(status === 'full' ? 'Este evento atingiu o limite de participantes.' : 'As inscrições para este evento estão encerradas.', 409);
+      throw new ApiError(registrationClosedMessage(status), 409);
     }
     const existing = (await db.registrations.list()).find(
       (r) => r.eventId === event.id && r.status !== 'cancelled' && (r.email === input.email || (input.userId && r.userId === input.userId)),
@@ -320,7 +329,11 @@ export const certificatesService = {
   async verify(code: string) {
     if (API_MODE) return request<Certificate>(`/certificates/verify/${encodeURIComponent(code)}`);
     const norm = code.trim().toUpperCase();
-    return db.certificates.find((c) => c.id === code || c.verificationCode.toUpperCase() === norm);
+    const cert = await db.certificates.find((c) => c.id === code || c.verificationCode.toUpperCase() === norm);
+    if (!cert) return cert;
+    // same as the API: the public check never reveals the e-mail or ids
+    const { participantEmail: _e, userId: _u, registrationId: _r, ...printed } = cert;
+    return printed as Certificate;
   },
   async revoke(id: string) {
     if (API_MODE) {

@@ -31,8 +31,8 @@ Portas e segredos ficam em `.env` (veja `.env.example`). Em produção, defina `
 ### Testes
 
 ```bash
-docker compose --profile test run --rm api-test   # backend: 143 testes (unitários + integração/regressão)
-docker compose --profile test run --rm web-test   # frontend: 60 testes (unitários + regressão da camada de dados)
+docker compose --profile test run --rm api-test   # backend: 144 testes (unitários + integração/regressão)
+docker compose --profile test run --rm web-test   # frontend: 67 testes (unitários + regressão da camada de dados)
 ```
 
 Os testes de integração rodam contra um PostgreSQL real e recriam os dados a cada arquivo. Eles só aceitam bancos com "test" no nome.
@@ -91,6 +91,55 @@ As páginas do painel e as ações ficam nas tabelas `Feature` e `RoleFeature`. 
 
 Exigem conta. A pessoa pode excluir os próprios comentários. **Painel → Comentários** lista tudo, com busca, e permite ocultar (some do site sem apagar) ou excluir. O e-mail de quem comenta nunca é público.
 
+- **Respostas:** cada comentário pode ser respondido. As respostas ficam em um único nível, abaixo do comentário original; responder a uma resposta continua na mesma conversa. Excluir um comentário exclui as respostas.
+- **Reações:** coração e joinha, um de cada por pessoa (clicar de novo desfaz). Seguem as mesmas chaves dos comentários.
+- **Notificações:** quem tem um comentário respondido recebe uma notificação no sininho do cabeçalho (site e painel). O link leva direto à resposta, destacada. Responder a si mesmo não notifica. O sininho atualiza a cada minuto enquanto a aba está aberta.
+
+## Vídeos (YouTube e Vimeo)
+
+- Em artigos e notícias, o bloco **Vídeo** aceita um link do YouTube (`watch?v=`, `youtu.be`, `shorts`, `live`), do Vimeo ou um arquivo `.mp4`.
+- Em eventos, a seção **Vídeos** do formulário aceita vários links, que aparecem na página do evento.
+- O site mostra primeiro uma prévia leve (miniatura e botão de play). O player do YouTube, no domínio `youtube-nocookie.com`, só carrega quando a pessoa aperta play, então não há cookies do YouTube antes disso. Cada vídeo tem **Expandir** (janela grande) e **Abrir no YouTube**.
+
+## Faixa “Agora”
+
+A faixa que corre na página de Notícias é editada em **Painel → Faixa “Agora”** (permissão `ticker:manage`; editora, administrador e superadministrador). Cada texto pode ter link, período (início e fim) e ser desativado sem ser apagado. A ordem é ajustável. Os textos aparecem antes das últimas notícias; a opção "Mostrar também as últimas notícias" deixa a faixa só com os textos.
+
+## Ao Vivo
+
+`/ao-vivo` lista as transmissões no ar e as dos próximos 7 dias. A sala de cada evento (`/ao-vivo/:slug`) abre 15 minutos antes do início e se atualiza sozinha. Ela traz:
+
+- o player (YouTube ou Vimeo tocam na própria página; Meet, Zoom e outros abrem em nova aba);
+- a programação, com o item atual destacado;
+- o **Chat**, separado dos comentários da página do evento. Ele começa fechado e só abre quando a organização ou um palestrante liga a chave "Chat aberto" na sala. Fechar mantém as mensagens à vista, mas impede novas. O chat não depende da chave de comentários em Configurações e, em transmissões só para inscritos, também é só para inscritos;
+- os materiais (anexos) e quem fala;
+- o certificado: quem organiza pode **liberar o QR Code** na sala, e os inscritos passam a ver o código e o QR para emitir.
+
+Controlam a sala (chat e certificado): administradores, editores, quem criou o evento e os palestrantes cujo perfil está ligado à própria conta (`PUT /api/live/:id/controls`).
+
+No formulário do evento, **Quem pode assistir** define se a transmissão é pública ou só para inscritos. Em uma transmissão privada, a API nunca entrega o link para quem não tem inscrição confirmada (nem em `/events`), e o código do certificado só chega a inscritos e à organização.
+
+## Novas versões do site
+
+Cada versão gera arquivos de página com nomes novos. Uma aba aberta antes da atualização, ao abrir uma página que ainda não tinha carregado, recarrega sozinha uma vez e continua na nova versão, em vez de mostrar erro. O `index.html` é servido sem cache. Se algo ainda falhar, aparece uma tela com "Recarregar" e "Ir para o início" no lugar do erro técnico.
+
+## Desempenho
+
+- As listas de artigos, notícias e eventos ficam em cache por 60 s no navegador e são buscadas uma vez só, mesmo que várias partes da página peçam ao mesmo tempo. O cache é limpo em qualquer alteração.
+- Cards e miniaturas usam versões menores das imagens da NASA (`~medium` e `~small`) em vez da versão grande.
+- A animação de estrelas da página inicial para quando sai da tela. A abertura animada aparece só na página inicial e ficou mais curta.
+- O leitor de QR Code e o KaTeX carregam só quando são usados.
+
+## Duplicar conteúdo
+
+Artigos e notícias têm o botão **Duplicar**, que cria uma cópia em rascunho. Em eventos, **Duplicar (sem inscritos)** abre o formulário já preenchido: só o conteúdo é copiado (programação, palestrantes, local, apoiadores, anexos). Inscritos, presenças, certificados, visualizações e comentários ficam no original, e a API ignora esses campos mesmo que sejam enviados.
+
+## Cookies e documentos legais
+
+- O site não usa cookies de publicidade nem rastreadores. O aviso de cookies separa **necessários** (login), **preferências** (tema) e **estatísticas** (contagem anônima de visualizações); os opcionais só funcionam depois de aceitos. O link "Preferências de cookies" no rodapé reabre a escolha.
+- `/privacidade` e `/termos` descrevem o que a plataforma realmente faz e usam os e-mails de Configurações. Revise os textos com o jurídico da instituição antes de publicar.
+- A verificação pública de certificados mostra só o que está impresso (nome, evento, data, carga horária), nunca o e-mail do participante.
+
 ## Números do site
 
 Os números da página inicial e a linha "Números do site" do dashboard vêm da mesma consulta (`GET /stats/public`):
@@ -116,7 +165,10 @@ As visualizações são contadas por dia (uma por pessoa e conteúdo a cada 30 m
 | Certificados | `POST /events/:id/certificates/config`, `GET /events/:id/certificates`, `POST /events/:id/certificates/issue-attended`, `POST /certificates/claim` (código ou QR), `POST /certificates/issue`, `GET /certificates/mine`, `GET /certificates/verify/:code`, `DELETE /certificates/:id` |
 | Usuários | `/users` (CRUD com guarda de papéis; `POST` cria a conta e envia convite), `POST /users/:id/send-password-reset`, `GET /users/:id/registrations` |
 | Permissões | `GET /features/mine`, `GET /features`, `PUT /features/roles/:role` |
-| Comentários | `GET /comments?type&id`, `POST /comments`, `GET /comments/moderation`, `PATCH /comments/:id`, `DELETE /comments/:id` |
+| Comentários | `GET /comments?type&id` (conversas com respostas e reações), `POST /comments` (`replyTo` para responder), `POST /comments/:id/reactions` (`heart` ou `like`), `GET /comments/moderation`, `PATCH /comments/:id`, `DELETE /comments/:id` |
+| Notificações | `GET /notifications`, `POST /notifications/read` (`ids` opcionais), `DELETE /notifications/:id` |
+| Faixa “Agora” | `GET /ticker` (público), `GET /ticker/all`, `POST /ticker`, `PATCH /ticker/:id`, `DELETE /ticker/:id`, `PUT /ticker/order`, `PUT /ticker/options` |
+| Ao Vivo | `GET /live`, `GET /live/:idOuSlug` (link da transmissão e certificado conforme a inscrição) |
 | Newsletter | `POST /newsletter`, `POST /newsletter/unsubscribe`, CRUD em `/newsletter/campaigns`, `GET …/:id/preview`, `POST …/:id/test`, `POST …/:id/send`, `/subscribers` |
 | Arquivos | `POST /uploads` (corpo binário, cabeçalho `X-File-Name`), `GET /uploads/:id` (aceita Range), `DELETE /uploads/:id` |
 | Estatísticas | `GET /stats/public`, `GET /stats/dashboard`, `POST /views` |

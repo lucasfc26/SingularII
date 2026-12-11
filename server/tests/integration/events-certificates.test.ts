@@ -109,6 +109,10 @@ describe('certificates', () => {
     const res = await api().get(`/api/certificates/verify/${cert.verificationCode.toLowerCase()}`);
     expect(res.status).toBe(200);
     expect(res.body.participantName).toBe('Marcony Cunha');
+    // the public check never reveals the participant's e-mail or internal ids
+    expect(res.body).not.toHaveProperty('participantEmail');
+    expect(res.body).not.toHaveProperty('userId');
+    expect(res.body).not.toHaveProperty('registrationId');
     expect((await api().get('/api/certificates/verify/SGII-XXXX-XXXX')).status).toBe(404);
   });
   it('organizer issues for every participant marked present', async () => {

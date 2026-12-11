@@ -7,7 +7,8 @@ import { z } from 'zod';
 import { prisma } from '../db.js';
 import { env } from '../env.js';
 import { ah, forbidden, HttpError, notFound } from '../lib/errors.js';
-import { requireAuth, requirePerm } from '../lib/auth.js';
+import { requireAuth, requirePerm, type AuthUser } from '../lib/auth.js';
+import { canWatch } from './community.js';
 import { ALL_FEATURES, can, featuresOf, LOCKED_FOR_SUPERADMIN, loadGrants, ROLES } from '../lib/permissions.js';
 import { createLimiter } from '../lib/rateLimit.js';
 import { getSettings } from '../lib/settings.js';
@@ -67,47 +68,124 @@ featuresRouter.put('/roles/:role', ah(async (req, res) => {
 
 /* ================================================================ comments */
 export const commentsRouter = Router();
-const TARGETS = ['article', 'news', 'event'] as const;
+const TARGETS = ['article', 'news', 'event', 'live'] as const;
 type Target = (typeof TARGETS)[number];
 
 async function findTarget(type: Target, id: string) {
   if (type === 'article') return prisma.article.findFirst({ where: { id, ...liveWhere() }, select: { id: true, title: true, slug: true, allowComments: true, createdById: true } });
   if (type === 'news') return prisma.news.findFirst({ where: { id, ...liveWhere() }, select: { id: true, title: true, slug: true, allowComments: true, createdById: true } });
+  if (type === 'live') {
+    // chat of the live room: open only while the event's team keeps it open
+    const e = await prisma.event.findUnique({ where: { id }, select: { id: true, title: true, slug: true, liveChatOpen: true, createdById: true, liveVisibility: true, streamUrl: true } });
+    return e && e.streamUrl ? { id: e.id, title: e.title, slug: e.slug, allowComments: e.liveChatOpen, createdById: e.createdById, liveVisibility: e.liveVisibility } : null;
+  }
   return prisma.event.findUnique({ where: { id }, select: { id: true, title: true, slug: true, allowComments: true, createdById: true } });
+}
+
+/** Comments follow the platform switch; the live chat only its own switch (and who may watch). */
+function commentsOpen(type: Target, target: { allowComments: boolean }, globalOn: boolean) {
+  return type === 'live' ? target.allowComments : globalOn && target.allowComments;
+}
+async function checkLiveAccess(type: Target, target: { id: string; liveVisibility?: string; createdById: string | null }, user: AuthUser | undefined) {
+  if (type !== 'live') return;
+  const access = await canWatch({ id: target.id, liveVisibility: target.liveVisibility ?? 'public', createdById: target.createdById }, user);
+  if (!access.ok) throw new HttpError(403, 'O chat desta transmissão é só para inscritos.', 'LIVE_PRIVATE');
 }
 
 const author = { select: { id: true, name: true, hue: true, avatar: true } } as const;
 const commentLimit = limited(6, 60_000, 'Você está comentando rápido demais. Aguarde um minuto.');
+const reactionLimit = limited(60, 60_000, 'Muitas reações seguidas. Aguarde um minuto.');
+const TARGET_PATH: Record<Target, string> = { article: '/artigos/', news: '/noticias/', event: '/eventos/', live: '/ao-vivo/' };
 
 /** Public list for one article/news/event, and whether new comments are accepted. */
 commentsRouter.get('/', ah(async (req, res) => {
   const q = z.object({ type: z.enum(TARGETS), id: z.string().min(1) }).parse(req.query);
   const [settings, target] = await Promise.all([getSettings(), findTarget(q.type, q.id)]);
   if (!target) throw notFound();
-  const rows = await prisma.comment.findMany({ where: { targetType: q.type, targetId: q.id, status: 'visible' }, orderBy: { createdAt: 'asc' }, include: { user: author }, take: 500 });
+  await checkLiveAccess(q.type, target, req.user);
+  const rows = await prisma.comment.findMany({
+    where: { targetType: q.type, targetId: q.id, status: 'visible' },
+    orderBy: { createdAt: 'asc' },
+    include: { user: author, reactions: { select: { kind: true, userId: true } } },
+    take: 1000,
+  });
   const moderator = can(req.user?.role, 'comments:moderate');
+  const view = (c: (typeof rows)[number]) => ({
+    id: c.id,
+    body: c.body,
+    createdAt: c.createdAt,
+    user: c.user,
+    parentId: c.parentId,
+    canDelete: moderator || c.userId === req.user?.id,
+    reactions: { heart: c.reactions.filter((r) => r.kind === 'heart').length, like: c.reactions.filter((r) => r.kind === 'like').length },
+    mine: c.reactions.filter((r) => r.userId === req.user?.id).map((r) => r.kind),
+  });
+  // threads: top-level comments with their replies (replies of hidden comments are not shown)
+  const top = rows.filter((c) => !c.parentId);
   res.json({
-    enabled: !!settings?.commentsEnabled && target.allowComments,
-    globalEnabled: !!settings?.commentsEnabled,
+    enabled: commentsOpen(q.type, target, !!settings?.commentsEnabled),
+    globalEnabled: q.type === 'live' ? true : !!settings?.commentsEnabled,
     itemEnabled: target.allowComments,
-    items: rows.map((c) => ({ id: c.id, body: c.body, createdAt: c.createdAt, user: c.user, canDelete: moderator || c.userId === req.user?.id })),
+    total: rows.filter((c) => !c.parentId || top.some((t) => t.id === c.parentId)).length,
+    items: top.map((c) => ({ ...view(c), replies: rows.filter((r) => r.parentId === c.id).map(view) })),
   });
 }));
 
 commentsRouter.post('/', ah(async (req, res) => {
   const user = requireAuth(req);
-  const input = z.object({ type: z.enum(TARGETS), id: z.string().min(1), body: z.string().trim().min(2, 'Escreva um comentário.').max(2000, 'Use até 2000 caracteres.') }).parse(req.body);
+  const input = z.object({ type: z.enum(TARGETS), id: z.string().min(1), body: z.string().trim().min(2, 'Escreva um comentário.').max(2000, 'Use até 2000 caracteres.'), replyTo: z.string().min(1).optional() }).parse(req.body);
   const [settings, target] = await Promise.all([getSettings(), findTarget(input.type, input.id)]);
   if (!target) throw notFound();
-  if (!settings?.commentsEnabled) throw new HttpError(403, 'Os comentários estão desativados na plataforma.', 'COMMENTS_DISABLED');
-  if (!target.allowComments) throw new HttpError(403, 'Os comentários estão desativados para este conteúdo.', 'COMMENTS_DISABLED');
+  await checkLiveAccess(input.type, target, user);
+  if (input.type === 'live') {
+    if (!target.allowComments) throw new HttpError(403, 'O chat está fechado. Ele abre quando a organização liberar.', 'CHAT_CLOSED');
+  } else {
+    if (!settings?.commentsEnabled) throw new HttpError(403, 'Os comentários estão desativados na plataforma.', 'COMMENTS_DISABLED');
+    if (!target.allowComments) throw new HttpError(403, 'Os comentários estão desativados para este conteúdo.', 'COMMENTS_DISABLED');
+  }
   if (env.emailVerificationRequired) {
     const u = await prisma.user.findUnique({ where: { id: user.id }, select: { emailVerifiedAt: true } });
     if (!u?.emailVerifiedAt) throw new HttpError(403, 'Confirme seu e-mail para comentar.', 'EMAIL_NOT_VERIFIED');
   }
+  // a reply joins the thread of the top-level comment and notifies who was answered
+  let parent: { id: string; parentId: string | null; userId: string } | null = null;
+  if (input.replyTo) {
+    parent = await prisma.comment.findFirst({ where: { id: input.replyTo, targetType: input.type, targetId: input.id, status: 'visible' }, select: { id: true, parentId: true, userId: true } });
+    if (!parent) throw new HttpError(404, 'O comentário que você quer responder não existe mais.');
+  }
   commentLimit(req);
-  const c = await prisma.comment.create({ data: { targetType: input.type, targetId: input.id, userId: user.id, body: input.body }, include: { user: author } });
-  res.status(201).json({ id: c.id, body: c.body, createdAt: c.createdAt, user: c.user, canDelete: true });
+  const c = await prisma.comment.create({ data: { targetType: input.type, targetId: input.id, userId: user.id, body: input.body, parentId: parent ? parent.parentId ?? parent.id : null }, include: { user: author } });
+  if (parent && parent.userId !== user.id) {
+    await prisma.notification.create({
+      data: {
+        userId: parent.userId,
+        actorId: user.id,
+        kind: 'comment_reply',
+        title: `${c.user.name} respondeu ao seu comentário`,
+        body: `${target.title}: “${input.body.slice(0, 140)}${input.body.length > 140 ? '…' : ''}”`,
+        link: `${TARGET_PATH[input.type]}${target.slug}#comentario-${c.id}`,
+      },
+    });
+  }
+  res.status(201).json({ id: c.id, body: c.body, createdAt: c.createdAt, user: c.user, parentId: c.parentId, canDelete: true, reactions: { heart: 0, like: 0 }, mine: [], replies: [] });
+}));
+
+/** Heart / thumbs-up: toggles the signed-in person's reaction. */
+commentsRouter.post('/:id/reactions', ah(async (req, res) => {
+  const user = requireAuth(req);
+  const { kind } = z.object({ kind: z.enum(['heart', 'like']) }).parse(req.body);
+  const c = await prisma.comment.findFirst({ where: { id: req.params.id, status: 'visible' }, select: { id: true, targetType: true, targetId: true } });
+  if (!c) throw notFound('Comentário não encontrado.');
+  const [settings, target] = await Promise.all([getSettings(), findTarget(c.targetType as Target, c.targetId)]);
+  if (!target || !commentsOpen(c.targetType as Target, target, !!settings?.commentsEnabled)) throw new HttpError(403, 'Os comentários estão desativados para este conteúdo.', 'COMMENTS_DISABLED');
+  await checkLiveAccess(c.targetType as Target, target, user);
+  reactionLimit(req);
+  const key = { commentId_userId_kind: { commentId: c.id, userId: user.id, kind } };
+  const existing = await prisma.commentReaction.findUnique({ where: key });
+  if (existing) await prisma.commentReaction.delete({ where: key });
+  else await prisma.commentReaction.create({ data: { commentId: c.id, userId: user.id, kind } });
+  const all = await prisma.commentReaction.findMany({ where: { commentId: c.id }, select: { kind: true, userId: true } });
+  res.json({ reactions: { heart: all.filter((r) => r.kind === 'heart').length, like: all.filter((r) => r.kind === 'like').length }, mine: all.filter((r) => r.userId === user.id).map((r) => r.kind) });
 }));
 
 /** Moderation list: every comment with the title of what it refers to. */
@@ -124,9 +202,9 @@ commentsRouter.get('/moderation', ah(async (req, res) => {
   const [a, n, e] = await Promise.all([
     prisma.article.findMany({ where: { id: { in: ids('article') } }, select: { id: true, title: true, slug: true } }),
     prisma.news.findMany({ where: { id: { in: ids('news') } }, select: { id: true, title: true, slug: true } }),
-    prisma.event.findMany({ where: { id: { in: ids('event') } }, select: { id: true, title: true, slug: true } }),
+    prisma.event.findMany({ where: { id: { in: [...ids('event'), ...ids('live')] } }, select: { id: true, title: true, slug: true } }),
   ]);
-  const titles = new Map([...a.map((x) => [`article:${x.id}`, x]), ...n.map((x) => [`news:${x.id}`, x]), ...e.map((x) => [`event:${x.id}`, x])] as [string, { title: string; slug: string }][]);
+  const titles = new Map([...a.map((x) => [`article:${x.id}`, x]), ...n.map((x) => [`news:${x.id}`, x]), ...e.map((x) => [`event:${x.id}`, x]), ...e.map((x) => [`live:${x.id}`, x])] as [string, { title: string; slug: string }][]);
   res.json(rows.map((r) => ({ ...clean(r), target: titles.get(`${r.targetType}:${r.targetId}`) ?? null })));
 }));
 
@@ -212,7 +290,7 @@ const seen = createLimiter(1, 30 * 60_000);
 
 /** Count a page view (once per visitor and item every 30 min). */
 viewsRouter.post('/', ah(async (req, res) => {
-  const { kind, id } = z.object({ kind: z.enum(TARGETS), id: z.string().min(1).max(64) }).parse(req.body);
+  const { kind, id } = z.object({ kind: z.enum(['article', 'news', 'event']), id: z.string().min(1).max(64) }).parse(req.body);
   if (env.nodeEnv !== 'test' && !seen(`${req.ip}|${kind}|${id}`).ok) return res.json({ counted: false });
   const day = new Date(new Date().toISOString().slice(0, 10));
   const delegate = { article: prisma.article, news: prisma.news, event: prisma.event }[kind] as unknown as { updateMany(a: unknown): Promise<{ count: number }> };

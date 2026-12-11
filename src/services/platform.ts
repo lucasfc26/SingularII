@@ -3,7 +3,7 @@
    file storage, view counting and statistics. API mode talks to the
    dedicated endpoints; demo mode applies the same rules in localStorage.
 ------------------------------------------------------------------- */
-import type { CommentItem, CommentTarget, NewsletterCampaign, Role, StoredComment } from '@/types';
+import type { CommentItem, CommentTarget, NewsletterCampaign, ReactionKind, Role, StoredComment } from '@/types';
 import { db, type MailResult } from './index';
 import { ApiError, API_BASE_URL, API_MODE, request, tokenStore } from './http';
 import { emitChange } from './store';
@@ -12,6 +12,7 @@ import { byDate } from './query';
 import { ALL_FEATURES, defaultFeatures, FEATURES, can, type FeatureDef } from '@/utils/permissions';
 import { compressImage, readFileAsDataURL } from '@/utils/files';
 import { uid } from '@/utils/format';
+import { allowed } from '@/utils/consent';
 
 const isLive = (x: { status: string; publishedAt: string }) =>
   x.status === 'published' || (x.status === 'scheduled' && new Date(x.publishedAt) <= new Date());
@@ -63,34 +64,47 @@ export const featuresService = {
 };
 
 /* ================================================================ comments */
-export interface CommentThread { enabled: boolean; globalEnabled: boolean; itemEnabled: boolean; items: CommentItem[] }
+export interface CommentThread { enabled: boolean; globalEnabled: boolean; itemEnabled: boolean; total?: number; items: CommentItem[] }
+export interface ReactionState { reactions: { heart: number; like: number }; mine: ReactionKind[] }
+const TARGET_PATH: Record<CommentTarget, string> = { article: '/artigos/', news: '/noticias/', event: '/eventos/', live: '/ao-vivo/' };
 
 async function demoTarget(type: CommentTarget, id: string) {
   if (type === 'article') return (await db.articles.list()).find((x) => x.id === id && isLive(x));
   if (type === 'news') return (await db.news.list()).find((x) => x.id === id && isLive(x));
-  return (await db.events.list()).find((x) => x.id === id);
+  const e = (await db.events.list()).find((x) => x.id === id);
+  // the live chat follows its own switch (liveChatOpen), not the comments setting
+  if (type === 'live') return e && e.streamUrl ? { ...e, allowComments: !!e.liveChatOpen } : undefined;
+  return e;
 }
+const openFor = (type: CommentTarget, itemOn: boolean, globalOn: boolean) => (type === 'live' ? itemOn : globalOn && itemOn);
 
 export const commentsService = {
   async list(type: CommentTarget, id: string): Promise<CommentThread> {
     if (API_MODE) return request(`/comments?type=${type}&id=${encodeURIComponent(id)}`);
-    const [settings, target, all, users] = await Promise.all([db.settings.get('settings'), demoTarget(type, id), db.comments.list(), db.users.list()]);
+    const [settings, target, all, users, reactions] = await Promise.all([db.settings.get('settings'), demoTarget(type, id), db.comments.list(), db.users.list(), db.reactions.list()]);
     if (!target) throw new ApiError('Não encontrado', 404);
     const s = me();
     const moderator = can(await demoGrants(s.role), 'comments:moderate');
-    const items = all
-      .filter((c) => c.targetType === type && c.targetId === id && c.status === 'visible')
-      .sort(byDate((c) => c.createdAt, 'oldest'))
-      .map((c) => {
-        const u = users.find((x) => x.id === c.userId);
-        return { id: c.id, body: c.body, createdAt: c.createdAt, user: { id: c.userId, name: u?.name ?? 'Conta removida', hue: u?.hue ?? '#6C8CFF', avatar: u?.avatar }, canDelete: moderator || c.userId === s.userId };
-      });
+    const rows = all.filter((c) => c.targetType === type && c.targetId === id && c.status === 'visible').sort(byDate((c) => c.createdAt, 'oldest'));
+    const view = (c: StoredComment): CommentItem => {
+      const u = users.find((x) => x.id === c.userId);
+      const rs = reactions.filter((r) => r.commentId === c.id);
+      return {
+        id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId ?? null,
+        user: { id: c.userId, name: u?.name ?? 'Conta removida', hue: u?.hue ?? '#6C8CFF', avatar: u?.avatar },
+        canDelete: moderator || c.userId === s.userId,
+        reactions: { heart: rs.filter((r) => r.kind === 'heart').length, like: rs.filter((r) => r.kind === 'like').length },
+        mine: rs.filter((r) => r.userId === s.userId).map((r) => r.kind),
+      };
+    };
+    const top = rows.filter((c) => !c.parentId);
+    const items = top.map((c) => ({ ...view(c), replies: rows.filter((r) => r.parentId === c.id).map(view) }));
     const itemEnabled = target.allowComments !== false;
-    return { enabled: settings.commentsEnabled && itemEnabled, globalEnabled: settings.commentsEnabled, itemEnabled, items };
+    return { enabled: openFor(type, itemEnabled, settings.commentsEnabled), globalEnabled: type === 'live' || settings.commentsEnabled, itemEnabled, total: items.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0), items };
   },
-  async create(type: CommentTarget, id: string, body: string): Promise<CommentItem> {
+  async create(type: CommentTarget, id: string, body: string, replyTo?: string): Promise<CommentItem> {
     if (API_MODE) {
-      const c = await request<CommentItem>('/comments', { method: 'POST', body: { type, id, body } });
+      const c = await request<CommentItem>('/comments', { method: 'POST', body: { type, id, body, replyTo } });
       emitChange('comments');
       return c;
     }
@@ -100,11 +114,44 @@ export const commentsService = {
     if (text.length > 2000) throw new ApiError('Use até 2000 caracteres.', 400);
     const [settings, target] = await Promise.all([db.settings.get('settings'), demoTarget(type, id)]);
     if (!target) throw new ApiError('Não encontrado', 404);
-    if (!settings.commentsEnabled) throw new ApiError('Os comentários estão desativados na plataforma.', 403, 'COMMENTS_DISABLED');
-    if (target.allowComments === false) throw new ApiError('Os comentários estão desativados para este conteúdo.', 403, 'COMMENTS_DISABLED');
-    const c = await db.comments.create({ id: uid('cmt'), targetType: type, targetId: id, userId: u.userId, body: text, status: 'visible', createdAt: new Date().toISOString() });
+    if (type === 'live') {
+      if (target.allowComments === false) throw new ApiError('O chat está fechado. Ele abre quando a organização liberar.', 403, 'CHAT_CLOSED');
+    } else {
+      if (!settings.commentsEnabled) throw new ApiError('Os comentários estão desativados na plataforma.', 403, 'COMMENTS_DISABLED');
+      if (target.allowComments === false) throw new ApiError('Os comentários estão desativados para este conteúdo.', 403, 'COMMENTS_DISABLED');
+    }
+    let parent: StoredComment | undefined;
+    if (replyTo) {
+      parent = (await db.comments.list()).find((x) => x.id === replyTo && x.targetType === type && x.targetId === id && x.status === 'visible');
+      if (!parent) throw new ApiError('O comentário que você quer responder não existe mais.', 404);
+    }
+    const c = await db.comments.create({ id: uid('cmt'), targetType: type, targetId: id, userId: u.userId, body: text, status: 'visible', createdAt: new Date().toISOString(), parentId: parent ? parent.parentId ?? parent.id : null });
     const user = await db.users.get(u.userId);
-    return { id: c.id, body: c.body, createdAt: c.createdAt, user: { id: user.id, name: user.name, hue: user.hue, avatar: user.avatar }, canDelete: true };
+    if (parent && parent.userId !== u.userId) {
+      await db.notifications.create({
+        id: uid('ntf'), userId: parent.userId, actorId: u.userId, kind: 'comment_reply',
+        title: `${user.name} respondeu ao seu comentário`,
+        body: `${target.title}: “${text.slice(0, 140)}${text.length > 140 ? '…' : ''}”`,
+        link: `${TARGET_PATH[type]}${target.slug}#comentario-${c.id}`,
+        readAt: null, createdAt: new Date().toISOString(),
+      });
+      emitChange('notifications');
+    }
+    return { id: c.id, body: c.body, createdAt: c.createdAt, parentId: c.parentId, user: { id: user.id, name: user.name, hue: user.hue, avatar: user.avatar }, canDelete: true, reactions: { heart: 0, like: 0 }, mine: [], replies: [] };
+  },
+  /** Heart / thumbs-up: toggles the signed-in person's reaction. */
+  async react(commentId: string, kind: ReactionKind): Promise<ReactionState> {
+    if (API_MODE) return request<ReactionState>(`/comments/${commentId}/reactions`, { method: 'POST', body: { kind } });
+    const u = requireUser();
+    const c = (await db.comments.list()).find((x) => x.id === commentId && x.status === 'visible');
+    if (!c) throw new ApiError('Comentário não encontrado.', 404);
+    const [settings, target] = await Promise.all([db.settings.get('settings'), demoTarget(c.targetType, c.targetId)]);
+    if (!target || !openFor(c.targetType, target.allowComments !== false, settings.commentsEnabled)) throw new ApiError('Os comentários estão desativados para este conteúdo.', 403, 'COMMENTS_DISABLED');
+    const existing = (await db.reactions.list()).find((r) => r.commentId === commentId && r.userId === u.userId && r.kind === kind);
+    if (existing) await db.reactions.remove(existing.id);
+    else await db.reactions.create({ id: uid('rct'), commentId, userId: u.userId, kind, createdAt: new Date().toISOString() });
+    const all = (await db.reactions.list()).filter((r) => r.commentId === commentId);
+    return { reactions: { heart: all.filter((r) => r.kind === 'heart').length, like: all.filter((r) => r.kind === 'like').length }, mine: all.filter((r) => r.userId === u.userId).map((r) => r.kind) };
   },
   async remove(commentId: string) {
     if (API_MODE) {
@@ -115,7 +162,9 @@ export const commentsService = {
     const u = requireUser();
     const c = await db.comments.get(commentId);
     if (c.userId !== u.userId && !can(await demoGrants(u.role), 'comments:moderate')) throw new ApiError('Você só pode excluir os seus comentários.', 403);
-    await db.comments.remove(commentId);
+    const gone = new Set([commentId, ...(await db.comments.list()).filter((x) => x.parentId === commentId).map((x) => x.id)]);
+    for (const r of (await db.reactions.list()).filter((r) => gone.has(r.commentId))) await db.reactions.remove(r.id);
+    for (const id of gone) await db.comments.remove(id);
   },
   async setStatus(commentId: string, status: 'visible' | 'hidden') {
     if (API_MODE) {
@@ -245,7 +294,8 @@ export const viewsService = {
   /** Count one view per page load (the server also ignores repeats for 30 min). */
   async track(kind: CommentTarget, id: string) {
     const key = `${kind}:${id}`;
-    if (counted.has(key)) return;
+    // anonymous statistics: only with consent (Preferências de cookies)
+    if (counted.has(key) || !allowed('statistics')) return;
     counted.add(key);
     try {
       if (API_MODE) {

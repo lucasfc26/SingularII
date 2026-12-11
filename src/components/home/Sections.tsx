@@ -67,7 +67,7 @@ export function ExploreSection() {
 export function NewsSection() {
   const { data, loading, error, refetch } = useQuery(() => newsService.list({ pageSize: 6 }), []);
   const lead = data?.items.find((n) => n.highlight) ?? data?.items[0];
-  const rest = data?.items.filter((n) => n.id !== lead?.id).slice(0, 4) ?? [];
+  const rest = data?.items.filter((n) => n.id !== lead?.id).slice(0, 3) ?? [];
   return (
     <section className="relative py-24 md:py-32" aria-labelledby="noticias">
       <div className="shell">
@@ -81,12 +81,12 @@ export function NewsSection() {
         {error ? (
           <ErrorState onRetry={refetch} />
         ) : loading || !lead ? (
-          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr]">
             <Skeleton className="h-[420px] rounded-[14px]" />
-            <div className="space-y-4">{[0, 1, 2, 3].map((i) => <CardSkeleton key={i} horizontal />)}</div>
+            <div className="space-y-4">{[0, 1, 2].map((i) => <CardSkeleton key={i} horizontal />)}</div>
           </div>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr]">
             <motion.div variants={fadeUp} {...inViewProps}>
               <NewsCard item={lead} variant="lead" />
             </motion.div>
@@ -180,7 +180,7 @@ export function CommunitySection() {
   return (
     <section className="relative py-24 md:py-32" aria-labelledby="comunidade">
       <div className="shell">
-        <div className="relative overflow-hidden rounded-[24px] border border-line bg-bg-2/35 px-5 py-14 backdrop-blur-[2px] sm:px-8 md:px-16 md:py-24">
+        <div className="relative overflow-hidden rounded-[24px] border border-line bg-bg-2/90 px-5 py-14 sm:px-8 md:px-16 md:py-24">
           <div className="orbit-lines pointer-events-none absolute top-1/2 -right-[20%] aspect-square w-[80%] -translate-y-1/2 rounded-full opacity-70" aria-hidden />
           <div className="relative grid grid-cols-1 gap-14 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div className="min-w-0">
@@ -202,7 +202,7 @@ export function CommunitySection() {
             </div>
             <dl className="grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
               {stats.map((s) => (
-                <div key={s.label} className="min-w-0 bg-bg-2/90 p-4 backdrop-blur sm:p-6 md:p-8">
+                <div key={s.label} className="min-w-0 bg-bg-2 p-4 sm:p-6 md:p-8">
                   <dt className="font-mono text-[10px] tracking-[0.12em] text-muted uppercase sm:text-[10.5px] sm:tracking-[0.14em]">{s.label}</dt>
                   <dd className="mt-3 font-display text-[clamp(1.35rem,6.5vw,1.875rem)] font-semibold tabular-nums sm:text-3xl md:text-[2.6rem]">
                     {data ? <Counter key={s.value} to={s.value} suffix={s.suffix} /> : <span className="text-muted">—</span>}

@@ -6,6 +6,8 @@ import { Logo } from './Logo';
 import { INSTITUTION } from '@/data/institution';
 import { ThemeToggle } from './ThemeToggle';
 import { SearchModal } from './SearchModal';
+import { NotificationBell } from './NotificationBell';
+import { liveService } from '@/services/community';
 import { Avatar } from '../ui/Misc';
 import { useScrolled, useClickOutside } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -18,8 +20,29 @@ export const NAV = [
   { to: '/artigos', label: 'Artigos' },
   { to: '/noticias', label: 'Notícias' },
   { to: '/eventos', label: 'Eventos' },
+  { to: '/ao-vivo', label: 'Ao Vivo' },
   { to: '/downloads', label: 'Downloads' },
 ];
+
+/** Whether some event is on air now (red dot on "Ao Vivo"); checked at most every 2 min. */
+let liveCache: { at: number; value: boolean } | null = null;
+function useOnAir() {
+  const [onAir, setOnAir] = useState(liveCache?.value ?? false);
+  useEffect(() => {
+    let alive = true;
+    const check = () => {
+      if (liveCache && Date.now() - liveCache.at < 120_000) return setOnAir(liveCache.value);
+      liveService.list().then((r) => {
+        liveCache = { at: Date.now(), value: r.now.length > 0 };
+        if (alive) setOnAir(liveCache.value);
+      }).catch(() => undefined);
+    };
+    check();
+    const t = window.setInterval(check, 120_000);
+    return () => { alive = false; window.clearInterval(t); };
+  }, []);
+  return onAir;
+}
 
 function ProfileMenu() {
   const { user, logout } = useAuth();
@@ -49,8 +72,8 @@ function ProfileMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.16 }}
-            className="glass absolute top-12 right-0 w-60 origin-top-right rounded-xl p-1.5 shadow-2xl"
-            style={{ background: 'var(--glass-strong)' }}
+            // solid on purpose: inside the header's blurred pill a second backdrop blur has nothing to blur, so a translucent background let the page show through
+            className="absolute top-12 right-0 w-60 origin-top-right rounded-xl border border-line bg-surface p-1.5 shadow-2xl"
           >
             <div className="border-b border-line px-3 py-2.5">
               <p className="truncate text-sm font-medium">{user.name}</p>
@@ -80,6 +103,7 @@ function ProfileMenu() {
 
 export function Header() {
   const scrolled = useScrolled(40);
+  const onAir = useOnAir();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const { pathname } = useLocation();
@@ -149,11 +173,14 @@ export function Header() {
             <ul className={cn('flex items-center transition-all duration-500', scrolled ? 'mx-3 gap-0' : 'mx-6 gap-0.5')}>
               {NAV.map((item) => (
                 <li key={item.to}>
-                  <NavLink to={item.to} end={item.end} className={({ isActive }) => cn('relative block rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors', isActive ? 'text-fg' : 'text-muted hover:text-fg')}>
+                  <NavLink to={item.to} end={item.end} className={({ isActive }) => cn('relative block rounded-full px-3 py-1.5 text-[13.5px] transition-colors xl:px-3.5', isActive ? 'text-fg' : 'text-muted hover:text-fg')}>
                     {({ isActive }) => (
                       <>
                         {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-fg/[0.08] ring-1 ring-line-strong" transition={{ type: 'spring', stiffness: 480, damping: 36 }} />}
-                        <span className="relative">{item.label}</span>
+                        <span className="relative inline-flex items-center gap-1.5">
+                          {item.to === '/ao-vivo' && onAir && <span className="size-1.5 animate-pulse rounded-full bg-danger" aria-label="transmissão acontecendo agora" />}
+                          {item.label}
+                        </span>
                       </>
                     )}
                   </NavLink>
@@ -171,6 +198,7 @@ export function Header() {
               <kbd className="hidden rounded border border-line px-1.5 font-mono text-[10px] xl:inline">⌘K</kbd>
             </button>
             <ThemeToggle />
+            <NotificationBell />
             <ProfileMenu />
             <button onClick={() => setMenu((m) => !m)} className="grid size-9 place-items-center rounded-full text-fg transition hover:bg-fg/[0.07] lg:hidden" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menu}>
               {menu ? <X className="size-5" /> : <Menu className="size-5" />}

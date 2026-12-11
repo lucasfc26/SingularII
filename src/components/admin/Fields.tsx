@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { ImagePlus, Library, X } from 'lucide-react';
 import { readFileAsDataURL } from '@/utils/files';
 import { MediaPicker } from './MediaPicker';
@@ -6,7 +6,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { cn } from '@/utils/cn';
 import { storeFile, storeImage } from '@/services/platform';
 
-export function CoverField({ value, onChange, invalid, transparent }: { value: string; onChange: (v: string) => void; invalid?: boolean; transparent?: boolean }) {
+export const CoverField = memo(function CoverField({ value, onChange, invalid, transparent }: { value: string; onChange: (v: string) => void; invalid?: boolean; transparent?: boolean }) {
   const [picker, setPicker] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const toast = useToast();
@@ -49,9 +49,9 @@ export function CoverField({ value, onChange, invalid, transparent }: { value: s
       <MediaPicker open={picker} onClose={() => setPicker(false)} onSelect={(m) => { onChange(m.src); setPicker(false); }} />
     </div>
   );
-}
+});
 
-export function TagInput({ value, onChange, suggestions = [] }: { value: string[]; onChange: (v: string[]) => void; suggestions?: string[] }) {
+export const TagInput = memo(function TagInput({ value, onChange, suggestions = [] }: { value: string[]; onChange: (v: string[]) => void; suggestions?: string[] }) {
   const [text, setText] = useState('');
   const add = (t: string) => {
     const tag = t.trim().toLowerCase();
@@ -88,9 +88,9 @@ export function TagInput({ value, onChange, suggestions = [] }: { value: string[
       </div>
     </div>
   );
-}
+});
 
-export function ReferencesEditor({ value, onChange }: { value: { id: string; authors: string; title: string; source: string; year: number; url?: string }[]; onChange: (v: typeof value) => void }) {
+export const ReferencesEditor = memo(function ReferencesEditor({ value, onChange }: { value: { id: string; authors: string; title: string; source: string; year: number; url?: string }[]; onChange: (v: typeof value) => void }) {
   const upd = (i: number, k: string, v: string) => onChange(value.map((r, j) => (j === i ? { ...r, [k]: k === 'year' ? Number(v) || 0 : v } : r)));
   const field = 'h-8 w-full rounded-md border border-line bg-surface/60 px-2 text-xs outline-none focus:border-primary/70';
   return (
@@ -115,13 +115,15 @@ export function ReferencesEditor({ value, onChange }: { value: { id: string; aut
       </button>
     </div>
   );
-}
+});
+
+/* Every field here is memoized: give it a stable onChange (see useDraft). */
 
 /* ------------------------------------------------------------------
    Attachments, external links and supporters (events / articles / news)
 ------------------------------------------------------------------- */
 
-export function AttachmentsEditor({ value, onChange }: { value: import('@/types').Attachment[]; onChange: (v: import('@/types').Attachment[]) => void }) {
+export const AttachmentsEditor = memo(function AttachmentsEditor({ value, onChange }: { value: import('@/types').Attachment[]; onChange: (v: import('@/types').Attachment[]) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const toast = useToast();
   const [url, setUrl] = useState('');
@@ -183,9 +185,9 @@ export function AttachmentsEditor({ value, onChange }: { value: import('@/types'
       <p className="text-[11px] text-muted">Tudo o que for anexado aparece automaticamente em Downloads, com o link para onde foi publicado.</p>
     </div>
   );
-}
+});
 
-export function LinksEditor({ value, onChange }: { value: import('@/types').ExternalLink[]; onChange: (v: import('@/types').ExternalLink[]) => void }) {
+export const LinksEditor = memo(function LinksEditor({ value, onChange }: { value: import('@/types').ExternalLink[]; onChange: (v: import('@/types').ExternalLink[]) => void }) {
   const upd = (i: number, patch: Partial<import('@/types').ExternalLink>) => onChange(value.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const field = 'h-8 w-full rounded-md border border-line bg-surface/60 px-2 text-xs outline-none focus:border-primary/70';
   return (
@@ -202,10 +204,10 @@ export function LinksEditor({ value, onChange }: { value: import('@/types').Exte
       </button>
     </div>
   );
-}
+});
 
 /** Multi-select of registered supporters, shown with their logos. */
-export function SupporterPicker({ supporters, value, onChange, label }: { supporters: import('@/types').Supporter[]; value: string[]; onChange: (v: string[]) => void; label: string }) {
+export const SupporterPicker = memo(function SupporterPicker({ supporters, value, onChange, label }: { supporters: import('@/types').Supporter[]; value: string[]; onChange: (v: string[]) => void; label: string }) {
   return (
     <fieldset>
       <legend className="mb-2 text-[13px] font-medium">{label} <span className="font-normal text-muted">({value.length})</span></legend>
@@ -230,4 +232,4 @@ export function SupporterPicker({ supporters, value, onChange, label }: { suppor
       </div>
     </fieldset>
   );
-}
+});

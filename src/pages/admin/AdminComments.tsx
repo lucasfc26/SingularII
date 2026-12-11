@@ -15,8 +15,8 @@ import { Avatar } from '@/components/ui/Misc';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { formatDate, relativeTime } from '@/utils/format';
 
-const KIND = { article: 'Artigo', news: 'Notícia', event: 'Evento' } as const;
-const LINK = { article: '/artigos/', news: '/noticias/', event: '/eventos/' } as const;
+const KIND = { article: 'Artigo', news: 'Notícia', event: 'Evento', live: 'Chat ao vivo' } as const;
+const LINK = { article: '/artigos/', news: '/noticias/', event: '/eventos/', live: '/ao-vivo/' } as const;
 
 /** Moderation of comments on articles, news and events. */
 export default function AdminComments() {

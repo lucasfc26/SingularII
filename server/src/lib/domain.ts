@@ -11,18 +11,24 @@ export const liveWhere = (now = new Date()) => ({
   OR: [{ status: 'published' }, { status: 'scheduled', publishedAt: { lte: now } }],
 });
 
-export type EventStatus = 'open' | 'closed' | 'full' | 'completed';
+/** `soon`: registrations open later (registrationOpensAt in the future). */
+export type EventStatus = 'soon' | 'open' | 'closed' | 'full' | 'completed';
 
 export function eventStatus(
-  e: { endsAt: Date | string; statusOverride?: string | null; registeredCount: number; capacity: number; registrationDeadline?: Date | string | null },
+  e: { endsAt: Date | string; statusOverride?: string | null; registeredCount: number; capacity: number; registrationOpensAt?: Date | string | null; registrationDeadline?: Date | string | null },
   now = new Date(),
 ): EventStatus {
   if (new Date(e.endsAt) < now) return 'completed';
   if (e.statusOverride) return e.statusOverride as EventStatus;
   if (e.registeredCount >= e.capacity) return 'full';
   if (e.registrationDeadline && new Date(e.registrationDeadline) < now) return 'closed';
+  if (e.registrationOpensAt && new Date(e.registrationOpensAt) > now) return 'soon';
   return 'open';
 }
+
+/** Why a confirmed registration is refused, for a status other than `open`. */
+export const registrationClosedMessage = (st: EventStatus) =>
+  st === 'full' ? 'Este evento atingiu o limite de participantes.' : st === 'soon' ? 'As inscrições para este evento ainda não abriram.' : 'As inscrições para este evento estão encerradas.';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const randomCode = (n: number, rand: () => number = Math.random) =>

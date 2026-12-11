@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import { StellarRenderer } from '@/animations/stellarRenderer';
+import { StellarRendererGL } from '@/animations/stellarGL';
 import { EASE } from '@/animations/variants';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useIsMobile, usePrefersReducedMotion } from '@/hooks/dom';
@@ -30,13 +31,28 @@ export function StellarBackdrop({ track }: { track: RefObject<HTMLElement> }) {
   const reduced = usePrefersReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
   const veil = useRef<HTMLDivElement>(null);
-  const renderer = useRef<StellarRenderer | null>(null);
+  const renderer = useRef<StellarRenderer | StellarRendererGL | null>(null);
+  // a canvas that already has a WebGL context can't switch to 2D: the fallback gets a fresh canvas
+  const [fallback2d, setFallback2d] = useState(false);
 
   // useEffect (not layout effect): runs after every ref in the page is attached,
   // so `track` — a sibling rendered by the parent — is guaranteed to exist.
   useEffect(() => {
     if (!canvas.current || !track.current) return;
-    const r = new StellarRenderer(canvas.current, { quality: mobile ? 'low' : 'high', reducedMotion: reduced });
+    const opts = { quality: mobile ? 'low' : 'high', reducedMotion: reduced } as const;
+    // WebGL shader when available; the 2D canvas version otherwise
+    let r: StellarRenderer | StellarRendererGL;
+    if (fallback2d) {
+      r = new StellarRenderer(canvas.current, opts);
+    } else {
+      try {
+        r = new StellarRendererGL(canvas.current, opts);
+      } catch (e) {
+        console.warn('[stellar] WebGL indisponível, usando a versão 2D', e);
+        setFallback2d(true);
+        return;
+      }
+    }
     r.setTheme((document.documentElement.getAttribute('data-theme') as 'dark' | 'light') ?? 'dark');
     r.start();
     renderer.current = r;
@@ -64,14 +80,19 @@ export function StellarBackdrop({ track }: { track: RefObject<HTMLElement> }) {
     });
     ro.observe(track.current);
 
+    // stop drawing while the scene is off-screen (saves CPU/battery on long pages)
+    const io = new IntersectionObserver(([e]) => r.setActive(!!e?.isIntersecting), { rootMargin: '100px' });
+    io.observe(canvas.current);
+
     return () => {
       window.clearTimeout(t);
       ro.disconnect();
+      io.disconnect();
       ctx.revert();
       r.destroy();
       renderer.current = null;
     };
-  }, [mobile, reduced, track]);
+  }, [mobile, reduced, track, fallback2d]);
 
   useEffect(() => {
     renderer.current?.setTheme(theme);
@@ -79,8 +100,8 @@ export function StellarBackdrop({ track }: { track: RefObject<HTMLElement> }) {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
-      <canvas ref={canvas} className="size-full" />
-      <div ref={veil} className="absolute inset-0 bg-bg/40 opacity-0" />
+      <canvas key={`${mobile}-${reduced}-${fallback2d}`} ref={canvas} className="size-full" />
+      <div ref={veil} className="absolute inset-0 bg-bg/30 opacity-0" />
     </div>
   );
 }

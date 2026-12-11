@@ -79,7 +79,7 @@ export default function Articles() {
               {series.map((s) => (
                 <div key={s[0]!.series!.id} className="panel overflow-hidden">
                   <div className="relative h-36">
-                    <SmartImage src={s[0]!.cover} alt="" className="absolute inset-0" />
+                    <SmartImage size="card" src={s[0]!.cover} alt="" className="absolute inset-0" />
                     <div className="absolute inset-0 bg-gradient-to-t from-surface to-transparent" />
                     <div className="absolute bottom-4 left-5">
                       <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">Série · {s[0]!.series!.total} partes</p>

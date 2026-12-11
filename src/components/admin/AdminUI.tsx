@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Lock } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
+import { Button } from '../ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import type { FeatureKey } from '@/utils/permissions';
 import { Badge } from '../ui/Badge';
@@ -58,5 +59,27 @@ export function IconAction({ label, onClick, children, danger, disabled }: { lab
     <button onClick={onClick} disabled={disabled} title={disabled ? 'Sem permissão' : label} aria-label={label} className={cn('grid size-8 place-items-center rounded-lg text-muted transition hover:bg-fg/[0.06] disabled:opacity-30', danger ? 'hover:text-danger' : 'hover:text-fg')}>
       {children}
     </button>
+  );
+}
+
+/** Sticky top bar of a full-page editor: back to the list, save state and actions. */
+export function EditorBar({ backTo, backLabel, dirty, isNew, children }: { backTo: string; backLabel: string; dirty: boolean; isNew: boolean; children: ReactNode }) {
+  return (
+    <div className="sticky top-16 z-20 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-line bg-bg/95 px-4 py-3 md:-mx-8 md:px-8">
+      <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} to={backTo}>{backLabel}</Button>
+      <span className="font-mono text-[11px] text-muted">{dirty ? '● alterações não salvas' : isNew ? 'novo' : 'salvo'}</span>
+      <div className="flex-1" />
+      {children}
+    </div>
+  );
+}
+
+/** Card that groups fields in the sidebar of a full-page editor. */
+export function Section({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <section className="panel space-y-4 p-4">
+      {title && <h2 className="text-sm font-semibold">{title}</h2>}
+      {children}
+    </section>
   );
 }

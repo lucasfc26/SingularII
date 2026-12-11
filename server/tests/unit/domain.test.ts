@@ -21,6 +21,9 @@ describe('eventStatus', () => {
   it('override wins while running', () => expect(eventStatus({ ...base, statusOverride: 'closed' }, now)).toBe('closed'));
   it('full when capacity reached', () => expect(eventStatus({ ...base, registeredCount: 10 }, now)).toBe('full'));
   it('closed after the deadline', () => expect(eventStatus({ ...base, registrationDeadline: new Date(+now - 1) }, now)).toBe('closed'));
+  it('soon before registrations open', () => expect(eventStatus({ ...base, registrationOpensAt: new Date(+now + 1) }, now)).toBe('soon'));
+  it('open once the opening date passes', () => expect(eventStatus({ ...base, registrationOpensAt: new Date(+now - 1) }, now)).toBe('open'));
+  it('override opens registrations early', () => expect(eventStatus({ ...base, registrationOpensAt: new Date(+now + 1), statusOverride: 'open' }, now)).toBe('open'));
   it('open otherwise', () => expect(eventStatus(base, now)).toBe('open'));
 });
 

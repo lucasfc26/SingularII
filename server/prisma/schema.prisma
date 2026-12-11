@@ -30,6 +30,8 @@ model User {
   emailVerifiedAt DateTime?
   authTokens      AuthToken[]
   comments        Comment[]
+  reactions       CommentReaction[]
+  notifications   Notification[]
 }
 
 /// One-time secrets sent by e-mail: account verification codes and temporary
@@ -171,6 +173,7 @@ model Event {
   organizer                     Json
   capacity                      Int            @default(0)
   registeredCount               Int            @default(0)
+  registrationOpensAt           DateTime?
   registrationDeadline          DateTime?
   statusOverride                String?
   speakers                      Json
@@ -190,6 +193,14 @@ model Event {
   certificateEnabled            Boolean        @default(false)
   certificateCode               String?        @unique
   certificateRequiresAttendance Boolean        @default(true)
+  /// Video links (YouTube, Vimeo or files) shown with an inline player
+  videos                        String[]       @default([])
+  /// Ao Vivo: who can watch the stream — public | registered
+  liveVisibility                String         @default("public")
+  /// Ao Vivo: show the certificate QR code/code to registered participants
+  liveCertificateOpen           Boolean        @default(false)
+  /// Ao Vivo: chat of the live room, opened by the event's team or speakers
+  liveChatOpen                  Boolean        @default(false)
   registrations                 Registration[]
   certificates                  Certificate[]
 
@@ -284,15 +295,63 @@ model NewsletterCampaign {
 /// Comments on articles, news and events.
 model Comment {
   id         String   @id @default(cuid())
-  targetType String // article | news | event
+  targetType String // article | news | event | live (chat of the live room)
   targetId   String
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   body       String
   status     String   @default("visible") // visible | hidden
   createdAt  DateTime @default(now())
+  /// Replies: always the top-level comment of the thread (one level of nesting)
+  parentId   String?
+  parent     Comment?          @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    Comment[]         @relation("CommentReplies")
+  reactions  CommentReaction[]
 
   @@index([targetType, targetId, createdAt])
+  @@index([parentId])
+}
+
+/// Heart / thumbs-up on a comment: one of each kind per person.
+model CommentReaction {
+  id        String   @id @default(cuid())
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // heart | like
+  createdAt DateTime @default(now())
+
+  @@unique([commentId, userId, kind])
+}
+
+/// In-site notifications (the bell): e.g. someone replied to your comment.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // comment_reply
+  title     String
+  body      String    @default("")
+  link      String    @default("")
+  actorId   String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+/// Custom texts of the "Agora" ticker on the news page (besides the latest news).
+model TickerItem {
+  id        String    @id @default(cuid())
+  text      String
+  url       String?
+  active    Boolean   @default(true)
+  position  Int       @default(0)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
 
 /// Panel features (pages and actions). Which role gets which feature is in
@@ -363,4 +422,5 @@ model Settings {
   newsletterEnabled    Boolean @default(true)
   commentsEnabled      Boolean @default(false)
   maintenanceMode      Boolean @default(false)
+  tickerShowNews       Boolean @default(true)
 }
