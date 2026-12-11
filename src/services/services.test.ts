@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { EventItem, Topic, User } from '@/types';
-import { articlesService, certificatesService, db, levelsService, topicsService } from './index';
+import { articlesService, certificatesService, db, eventStatus, levelsService, topicsService } from './index';
 import { session } from './session';
 
 /** Regression suite for the demo (localStorage) data layer: same rules the API enforces. */
@@ -94,5 +94,17 @@ describe('certificates', () => {
     expect(checked).not.toHaveProperty('registrationId');
     // claiming twice returns the same certificate instead of duplicating
     expect((await certificatesService.claim(ev.certificateCode!, user)).id).toBe(cert.id);
+  });
+});
+
+describe('registration window', () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  const ev = { endsAt: '2027-01-10T12:00:00Z', registeredCount: 0, capacity: 10 } as EventItem;
+  it('is "soon" before registrations open and "open" after', () => {
+    expect(eventStatus({ ...ev, registrationOpensAt: '2026-12-11T12:00:00Z' }, now)).toBe('soon');
+    expect(eventStatus({ ...ev, registrationOpensAt: '2026-12-09T12:00:00Z' }, now)).toBe('open');
+  });
+  it('a manual "open" opens early', () => {
+    expect(eventStatus({ ...ev, registrationOpensAt: '2026-12-11T12:00:00Z', statusOverride: 'open' }, now)).toBe('open');
   });
 });

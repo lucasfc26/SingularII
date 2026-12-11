@@ -90,6 +90,11 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
     stream: draft.modality !== 'presencial' && !draft.streamUrl?.trim() ? 'Informe o link da transmissão.' : undefined,
     videos: (draft.videos ?? []).some((v) => v.trim() && !isEmbeddable(v)) ? 'Corrija os links de vídeo não reconhecidos.' : undefined,
     capacity: draft.capacity < 1 ? 'Defina ao menos 1 vaga.' : undefined,
+    registration: draft.registrationOpensAt && draft.registrationDeadline && new Date(draft.registrationOpensAt) >= new Date(draft.registrationDeadline)
+      ? 'A abertura deve ser antes do encerramento das inscrições.'
+      : draft.registrationOpensAt && new Date(draft.registrationOpensAt) >= new Date(draft.endsAt)
+        ? 'A abertura deve ser antes do término do evento.'
+        : undefined,
     cover: !draft.cover ? 'Escolha uma imagem de capa.' : undefined,
     speakers: draft.speakers.some((s) => !s.profileId) ? 'Escolha o perfil de cada palestrante (ou crie um novo).' : undefined,
   };
@@ -139,8 +144,9 @@ export function EventEditor({ initial, isNew, copiedFrom = null, startTouched = 
         <Field label="Modalidade">{(id) => <Select id={id} value={draft.modality} onChange={(x) => set('modality', x.target.value as EventItem['modality'])}>{Object.entries(MODALITY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>}</Field>
         <Field label="Início" error={e('dates')}>{(id) => <Input id={id} type="datetime-local" value={toLocalInput(draft.startsAt)} onChange={(x) => set('startsAt', fromLocalInput(x.target.value))} />}</Field>
         <Field label="Término">{(id) => <Input id={id} type="datetime-local" value={toLocalInput(draft.endsAt)} onChange={(x) => set('endsAt', fromLocalInput(x.target.value))} />}</Field>
+        <Field label="Abrir inscrições em" hint="Em branco: abertas desde já." error={e('registration')}>{(id) => <Input id={id} type="datetime-local" value={toLocalInput(draft.registrationOpensAt)} onChange={(x) => set('registrationOpensAt', x.target.value ? fromLocalInput(x.target.value) : undefined)} />}</Field>
+        <Field label="Encerrar inscrições em" hint="Em branco: até o fim do evento.">{(id) => <Input id={id} type="datetime-local" value={toLocalInput(draft.registrationDeadline)} onChange={(x) => set('registrationDeadline', x.target.value ? fromLocalInput(x.target.value) : undefined)} />}</Field>
         <Field label="Limite de participantes" error={e('capacity')}>{(id) => <Input id={id} type="number" min={1} value={draft.capacity} onChange={(x) => set('capacity', Number(x.target.value))} />}</Field>
-        <Field label="Encerrar inscrições em">{(id) => <Input id={id} type="datetime-local" value={toLocalInput(draft.registrationDeadline)} onChange={(x) => set('registrationDeadline', x.target.value ? fromLocalInput(x.target.value) : undefined)} />}</Field>
       </div>
     </div>
   );

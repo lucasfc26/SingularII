@@ -173,6 +173,7 @@ model Event {
   organizer                     Json
   capacity                      Int            @default(0)
   registeredCount               Int            @default(0)
+  registrationOpensAt           DateTime?
   registrationDeadline          DateTime?
   statusOverride                String?
   speakers                      Json

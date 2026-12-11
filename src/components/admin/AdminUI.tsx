@@ -65,7 +65,7 @@ export function IconAction({ label, onClick, children, danger, disabled }: { lab
 /** Sticky top bar of a full-page editor: back to the list, save state and actions. */
 export function EditorBar({ backTo, backLabel, dirty, isNew, children }: { backTo: string; backLabel: string; dirty: boolean; isNew: boolean; children: ReactNode }) {
   return (
-    <div className="sticky top-16 z-20 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-line bg-bg/85 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+    <div className="sticky top-16 z-20 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-line bg-bg/95 px-4 py-3 md:-mx-8 md:px-8">
       <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-4" />} to={backTo}>{backLabel}</Button>
       <span className="font-mono text-[11px] text-muted">{dirty ? '● alterações não salvas' : isNew ? 'novo' : 'salvo'}</span>
       <div className="flex-1" />

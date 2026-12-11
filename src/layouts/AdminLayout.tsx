@@ -189,7 +189,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-bg">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-bg-2/60 backdrop-blur lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-bg-2 lg:block">{sidebar}</aside>
       <AnimatePresence>
         {open && (
           <>
@@ -203,7 +203,7 @@ export default function AdminLayout() {
       </AnimatePresence>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur-xl md:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/95 px-4 md:px-8">
           <button onClick={() => setOpen(true)} className="rounded-lg p-2 text-fg lg:hidden" aria-label="Abrir menu"><Menu className="size-5" /></button>
           <div className="flex-1" />
           <ThemeToggle />

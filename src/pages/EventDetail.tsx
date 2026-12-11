@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useProfiles } from '@/hooks/useTaxonomy';
 import { useSiteSettings } from '@/contexts/SettingsContext';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ChevronDown, Radio, PlayCircle, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Radio, PlayCircle, CalendarClock, CalendarDays, Clock, Download, ExternalLink, Globe2, Link2, Mail, MapPin, Star, Users, Video, Award } from 'lucide-react';
 import { AttachmentList } from '@/components/content/Downloads';
 import { SupportersShowcase } from '@/components/content/Supporters';
 import type { Registration } from '@/types';
@@ -20,7 +20,7 @@ import { Avatar, SmartImage } from '@/components/ui/Misc';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ArticleSkeleton, ErrorState } from '@/components/ui/States';
-import { formatDateLong, formatTime } from '@/utils/format';
+import { formatDate, formatDateLong, formatTime } from '@/utils/format';
 import { EASE } from '@/animations/variants';
 import NotFound from './NotFound';
 import { LevelBadges } from '@/components/content/LevelBadges';
@@ -72,6 +72,10 @@ export default function EventDetail() {
   const mine = user ? regs.data?.find((r) => r.status !== 'cancelled' && (r.userId === user.id || r.email === user.email)) : undefined;
   const speaker = (id?: string) => event.speakers.find((s) => s.id === id);
   const days = Math.ceil((+new Date(event.startsAt) - Date.now()) / 86400000);
+  const when = (iso: string) => `${formatDate(iso)}, ${formatTime(iso)}`;
+  const opens = event.registrationOpensAt;
+  const until = event.registrationDeadline;
+  const period = opens && until ? `${when(opens)} até ${when(until)}` : opens ? `a partir de ${when(opens)}` : until ? `até ${when(until)}` : null;
 
   const cancel = async () => {
     if (!mine) return;
@@ -233,6 +237,9 @@ export default function EventDetail() {
               <div className="flex gap-3"><CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" /><div><dt className="sr-only">Data</dt><dd className="font-medium first-letter:uppercase">{formatDateLong(event.startsAt)}</dd></div></div>
               <div className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-accent" /><div><dt className="sr-only">Horário</dt><dd>{formatTime(event.startsAt)} – {formatTime(event.endsAt)}</dd></div></div>
               <div className="flex gap-3">{event.modality === 'online' ? <Globe2 className="mt-0.5 size-4 shrink-0 text-accent" /> : <MapPin className="mt-0.5 size-4 shrink-0 text-accent" />}<div><dt className="sr-only">Local</dt><dd>{event.location ? `${event.location.venue}, ${event.location.city}` : 'Online'}{event.modality === 'hibrido' && ' + transmissão'}</dd></div></div>
+              {period && status !== 'completed' && (
+                <div className="flex gap-3"><CalendarClock className="mt-0.5 size-4 shrink-0 text-accent" /><div><dt className="text-xs text-muted">Inscrições</dt><dd>{period}</dd></div></div>
+              )}
             </dl>
             <div className="my-6 border-t border-line pt-5">
               <CapacityBar registered={event.registeredCount} capacity={event.capacity} />
@@ -250,7 +257,7 @@ export default function EventDetail() {
             ) : (
               <div className="space-y-2">
                 <Button className="w-full" size="lg" disabled={status !== 'open' || !regsOn} onClick={() => setMode('confirmed')}>
-                  {!regsOn && status !== 'completed' ? 'Inscrições desativadas' : status === 'open' ? 'Participar do evento' : status === 'full' ? 'Evento lotado' : status === 'completed' ? 'Evento concluído' : 'Inscrições encerradas'}
+                  {!regsOn && status !== 'completed' ? 'Inscrições desativadas' : status === 'open' ? 'Participar do evento' : status === 'soon' ? (opens ? `Inscrições abrem em ${when(opens)}` : 'Inscrições em breve') : status === 'full' ? 'Evento lotado' : status === 'completed' ? 'Evento concluído' : 'Inscrições encerradas'}
                 </Button>
                 {!regsOn && status !== 'completed' && <p className="pt-1 text-center text-xs text-muted">As inscrições estão temporariamente desativadas pela organização.</p>}
                 {status !== 'completed' && regsOn && (
@@ -259,6 +266,7 @@ export default function EventDetail() {
                   </Button>
                 )}
                 {status === 'closed' && <p className="pt-1 text-center text-xs text-muted">Registre interesse para ser avisado de novas turmas.</p>}
+                {status === 'soon' && regsOn && <p className="pt-1 text-center text-xs text-muted">Registre interesse para lembrar de se inscrever quando abrir.</p>}
               </div>
             )}
 

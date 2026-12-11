@@ -76,8 +76,10 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     <AnimatePresence>
       {open && (
         <div className={cn('fixed inset-0 z-[120] flex', side ? 'justify-end' : 'items-end justify-center p-0 sm:items-center sm:p-6')}>
+          {/* No backdrop-filter here: a full-screen blur is redrawn on every frame and, without
+              GPU acceleration, dropped scrolling and typing in side panels to ~12 fps. */}
           <motion.div
-            className="absolute inset-0 bg-[#02030a]/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#02030a]/75"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

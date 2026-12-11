@@ -180,7 +180,8 @@ export const EVENT_TYPE_LABEL: Record<EventItem['type'], string> = {
 };
 export const MODALITY_LABEL: Record<EventItem['modality'], string> = { presencial: 'Presencial', online: 'Online', hibrido: 'Híbrido' };
 
-export const STATUS_META: Record<EventStatus, { label: string; tone: 'success' | 'warning' | 'danger' | 'neutral' }> = {
+export const STATUS_META: Record<EventStatus, { label: string; tone: 'primary' | 'success' | 'warning' | 'danger' | 'neutral' }> = {
+  soon: { label: 'Inscrições em breve', tone: 'primary' },
   open: { label: 'Inscrições abertas', tone: 'success' },
   closed: { label: 'Inscrições encerradas', tone: 'warning' },
   full: { label: 'Evento lotado', tone: 'danger' },
@@ -262,7 +263,7 @@ export function EventCard({ event, onJoin, variant = 'default' }: { event: Event
               title={!regsOn ? 'Inscrições temporariamente desativadas' : undefined}
               className="h-9 flex-1 rounded-[10px] bg-fg text-[13px] font-medium text-bg transition hover:opacity-90 active:scale-[0.97] disabled:bg-fg/10 disabled:text-muted"
             >
-              {!regsOn && status !== 'completed' ? 'Inscrições pausadas' : status === 'open' ? 'Participar' : status === 'full' ? 'Lotado' : status === 'completed' ? 'Encerrado' : 'Fechado'}
+              {!regsOn && status !== 'completed' ? 'Inscrições pausadas' : status === 'open' ? 'Participar' : status === 'soon' ? 'Em breve' : status === 'full' ? 'Lotado' : status === 'completed' ? 'Encerrado' : 'Fechado'}
             </button>
           </div>
         </div>

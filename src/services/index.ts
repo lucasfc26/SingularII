@@ -165,8 +165,13 @@ export function eventStatus(e: EventItem, now = new Date()): EventStatus {
   if (e.statusOverride) return e.statusOverride;
   if (e.registeredCount >= e.capacity) return 'full';
   if (e.registrationDeadline && new Date(e.registrationDeadline) < now) return 'closed';
+  if (e.registrationOpensAt && new Date(e.registrationOpensAt) > now) return 'soon';
   return 'open';
 }
+
+/** Why a confirmed registration is refused, for a status other than `open`. */
+export const registrationClosedMessage = (st: EventStatus) =>
+  st === 'full' ? 'Este evento atingiu o limite de participantes.' : st === 'soon' ? 'As inscrições para este evento ainda não abriram.' : 'As inscrições para este evento estão encerradas.';
 
 export const eventsService = {
   async list(params: OwnerParams & { q?: string; type?: string; modality?: string; status?: EventStatus | 'all'; when?: 'upcoming' | 'past' | 'all'; topic?: string } = {}) {
@@ -215,7 +220,7 @@ export const eventsService = {
     const fresh = await db.events.get(event.id);
     const status = eventStatus(fresh);
     if (input.status === 'confirmed' && status !== 'open') {
-      throw new ApiError(status === 'full' ? 'Este evento atingiu o limite de participantes.' : 'As inscrições para este evento estão encerradas.', 409);
+      throw new ApiError(registrationClosedMessage(status), 409);
     }
     const existing = (await db.registrations.list()).find(
       (r) => r.eventId === event.id && r.status !== 'cancelled' && (r.email === input.email || (input.userId && r.userId === input.userId)),

@@ -9,7 +9,7 @@ import { eventsService, eventStatus } from '@/services';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { downloadFile, eventToICS, googleCalendarUrl } from '@/utils/files';
-import { formatDateLong, formatTime } from '@/utils/format';
+import { formatDate, formatDateLong, formatTime } from '@/utils/format';
 import { MODALITY_LABEL } from './Cards';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -110,7 +110,7 @@ export function RegistrationModal({ event, open, onClose, mode = 'confirmed' }: 
         ) : (
           <motion.form key="form" onSubmit={submit} noValidate className="space-y-4" exit={{ opacity: 0 }}>
             {mode === 'confirmed' && status !== 'open' && (
-              <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">As inscrições para este evento não estão abertas.</p>
+              <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">{status === 'soon' && event.registrationOpensAt ? `As inscrições abrem em ${formatDate(event.registrationOpensAt)}, às ${formatTime(event.registrationOpensAt)}.` : 'As inscrições para este evento não estão abertas.'}</p>
             )}
             <Field label="Nome completo" required error={touched ? errs.name : undefined}>
               {(id, d) => <Input id={id} aria-describedby={d} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" invalid={touched && !!errs.name} />}

@@ -6,7 +6,7 @@ import { ah, forbidden, HttpError, notFound } from '../lib/errors.js';
 import { requireAuth, requirePerm, type AuthUser } from '../lib/auth.js';
 import { can, canManage, isAdmin } from '../lib/permissions.js';
 import { clean } from '../lib/serialize.js';
-import { certificateBlocker, eventHours, eventStatus, newCertificateCode, newRegistrationCode, newVerificationCode } from '../lib/domain.js';
+import { certificateBlocker, eventHours, eventStatus, newCertificateCode, newRegistrationCode, newVerificationCode, registrationClosedMessage } from '../lib/domain.js';
 
 async function getEvent(id: string) {
   const ev = await prisma.event.findUnique({ where: { id } });
@@ -75,7 +75,7 @@ eventActionsRouter.post('/:id/registrations', ah(async (req, res) => {
     const ev = await tx.event.findUnique({ where: { id: req.params.id } });
     if (!ev) throw notFound('Evento não encontrado');
     const st = eventStatus(ev);
-    if (input.status === 'confirmed' && st !== 'open') throw new HttpError(409, st === 'full' ? 'Este evento atingiu o limite de participantes.' : 'As inscrições para este evento estão encerradas.');
+    if (input.status === 'confirmed' && st !== 'open') throw new HttpError(409, registrationClosedMessage(st));
     const existing = await tx.registration.findFirst({
       where: { eventId: ev.id, status: { not: 'cancelled' }, OR: [{ email }, ...(userId ? [{ userId }] : [])] },
     });

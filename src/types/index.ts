@@ -202,7 +202,8 @@ export type EventType =
   | 'lancamento';
 
 export type Modality = 'presencial' | 'online' | 'hibrido';
-export type EventStatus = 'open' | 'closed' | 'full' | 'completed';
+/** `soon`: registrations open later (registrationOpensAt in the future). */
+export type EventStatus = 'soon' | 'open' | 'closed' | 'full' | 'completed';
 
 export interface Speaker {
   id: ID;
@@ -249,6 +250,8 @@ export interface EventItem extends Owned {
   organizer: { name: string; about: string; contact: string };
   capacity: number;
   registeredCount: number;
+  /** registrations open at this moment (empty = already open) */
+  registrationOpensAt?: ISODate;
   registrationDeadline?: ISODate;
   statusOverride?: EventStatus; // admin can force a status
   speakers: Speaker[];
