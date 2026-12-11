@@ -150,7 +150,7 @@ export function Header() {
               className="pointer-events-auto flex items-center gap-2 overflow-hidden pb-2 font-mono text-[10px] tracking-[0.12em] text-muted uppercase transition-colors hover:text-fg sm:text-[10.5px]"
               aria-label={`${INSTITUTION.name} — ${INSTITUTION.sector} (abre ${INSTITUTION.urlLabel})`}
             >
-              <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+              <img src="/logos/ufc-brasao.webp" alt="" width={11} height={14} className="h-3.5 w-auto shrink-0" aria-hidden />
               <span>{INSTITUTION.name}</span>
               <span className="hidden sm:inline">· {INSTITUTION.sector}</span>
               <span className="hidden text-accent md:inline">· {INSTITUTION.urlLabel}</span>

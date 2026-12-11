@@ -272,7 +272,7 @@ export function ArticleEditor({ initial, isNew, startTouched = false, startDirty
             <h1 className="font-display text-4xl leading-tight font-semibold">{draft.title || 'Sem título'}</h1>
             {draft.subtitle && <p className="mt-4 text-lg text-muted">{draft.subtitle}</p>}
             <div className="mt-6 flex items-center gap-3 border-y border-line py-4 text-sm">
-              <Avatar name={author.name} hue={author.hue} size={32} />
+              <Avatar name={author.name} hue={author.hue} src={author.avatar} size={32} />
               <span>{author.name}</span>
               <span className="font-mono text-xs text-muted">{formatDateLong(draft.scheduledFor ?? draft.publishedAt)} · {readingTimeFromText(wordsText)} min</span>
             </div>

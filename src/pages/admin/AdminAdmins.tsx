@@ -70,7 +70,7 @@ export default function AdminAdmins() {
           <tbody>
             {data.map((u) => (
               <tr key={u.id}>
-                <Td><div className="flex items-center gap-3"><Avatar name={u.name} hue={u.hue} size={32} /><div><p className="font-medium">{u.name} {u.id === me?.id && <span className="text-xs text-muted">(você)</span>}</p><p className="text-xs text-muted">{u.email}</p></div></div></Td>
+                <Td><div className="flex items-center gap-3"><Avatar name={u.name} hue={u.hue} src={u.avatar} size={32} /><div><p className="font-medium">{u.name} {u.id === me?.id && <span className="text-xs text-muted">(você)</span>}</p><p className="text-xs text-muted">{u.email}</p></div></div></Td>
                 <Td>
                   <Select value={u.role} disabled={u.id === me?.id} onChange={(e) => changeRole(u, e.target.value as Role)} className="h-8 w-48 text-xs" aria-label={`Papel de ${u.name}`}>
                     {ADMIN_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}

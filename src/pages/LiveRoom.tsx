@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, Copy, Download, ExternalLink, Lock, LogIn, Maximize2, Radio, Users } from 'lucide-react';
 import { eventsService } from '@/services';
+import { useProfiles } from '@/hooks/useTaxonomy';
 import { liveService } from '@/services/community';
 import { useQuery } from '@/hooks/useQuery';
 import { useDocumentTitle, useMediaQuery } from '@/hooks/dom';
@@ -28,6 +29,7 @@ const ROOM_REFRESH_MS = 20_000;
 /** Live room: stream, schedule, comments, downloads and the certificate when released. */
 export default function LiveRoom() {
   const { slug = '' } = useParams();
+  const { getProfile } = useProfiles();
   const { pathname } = useLocation();
   const { user } = useAuth();
   const toast = useToast();
@@ -105,7 +107,7 @@ export default function LiveRoom() {
                       <span className="w-12 shrink-0 font-mono text-sm text-accent">{s.time}</span>
                       <span className="min-w-0">
                         <span className="flex items-center gap-2 font-medium">{s.title}{isNow && <span className="rounded bg-danger px-1.5 py-0.5 font-mono text-[9px] tracking-widest text-white uppercase">agora</span>}</span>
-                        {sp && <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><Avatar name={sp.name} hue={sp.hue} size={16} /> {sp.name}</span>}
+                        {sp && <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><Avatar name={sp.name} hue={sp.hue} src={sp.profileId ? getProfile(sp.profileId)?.avatar : undefined} size={16} /> {sp.name}</span>}
                       </span>
                     </li>
                   );
@@ -133,7 +135,7 @@ export default function LiveRoom() {
               <ul className="space-y-3">
                 {event.speakers.map((s) => (
                   <li key={s.id} className="flex items-center gap-3">
-                    <Avatar name={s.name} hue={s.hue} size={34} />
+                    <Avatar name={s.name} hue={s.hue} src={s.profileId ? getProfile(s.profileId)?.avatar : undefined} size={34} />
                     <span className="min-w-0 text-sm"><span className="block font-medium">{s.name}</span><span className="block truncate text-xs text-muted">{s.role || s.affiliation}</span></span>
                   </li>
                 ))}

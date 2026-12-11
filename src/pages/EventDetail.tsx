@@ -146,7 +146,7 @@ export default function EventDetail() {
                     <p className="font-mono text-sm text-accent">{s.time}</p>
                     <p className="mt-1 font-display text-lg font-medium">{s.title}</p>
                     {s.description && <p className="mt-1 text-sm text-muted">{s.description}</p>}
-                    {sp && <p className="mt-2 flex items-center gap-2 text-sm text-fg/80"><Avatar name={sp.name} hue={sp.hue} size={22} /> {sp.name}</p>}
+                    {sp && <p className="mt-2 flex items-center gap-2 text-sm text-fg/80"><Avatar name={sp.name} hue={sp.hue} src={sp.profileId ? getProfile(sp.profileId)?.avatar : undefined} size={22} /> {sp.name}</p>}
                   </motion.li>
                 );
               })}

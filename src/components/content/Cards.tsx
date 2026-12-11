@@ -62,7 +62,7 @@ export function ArticleCard({ article, variant = 'default', index }: { article: 
           <h3 className="max-w-3xl font-display text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.05] font-semibold">{article.title}</h3>
           <p className="mt-4 line-clamp-2 max-w-2xl text-[15px] leading-relaxed text-white/70">{article.excerpt}</p>
           <div className="mt-6 flex items-center gap-3 text-sm text-white/75">
-            <Avatar name={author.name} hue={author.hue} size={30} />
+            <Avatar name={author.name} hue={author.hue} src={author.avatar} size={30} />
             <span>{author.name}</span>
             <span className="font-mono text-xs text-white/50">{formatDate(article.publishedAt)} · {article.readingTime} min</span>
           </div>
@@ -91,7 +91,7 @@ export function ArticleCard({ article, variant = 'default', index }: { article: 
           <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted">{article.excerpt}</p>
           <div className="mt-auto flex items-center justify-between pt-5">
             <span className="flex items-center gap-2 text-[13px] text-fg/80">
-              <Avatar name={author.name} hue={author.hue} size={24} /> {author.name}
+              <Avatar name={author.name} hue={author.hue} src={author.avatar} size={24} /> {author.name}
             </span>
             <span className="flex items-center gap-3">
               <span className="flex items-center gap-1 font-mono text-[11px] text-muted"><Clock className="size-3" /> {article.readingTime} min</span>
