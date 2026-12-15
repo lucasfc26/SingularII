@@ -1,31 +1,30 @@
 import { Link } from 'react-router-dom';
+import { Emblem, Wordmark } from '@/components/brand/SingularLogo';
 import { cn } from '@/utils/cn';
 
+/** The black hole alone (where the full name does not fit). */
 export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={cn('size-7', className)} aria-hidden>
-      <defs>
-        <radialGradient id="lm-g" cx="50%" cy="50%" r="50%">
-          <stop offset="0.5" stopColor="var(--accent)" stopOpacity="0" />
-          <stop offset="0.62" stopColor="var(--accent)" />
-          <stop offset="1" stopColor="var(--primary)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="16" cy="16" r="14" fill="url(#lm-g)" opacity="0.9" />
-      <ellipse cx="16" cy="16" rx="14.5" ry="3.6" fill="none" stroke="var(--secondary)" strokeWidth="1.6" transform="rotate(-18 16 16)" />
-      <circle cx="16" cy="16" r="5.2" fill="var(--bg)" stroke="var(--text)" strokeOpacity=".5" strokeWidth=".6" />
-    </svg>
-  );
+  return <Emblem className={cn('size-8', className)} />;
 }
 
-export function Logo({ className, forceDark, compact }: { className?: string; forceDark?: boolean; compact?: boolean }) {
+/**
+ * Brand logo (SIN◉ULARII). `size` sets the height; `compact` shows only the
+ * black hole; `responsiveCompact` shows only the black hole between lg and xl,
+ * where the header also carries the whole menu.
+ */
+export function Logo({ className, forceDark, compact, responsiveCompact, size = 'md' }: {
+  className?: string; forceDark?: boolean; compact?: boolean; responsiveCompact?: boolean; size?: 'md' | 'lg';
+}) {
+  const darkVars = forceDark ? '[--logo-hi:#ffffff] [--logo-mid:#e7ebf4] [--logo-lo:#97a1b5]' : '';
   const content = (
-    <span className={cn('flex items-center gap-2.5', forceDark && '[--accent:#53DDF5] [--primary:#6C8CFF] [--secondary:#A78BFA] [--bg:#05060A] [--text:#F4F6FC]', className)}>
-      <LogoMark />
-      {!compact && (
-        <span className="font-display text-[17px] leading-none font-semibold tracking-tight" style={forceDark ? { color: '#F4F6FC' } : undefined}>
-          SingularII
-        </span>
+    <span className={cn('flex items-center', darkVars, className)}>
+      {compact ? (
+        <LogoMark />
+      ) : (
+        <>
+          <Wordmark className={cn('w-auto', size === 'lg' ? 'h-9' : responsiveCompact ? 'h-[15px] sm:h-5' : 'h-5', responsiveCompact && 'max-[380px]:hidden lg:max-xl:hidden')} />
+          {responsiveCompact && <LogoMark className="hidden max-[380px]:block lg:max-xl:block" />}
+        </>
       )}
     </span>
   );

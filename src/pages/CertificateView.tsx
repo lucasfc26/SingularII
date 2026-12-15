@@ -30,6 +30,7 @@ export default function CertificateView() {
     );
 
   const period = sameDay(c.eventStartsAt, c.eventEndsAt) ? `em ${formatDateLong(c.eventStartsAt)}` : `de ${formatDateLong(c.eventStartsAt)} a ${formatDateLong(c.eventEndsAt)}`;
+  const course = c.kind === 'course';
 
   return (
     <div className="shell pt-28 pb-10 print:p-0">
@@ -42,23 +43,30 @@ export default function CertificateView() {
       </div>
 
       {/* Certificate sheet — always light, A4 landscape when printed */}
-      <article id="certificado" className="certificate-sheet relative mx-auto aspect-[1.414] w-full max-w-5xl overflow-hidden rounded-xl bg-white text-[#0B1020] shadow-2xl print:max-w-none print:rounded-none print:shadow-none" aria-label="Certificado de participação">
+      <article id="certificado" className="certificate-sheet relative mx-auto aspect-[1.414] w-full max-w-5xl overflow-hidden rounded-xl bg-white text-[#0B1020] shadow-2xl print:max-w-none print:rounded-none print:shadow-none" aria-label={course ? 'Certificado de conclusão de curso' : 'Certificado de participação'}>
         <div className="absolute inset-3 rounded-lg border-2 border-[#0B1020]/80 sm:inset-5" />
         <div className="absolute inset-5 rounded-md border border-[#C9A227]/70 sm:inset-8" />
         <div className="relative flex h-full flex-col items-center justify-between px-[7%] py-[6%] text-center">
           <header className="flex flex-col items-center">
             <p className="font-mono text-[clamp(0.5rem,1.1vw,0.75rem)] tracking-[0.3em] text-[#0B1020]/60 uppercase">{INSTITUTION.name} · {INSTITUTION.sector}</p>
             <h1 className="mt-[2%] font-display text-[clamp(1.4rem,4.6vw,3.4rem)] leading-none font-semibold tracking-tight">Certificado</h1>
-            <p className="mt-1 font-mono text-[clamp(0.5rem,1.2vw,0.8rem)] tracking-[0.4em] text-[#A8841A] uppercase">de participação</p>
+            <p className="mt-1 font-mono text-[clamp(0.5rem,1.2vw,0.8rem)] tracking-[0.4em] text-[#A8841A] uppercase">{course ? 'de conclusão' : 'de participação'}</p>
           </header>
 
           <div className="max-w-[88%] text-[clamp(0.62rem,1.55vw,1.1rem)] leading-relaxed">
             <p>Certificamos que</p>
             <p className="my-[1.5%] font-display text-[clamp(1.1rem,3.6vw,2.6rem)] leading-tight font-semibold">{c.participantName}</p>
-            <p>
-              participou do evento <strong>“{c.eventTitle}”</strong>, realizado {period}
-              {c.speakers.length > 0 && <>, ministrado por <strong>{joinNames(c.speakers)}</strong></>}, com carga horária de <strong>{formatHours(c.hours)}</strong>.
-            </p>
+            {course ? (
+              <p>
+                concluiu o curso <strong>“{c.eventTitle}”</strong>, oferecido na plataforma SingularII {sameDay(c.eventStartsAt, c.eventEndsAt) ? `em ${formatDateLong(c.eventEndsAt)}` : `de ${formatDateLong(c.eventStartsAt)} a ${formatDateLong(c.eventEndsAt)}`}
+                {c.speakers.length > 0 && <>, ministrado por <strong>{joinNames(c.speakers)}</strong></>}, com carga horária de <strong>{formatHours(c.hours)}</strong>.
+              </p>
+            ) : (
+              <p>
+                participou do evento <strong>“{c.eventTitle}”</strong>, realizado {period}
+                {c.speakers.length > 0 && <>, ministrado por <strong>{joinNames(c.speakers)}</strong></>}, com carga horária de <strong>{formatHours(c.hours)}</strong>.
+              </p>
+            )}
           </div>
 
           <footer className="grid w-full grid-cols-3 items-end gap-4 text-[clamp(0.45rem,1vw,0.72rem)]">

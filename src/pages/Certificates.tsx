@@ -84,7 +84,7 @@ export default function Certificates() {
         <section className="panel p-6" aria-labelledby="meus">
           <h2 id="meus" className="flex items-center gap-2 font-display text-xl font-semibold"><Award className="size-5 text-accent" /> Meus certificados</h2>
           {!user ? <p className="mt-4 text-sm text-muted">Entre para ver os certificados emitidos.</p> : mine.loading ? <Skeleton className="mt-4 h-40" /> : !mine.data?.length ? (
-            <EmptyState title="Nenhum certificado ainda" description="Inscreva-se em eventos e, ao final, emita o certificado com o código da organização." action={<EventsLink variant="secondary">Ver eventos</EventsLink>} />
+            <EmptyState title="Nenhum certificado ainda" description="Inscreva-se em eventos e, ao final, emita o certificado com o código da organização. Cursos concluídos também geram certificado aqui." action={<EventsLink variant="secondary">Ver eventos</EventsLink>} />
           ) : (
             <ul className="mt-4 divide-y divide-line">
               {mine.data.map((c) => (
@@ -93,7 +93,7 @@ export default function Certificates() {
                     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/12 text-accent"><Award className="size-5" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-1 font-medium group-hover:text-primary">{c.eventTitle}</span>
-                      <span className="block font-mono text-[11px] text-muted">{formatDate(c.eventStartsAt)} · {formatHours(c.hours)} · {c.verificationCode}</span>
+                      <span className="block font-mono text-[11px] text-muted">{c.kind === 'course' ? `Curso · ${formatDate(c.eventEndsAt)}` : formatDate(c.eventStartsAt)} · {formatHours(c.hours)} · {c.verificationCode}</span>
                     </span>
                     <ArrowRight className="size-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-fg" />
                   </Link>

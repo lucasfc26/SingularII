@@ -14,6 +14,7 @@ import { commentsRouter, featuresRouter, statsRouter, uploadsRouter, viewsRouter
 import { liveRouter, notificationsRouter, tickerRouter } from './routes/community.js';
 import { peopleRouter, profilesRouter } from './routes/people.js';
 import { opportunitiesRouter } from './routes/opportunities.js';
+import { coursesRouter } from './routes/courses.js';
 import { getSettings } from './lib/settings.js';
 import { isStaff } from './lib/permissions.js';
 
@@ -98,6 +99,7 @@ export function createApp() {
   api.use('/levels', levelsRouter);
   api.use('/home', homeRouter);
   api.use('/opportunities', opportunitiesRouter);
+  api.use('/courses', coursesRouter);
   api.use('/settings', settingsRouter);
   api.use('/newsletter', newsletterRouter);
   api.use('/subscribers', subscribersRouter);

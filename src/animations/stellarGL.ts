@@ -33,10 +33,11 @@ const VERT = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.
 const frag = (hi: boolean) => `
 precision highp float;
 #define OCT ${hi ? 4 : 3}
-#define STEPS ${hi ? 72 : 44}
+#define STEPS 80
 uniform vec2 uRes;
 uniform vec2 uCenter;
 uniform float uMinPx;
+uniform float uSkyPx;
 uniform float uTime;
 uniform float uScroll;
 uniform float uLight;
@@ -50,6 +51,7 @@ uniform float uFlash;
 uniform float uShellR;
 uniform float uShellA;
 uniform float uStyle;
+uniform float uSkyK;
 uniform float uBH;
 uniform float uRs;
 uniform vec3 uBg;
@@ -102,10 +104,10 @@ vec3 stars(vec2 p){
     float h = hash21(id + fl*17.0);
     if (h > (uLight > 0.5 ? 0.935 : 0.962)){
       vec2 o = (vec2(hash21(id + 3.1), hash21(id + 7.7)) - 0.5)*0.7;
-      float dpx = length(f - o)/scale*uMinPx;
+      float dpx = length(f - o)/scale*uSkyPx; // distance in CSS px, so stars look the same at any resolution
       float m = pow(hash21(id + 11.3), 8.0)*1.6 + 0.05;
       float tw = 0.85 + 0.15*sin(uTime*(0.7 + h*2.0) + h*40.0);
-      float psf = exp(-dpx*dpx/0.45) + 0.03*m*exp(-dpx/2.0);
+      float psf = exp(-dpx*dpx/1.5) + 0.03*m*exp(-dpx/3.6);
       acc += blackbody(mix(3200.0, 11000.0, hash21(id + 5.9)))*m*psf*tw*(1.0 - fl*0.22)*mix(0.7, 1.0, uLight);
     }
   }
@@ -269,7 +271,8 @@ void main(){
     skyQ = mix(q, q*(1.0 - 7.0/max(bl2, 1.0)), uBH);
     bh = blackHole(q);
   }
-  vec3 sky = stars(skyQ);
+  // star density per CSS px is fixed: small screens get fewer stars, not a denser field
+  vec3 sky = stars(skyQ*uSkyK);
   vec3 obj = shell(q) + star(q);
   float fd = length(q);
   obj += vec3(0.95, 0.97, 1.0)*uFlash*(16.0*exp(-fd*fd/0.0005) + 1.2*exp(-fd/0.06) + 0.07*exp(-fd/0.3));
@@ -302,7 +305,7 @@ void main(){
   gl_FragColor = vec4(col + grain, 1.0);
 }`;
 
-const UNIFORMS = ['uRes', 'uCenter', 'uMinPx', 'uTime', 'uScroll', 'uLight', 'uR', 'uT', 'uLum', 'uGiant', 'uTurb', 'uStarA', 'uFlash', 'uShellR', 'uShellA', 'uStyle', 'uBH', 'uRs', 'uBg'] as const;
+const UNIFORMS = ['uRes', 'uCenter', 'uMinPx', 'uSkyPx', 'uSkyK', 'uTime', 'uScroll', 'uLight', 'uR', 'uT', 'uLum', 'uGiant', 'uTurb', 'uStarA', 'uFlash', 'uShellR', 'uShellA', 'uStyle', 'uBH', 'uRs', 'uBg'] as const;
 type U = (typeof UNIFORMS)[number];
 
 const BG: Record<StellarTheme, [number, number, number]> = { dark: [5 / 255, 6 / 255, 10 / 255], light: [245 / 255, 247 / 255, 252 / 255] };
@@ -424,9 +427,10 @@ export class StellarRendererGL {
     const hi = this.opts.quality === 'high';
     this.w = rect.width;
     this.h = rect.height;
-    // the scene is soft: render below device resolution and cap the pixel count
-    let s = Math.min(window.devicePixelRatio || 1, hi ? 0.6 : 0.5);
-    const maxPx = hi ? 0.6e6 : 0.3e6;
+    // the scene is soft: render below device resolution and cap the pixel count.
+    // Small screens are few pixels anyway: render them at 1 px per CSS px, or they look blocky.
+    let s = Math.min(window.devicePixelRatio || 1, hi ? 0.6 : 1);
+    const maxPx = hi ? 0.6e6 : 0.36e6;
     if (this.w * this.h * s * s > maxPx) s = Math.sqrt(maxPx / (this.w * this.h));
     this.scale = s;
     this.canvas.width = Math.max(1, Math.round(this.w * s));
@@ -509,7 +513,11 @@ export class StellarRendererGL {
     const s = this.scale;
     gl.uniform2f(loc.uRes, w * s, h * s);
     gl.uniform2f(loc.uCenter, cx * s, (h - cy) * s);
-    gl.uniform1f(loc.uMinPx, Math.min(w, h) * s);
+    const minCss = Math.min(w, h);
+    const skyK = clamp(minCss / 800, 0.4, 1);
+    gl.uniform1f(loc.uMinPx, minCss * s);
+    gl.uniform1f(loc.uSkyK, skyK);
+    gl.uniform1f(loc.uSkyPx, minCss / skyK);
     gl.uniform1f(loc.uTime, t);
     gl.uniform1f(loc.uScroll, p);
     gl.uniform1f(loc.uLight, dark ? 0 : 1);

@@ -364,7 +364,9 @@ export interface Certificate {
   eventStartsAt: ISODate;
   eventEndsAt: ISODate;
   issuedAt: ISODate;
-  issuedBy: 'code' | 'staff';
+  issuedBy: 'code' | 'staff' | 'course';
+  /** course: eventId/eventTitle/speakers hold the course, its title and instructors; the dates are enrollment → completion */
+  kind?: 'event' | 'course';
 }
 
 export type MediaCategory =
@@ -520,7 +522,7 @@ export interface StoredReaction { id: ID; commentId: ID; userId: ID; kind: React
 export interface AppNotification {
   id: ID;
   userId: ID;
-  kind: 'comment_reply' | 'opportunity_application' | 'opportunity_status';
+  kind: 'comment_reply' | 'opportunity_application' | 'opportunity_status' | 'course_exam' | 'course_result';
   title: string;
   body: string;
   link: string;
@@ -595,6 +597,7 @@ export interface PlatformSettings {
   eventsEnabled?: boolean;
   liveEnabled?: boolean;
   opportunitiesEnabled?: boolean;
+  coursesEnabled?: boolean;
 }
 
 /* ---------- Vagas (opportunities) ---------- */
@@ -652,6 +655,103 @@ export interface OpportunityApplication {
   user?: { id: ID; name: string; hue: string; avatar?: string; handle?: string; tag?: string; position?: string; affiliation?: string; email?: string };
   /** the vacancy (my applications) */
   opportunity?: Pick<Opportunity, 'id' | 'slug' | 'title' | 'kind' | 'status' | 'deadline' | 'organization'>;
+}
+
+/* ---------- Cursos ---------- */
+export type CourseStatus = 'draft' | 'published' | 'closed';
+
+export interface CourseLesson {
+  id: ID;
+  title: string;
+  /** Text of the lesson (paragraphs separated by blank lines) */
+  content: string;
+  /** YouTube (or Vimeo) links played inside the lesson */
+  videos: string[];
+  /** Minimum time on the lesson before it counts as watched */
+  minutes: number;
+  /** Contents hidden until the person enrolls */
+  locked?: boolean;
+}
+
+export type ExamQuestion =
+  | { id: ID; kind: 'choice'; prompt: string; options: string[]; /** only for whoever manages the course */ correct?: number; points: number }
+  | { id: ID; kind: 'text'; prompt: string; /** expected answer, for the grader only */ guidance?: string; points: number };
+
+export interface LessonProgress {
+  seconds: number;
+  completedAt?: ISODate | null;
+}
+
+export type EnrollmentStatus = 'active' | 'completed' | 'withdrawn';
+export interface CourseEnrollment {
+  id: ID;
+  courseId: ID;
+  userId: ID;
+  name: string;
+  email: string;
+  progress: Record<ID, LessonProgress>;
+  status: EnrollmentStatus;
+  completedAt?: ISODate | null;
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  /* lists */
+  course?: Pick<Course, 'id' | 'slug' | 'title' | 'cover' | 'status'>;
+  lessonsDone?: number;
+  lessonsTotal?: number;
+  certificate?: { id: ID; verificationCode: string } | null;
+  attempts?: ExamAttempt[];
+  user?: { id: ID; name: string; hue: string; avatar?: string; handle?: string; tag?: string; email?: string; affiliation?: string };
+}
+
+export type AttemptStatus = 'pending' | 'passed' | 'failed';
+export interface ExamAttempt {
+  id: ID;
+  courseId: ID;
+  enrollmentId: ID;
+  userId: ID;
+  /** option index (multiple choice) or text */
+  answers: Record<ID, number | string>;
+  /** points awarded per question */
+  grades: Record<ID, number>;
+  /** 0-100, null while written answers wait for grading */
+  score: number | null;
+  status: AttemptStatus;
+  feedback: string;
+  submittedAt: ISODate;
+  reviewedAt?: ISODate | null;
+  reviewedById?: ID | null;
+}
+
+export interface Course {
+  id: ID;
+  slug: string;
+  title: string;
+  summary: string;
+  description: string;
+  cover: string;
+  tags: string[];
+  /** Names printed on the certificate */
+  instructors: string[];
+  /** Certificate workload; empty = lessons' minimum time */
+  workloadHours?: number | null;
+  /** Minimum exam score (0-100) */
+  passingScore: number;
+  certificateEnabled: boolean;
+  status: CourseStatus;
+  lessons: CourseLesson[];
+  exam: ExamQuestion[];
+  createdById?: ID;
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  /* computed by the service/API */
+  examCount?: number;
+  hours?: number;
+  totalMinutes?: number;
+  responsible?: { id: ID; name: string; hue: string; avatar?: string; handle?: string; tag?: string; position?: string; affiliation?: string };
+  canManage?: boolean;
+  enrolledCount?: number;
+  /** the signed-in person's enrollment (course page) */
+  me?: { enrollment: CourseEnrollment; attempts: ExamAttempt[]; certificate: { id: ID; verificationCode: string } | null } | null;
 }
 
 /* ---------- Query helpers ---------- */

@@ -24,6 +24,7 @@ export const NAV = [
   { to: '/eventos', label: 'Eventos' },
   { to: '/ao-vivo', label: 'Ao Vivo' },
   { to: '/vagas', label: 'Vagas' },
+  { to: '/cursos', label: 'Cursos' },
   { to: '/downloads', label: 'Downloads' },
 ];
 
@@ -196,19 +197,20 @@ export function Header() {
         <div
           className={cn(
             'glass pointer-events-auto flex w-full items-center justify-between gap-2 rounded-full transition-all duration-500 ease-[var(--ease-out-expo)] lg:w-auto',
-            scrolled ? 'max-w-[980px] py-1.5 pr-1.5 pl-4 shadow-[var(--shadow-soft)]' : 'max-w-[1060px] py-2 pr-2 pl-5',
+            // right padding matches the left one visually (the avatar is round, the logo is not)
+            scrolled ? 'max-w-[1120px] py-1.5 pr-1.5 pl-4 shadow-[var(--shadow-soft)] lg:pr-3.5' : 'max-w-[1180px] py-2 pr-2 pl-5 lg:pr-4',
           )}
           style={{
             background: scrolled ? 'var(--glass-strong)' : 'var(--glass)',
             borderColor: scrolled ? 'var(--line-strong)' : 'var(--line)',
           }}
         >
-          <Logo />
+          <div className="shrink-0"><Logo responsiveCompact /></div>
           <nav aria-label="Principal" className="hidden lg:block">
-            <ul className={cn('flex items-center transition-all duration-500', scrolled ? 'mx-3 gap-0' : 'mx-6 gap-0.5')}>
+            <ul className={cn('flex items-center transition-all duration-500', scrolled ? 'mx-2 gap-0 xl:mx-3' : 'mx-3 gap-0.5 xl:mx-6')}>
               {nav.map((item) => (
                 <li key={item.to}>
-                  <NavLink to={item.to} end={item.end} className={({ isActive }) => cn('relative block rounded-full px-2.5 py-1.5 text-[13.5px] transition-colors xl:px-3.5', isActive ? 'text-fg' : 'text-muted hover:text-fg')}>
+                  <NavLink to={item.to} end={item.end} className={({ isActive }) => cn('relative block rounded-full px-2 py-1.5 text-[13.5px] whitespace-nowrap transition-colors xl:px-3', isActive ? 'text-fg' : 'text-muted hover:text-fg')}>
                     {({ isActive }) => (
                       <>
                         {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-fg/[0.08] ring-1 ring-line-strong" transition={{ type: 'spring', stiffness: 480, damping: 36 }} />}
@@ -223,7 +225,7 @@ export function Header() {
               ))}
             </ul>
           </nav>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               onClick={() => setSearch(true)}
               className="flex h-9 items-center gap-2 rounded-full px-2.5 text-muted transition hover:bg-fg/[0.07] hover:text-fg"

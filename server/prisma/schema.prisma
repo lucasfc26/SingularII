@@ -472,6 +472,9 @@ model Settings {
   eventsEnabled        Boolean @default(true)
   liveEnabled          Boolean @default(true)
   opportunitiesEnabled Boolean @default(true)
+  coursesEnabled       Boolean @default(true)
+  /// Demo content already added to this database (seed `upgrade()`): demo rows are added once, so deleting them sticks
+  seedVersion          Int     @default(0)
 }
 
 /// Vagas: internships, scholarships, research projects, scientific initiation and other opportunities.
@@ -521,5 +524,97 @@ model OpportunityApplication {
   updatedAt     DateTime    @updatedAt
 
   @@unique([opportunityId, userId])
+  @@index([userId])
+}
+
+/// Online course: lessons (text + videos, with a minimum time each) and a final exam that leads to a certificate.
+model Course {
+  id                 String             @id @default(cuid())
+  slug               String             @unique
+  title              String
+  summary            String             @default("")
+  description        String             @default("")
+  cover              String             @default("")
+  tags               String[]           @default([])
+  /// Names printed on the certificate ("ministrado por")
+  instructors        String[]           @default([])
+  /// Certificate workload; empty = sum of the lessons' minimum times
+  workloadHours      Float?
+  /// Minimum exam score (0-100) to pass
+  passingScore       Int                @default(70)
+  certificateEnabled Boolean            @default(true)
+  status             String             @default("published") // draft | published | closed
+  /// [{ id, title, content, videos: string[], minutes }]
+  lessons            Json               @default("[]")
+  /// [{ id, kind: choice|text, prompt, options?, correct?, guidance?, points }]
+  exam               Json               @default("[]")
+  createdById        String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  enrollments        CourseEnrollment[]
+
+  @@index([status, createdAt])
+}
+
+/// A student's enrollment: time spent and completion of each lesson.
+model CourseEnrollment {
+  id          String             @id @default(cuid())
+  courseId    String
+  course      Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId      String
+  name        String
+  email       String
+  /// { [lessonId]: { seconds, at, completedAt } }
+  progress    Json               @default("{}")
+  status      String             @default("active") // active | completed | withdrawn
+  completedAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  attempts    CourseAttempt[]
+  certificate CourseCertificate?
+
+  @@unique([courseId, userId])
+  @@index([userId])
+}
+
+/// One submission of the final exam. Written answers wait for the instructor (status pending).
+model CourseAttempt {
+  id           String           @id @default(cuid())
+  courseId     String
+  enrollmentId String
+  enrollment   CourseEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  userId       String
+  /// { [questionId]: optionIndex | text }
+  answers      Json
+  /// { [questionId]: points awarded }
+  grades       Json             @default("{}")
+  score        Float?
+  status       String           @default("pending") // pending | passed | failed
+  feedback     String           @default("")
+  submittedAt  DateTime         @default(now())
+  reviewedAt   DateTime?
+  reviewedById String?
+
+  @@index([enrollmentId])
+  @@index([courseId, status])
+}
+
+/// Certificate of a completed course (same verification flow as the event certificates).
+model CourseCertificate {
+  id               String           @id @default(cuid())
+  verificationCode String           @unique
+  courseId         String
+  enrollmentId     String           @unique
+  enrollment       CourseEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  userId           String?
+  participantName  String
+  participantEmail String
+  courseTitle      String
+  instructors      String[]
+  hours            Float
+  startedAt        DateTime
+  completedAt      DateTime
+  issuedAt         DateTime         @default(now())
+
   @@index([userId])
 }

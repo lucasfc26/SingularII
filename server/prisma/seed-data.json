@@ -1,5 +1,5 @@
 {
- "exportedAt": "2026-12-10T00:36:33.982Z",
+ "exportedAt": "2026-12-15T23:22:48.337Z",
  "users": [
   {
    "id": "u1",
@@ -12,8 +12,8 @@
     "cosmologia",
     "buracos-negros"
    ],
-   "createdAt": "2025-11-04T12:00:00.000Z",
-   "lastSeenAt": "2026-12-09T12:00:00.000Z",
+   "createdAt": "2025-11-10T12:00:00.000Z",
+   "lastSeenAt": "2026-12-15T12:00:00.000Z",
    "newsletter": false,
    "hue": "#6C8CFF",
    "bio": "Equipe editorial da SingularII."
@@ -28,8 +28,8 @@
    "interests": [
     "astrofisica"
    ],
-   "createdAt": "2025-11-27T12:00:00.000Z",
-   "lastSeenAt": "2026-12-08T12:00:00.000Z",
+   "createdAt": "2025-12-03T12:00:00.000Z",
+   "lastSeenAt": "2026-12-14T12:00:00.000Z",
    "newsletter": true,
    "hue": "#A78BFA",
    "bio": "Equipe editorial da SingularII."
@@ -45,8 +45,8 @@
     "mecanica-quantica",
     "fisica-de-particulas"
    ],
-   "createdAt": "2025-12-20T12:00:00.000Z",
-   "lastSeenAt": "2026-12-07T12:00:00.000Z",
+   "createdAt": "2025-12-26T12:00:00.000Z",
+   "lastSeenAt": "2026-12-13T12:00:00.000Z",
    "newsletter": true,
    "hue": "#53DDF5",
    "bio": "Equipe editorial da SingularII."
@@ -61,8 +61,8 @@
    "interests": [
     "astronomia-observacional"
    ],
-   "createdAt": "2026-01-12T12:00:00.000Z",
-   "lastSeenAt": "2026-12-06T12:00:00.000Z",
+   "createdAt": "2026-01-18T12:00:00.000Z",
+   "lastSeenAt": "2026-12-12T12:00:00.000Z",
    "newsletter": false,
    "hue": "#F0A35E",
    "bio": "Equipe editorial da SingularII."
@@ -79,8 +79,8 @@
     "astronomia-observacional",
     "cosmologia"
    ],
-   "createdAt": "2026-02-04T12:00:00.000Z",
-   "lastSeenAt": "2026-12-05T12:00:00.000Z",
+   "createdAt": "2026-02-10T12:00:00.000Z",
+   "lastSeenAt": "2026-12-11T12:00:00.000Z",
    "newsletter": true,
    "hue": "#5FD3A0",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -95,8 +95,8 @@
    "interests": [
     "relatividade-geral"
    ],
-   "createdAt": "2026-02-27T12:00:00.000Z",
-   "lastSeenAt": "2026-12-04T12:00:00.000Z",
+   "createdAt": "2026-03-05T12:00:00.000Z",
+   "lastSeenAt": "2026-12-10T12:00:00.000Z",
    "newsletter": true,
    "hue": "#F27A8A",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -112,8 +112,8 @@
     "astrofisica",
     "materia-escura"
    ],
-   "createdAt": "2026-03-22T12:00:00.000Z",
-   "lastSeenAt": "2026-12-03T12:00:00.000Z",
+   "createdAt": "2026-03-28T12:00:00.000Z",
+   "lastSeenAt": "2026-12-09T12:00:00.000Z",
    "newsletter": false,
    "hue": "#E7C35A",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -128,8 +128,8 @@
    "interests": [
     "fisica-classica"
    ],
-   "createdAt": "2026-04-14T12:00:00.000Z",
-   "lastSeenAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-04-20T12:00:00.000Z",
+   "lastSeenAt": "2026-12-08T12:00:00.000Z",
    "newsletter": true,
    "hue": "#6C8CFF",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -145,8 +145,8 @@
     "cosmologia",
     "energia-escura"
    ],
-   "createdAt": "2026-05-07T12:00:00.000Z",
-   "lastSeenAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-05-13T12:00:00.000Z",
+   "lastSeenAt": "2026-12-07T12:00:00.000Z",
    "newsletter": true,
    "hue": "#A78BFA",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -161,8 +161,8 @@
    "interests": [
     "fisica-de-particulas"
    ],
-   "createdAt": "2026-05-30T12:00:00.000Z",
-   "lastSeenAt": "2026-12-09T12:00:00.000Z",
+   "createdAt": "2026-06-05T12:00:00.000Z",
+   "lastSeenAt": "2026-12-15T12:00:00.000Z",
    "newsletter": false,
    "hue": "#53DDF5",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -177,8 +177,8 @@
    "interests": [
     "astronomia-observacional"
    ],
-   "createdAt": "2026-06-22T12:00:00.000Z",
-   "lastSeenAt": "2026-12-08T12:00:00.000Z",
+   "createdAt": "2026-06-28T12:00:00.000Z",
+   "lastSeenAt": "2026-12-14T12:00:00.000Z",
    "newsletter": true,
    "hue": "#F0A35E",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -193,8 +193,8 @@
    "interests": [
     "exploracao-espacial"
    ],
-   "createdAt": "2026-07-15T12:00:00.000Z",
-   "lastSeenAt": "2026-12-07T12:00:00.000Z",
+   "createdAt": "2026-07-21T12:00:00.000Z",
+   "lastSeenAt": "2026-12-13T12:00:00.000Z",
    "newsletter": true,
    "hue": "#5FD3A0",
    "bio": "Equipe editorial da SingularII."
@@ -209,8 +209,8 @@
    "interests": [
     "buracos-negros"
    ],
-   "createdAt": "2026-08-07T12:00:00.000Z",
-   "lastSeenAt": "2026-12-06T12:00:00.000Z",
+   "createdAt": "2026-08-13T12:00:00.000Z",
+   "lastSeenAt": "2026-12-12T12:00:00.000Z",
    "newsletter": false,
    "hue": "#F27A8A",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -225,8 +225,8 @@
    "interests": [
     "mecanica-quantica"
    ],
-   "createdAt": "2026-08-30T12:00:00.000Z",
-   "lastSeenAt": "2026-12-05T12:00:00.000Z",
+   "createdAt": "2026-09-05T12:00:00.000Z",
+   "lastSeenAt": "2026-12-11T12:00:00.000Z",
    "newsletter": true,
    "hue": "#E7C35A",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -241,8 +241,8 @@
    "interests": [
     "materia-escura"
    ],
-   "createdAt": "2026-09-22T12:00:00.000Z",
-   "lastSeenAt": "2026-12-04T12:00:00.000Z",
+   "createdAt": "2026-09-28T12:00:00.000Z",
+   "lastSeenAt": "2026-12-10T12:00:00.000Z",
    "newsletter": true,
    "hue": "#6C8CFF",
    "bio": "Curiosa pelo céu desde criança, frequenta observações do clube local."
@@ -257,8 +257,8 @@
    "interests": [
     "cosmologia"
    ],
-   "createdAt": "2026-10-15T12:00:00.000Z",
-   "lastSeenAt": "2026-12-03T12:00:00.000Z",
+   "createdAt": "2026-10-21T12:00:00.000Z",
+   "lastSeenAt": "2026-12-09T12:00:00.000Z",
    "newsletter": false,
    "hue": "#A78BFA",
    "bio": "Equipe editorial da SingularII."
@@ -271,7 +271,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-11YE"
   },
@@ -281,7 +281,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-12PJ"
   },
@@ -291,7 +291,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-13GO"
   },
@@ -301,7 +301,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-147T"
   },
@@ -311,7 +311,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-14YY"
   },
@@ -321,7 +321,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-15Q3"
   },
@@ -331,7 +331,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-16H8"
   },
@@ -341,7 +341,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-178D"
   },
@@ -351,7 +351,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-17ZI"
   },
@@ -360,7 +360,7 @@
    "eventId": "ev-1",
    "name": "Participante 10",
    "email": "participante10@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-18QN"
   },
@@ -369,7 +369,7 @@
    "eventId": "ev-1",
    "name": "Participante 11",
    "email": "participante11@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-19HS"
   },
@@ -378,7 +378,7 @@
    "eventId": "ev-1",
    "name": "Participante 12",
    "email": "participante12@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1A8X"
   },
@@ -387,7 +387,7 @@
    "eventId": "ev-1",
    "name": "Participante 13",
    "email": "participante13@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1B02"
   },
@@ -396,7 +396,7 @@
    "eventId": "ev-1",
    "name": "Participante 14",
    "email": "participante14@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-1BR7"
   },
@@ -406,7 +406,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1CIC"
   },
@@ -416,7 +416,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1D9H"
   },
@@ -426,7 +426,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1E0M"
   },
@@ -436,7 +436,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1ERR"
   },
@@ -446,7 +446,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1FIW"
   },
@@ -456,7 +456,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1GA1"
   },
@@ -466,7 +466,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-1H16"
   },
@@ -476,7 +476,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1HSB"
   },
@@ -486,7 +486,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1IJG"
   },
@@ -495,7 +495,7 @@
    "eventId": "ev-2",
    "name": "Participante 10",
    "email": "participante24@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1JAL"
   },
@@ -504,7 +504,7 @@
    "eventId": "ev-2",
    "name": "Participante 11",
    "email": "participante25@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1K1Q"
   },
@@ -513,7 +513,7 @@
    "eventId": "ev-2",
    "name": "Participante 12",
    "email": "participante26@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1KSV"
   },
@@ -522,7 +522,7 @@
    "eventId": "ev-2",
    "name": "Participante 13",
    "email": "participante27@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1LK0"
   },
@@ -531,7 +531,7 @@
    "eventId": "ev-2",
    "name": "Participante 14",
    "email": "participante28@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-1MB5"
   },
@@ -541,7 +541,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1N2A"
   },
@@ -551,7 +551,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1NTF"
   },
@@ -561,7 +561,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1OKK"
   },
@@ -571,7 +571,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1PBP"
   },
@@ -581,7 +581,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1Q2U"
   },
@@ -591,7 +591,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1QTZ"
   },
@@ -601,7 +601,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-1RL4"
   },
@@ -611,7 +611,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1SC9"
   },
@@ -621,7 +621,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1T3E"
   },
@@ -630,7 +630,7 @@
    "eventId": "ev-3",
    "name": "Participante 10",
    "email": "participante38@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1TUJ"
   },
@@ -639,7 +639,7 @@
    "eventId": "ev-3",
    "name": "Participante 11",
    "email": "participante39@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1ULO"
   },
@@ -648,7 +648,7 @@
    "eventId": "ev-3",
    "name": "Participante 12",
    "email": "participante40@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1VCT"
   },
@@ -657,7 +657,7 @@
    "eventId": "ev-3",
    "name": "Participante 13",
    "email": "participante41@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1W3Y"
   },
@@ -666,7 +666,7 @@
    "eventId": "ev-3",
    "name": "Participante 14",
    "email": "participante42@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-1WV3"
   },
@@ -676,7 +676,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1XM8"
   },
@@ -686,7 +686,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1YDD"
   },
@@ -696,7 +696,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1Z4I"
   },
@@ -706,7 +706,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-1ZVN"
   },
@@ -716,7 +716,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-20MS"
   },
@@ -726,7 +726,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-21DX"
   },
@@ -736,7 +736,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-2252"
   },
@@ -746,7 +746,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-22W7"
   },
@@ -756,7 +756,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-23NC"
   },
@@ -765,7 +765,7 @@
    "eventId": "ev-4",
    "name": "Participante 10",
    "email": "participante52@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-24EH"
   },
@@ -774,7 +774,7 @@
    "eventId": "ev-4",
    "name": "Participante 11",
    "email": "participante53@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-255M"
   },
@@ -783,7 +783,7 @@
    "eventId": "ev-4",
    "name": "Participante 12",
    "email": "participante54@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-25WR"
   },
@@ -792,7 +792,7 @@
    "eventId": "ev-4",
    "name": "Participante 13",
    "email": "participante55@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-26NW"
   },
@@ -801,7 +801,7 @@
    "eventId": "ev-4",
    "name": "Participante 14",
    "email": "participante56@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-27F1"
   },
@@ -811,7 +811,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2866"
   },
@@ -821,7 +821,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-28XB"
   },
@@ -831,7 +831,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-29OG"
   },
@@ -841,7 +841,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2AFL"
   },
@@ -851,7 +851,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2B6Q"
   },
@@ -861,7 +861,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2BXV"
   },
@@ -871,7 +871,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-2CP0"
   },
@@ -881,7 +881,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2DG5"
   },
@@ -891,7 +891,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2E7A"
   },
@@ -900,7 +900,7 @@
    "eventId": "ev-5",
    "name": "Participante 10",
    "email": "participante66@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2EYF"
   },
@@ -909,7 +909,7 @@
    "eventId": "ev-5",
    "name": "Participante 11",
    "email": "participante67@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2FPK"
   },
@@ -918,7 +918,7 @@
    "eventId": "ev-5",
    "name": "Participante 12",
    "email": "participante68@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2GGP"
   },
@@ -927,7 +927,7 @@
    "eventId": "ev-5",
    "name": "Participante 13",
    "email": "participante69@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2H7U"
   },
@@ -936,7 +936,7 @@
    "eventId": "ev-5",
    "name": "Participante 14",
    "email": "participante70@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-2HYZ"
   },
@@ -946,7 +946,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2IQ4"
   },
@@ -956,7 +956,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2JH9"
   },
@@ -966,7 +966,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2K8E"
   },
@@ -976,7 +976,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2KZJ"
   },
@@ -986,7 +986,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2LQO"
   },
@@ -996,7 +996,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2MHT"
   },
@@ -1006,7 +1006,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-2N8Y"
   },
@@ -1016,7 +1016,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2O03"
   },
@@ -1026,7 +1026,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2OR8"
   },
@@ -1035,7 +1035,7 @@
    "eventId": "ev-6",
    "name": "Participante 10",
    "email": "participante80@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2PID"
   },
@@ -1044,7 +1044,7 @@
    "eventId": "ev-6",
    "name": "Participante 11",
    "email": "participante81@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2Q9I"
   },
@@ -1053,7 +1053,7 @@
    "eventId": "ev-6",
    "name": "Participante 12",
    "email": "participante82@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2R0N"
   },
@@ -1062,7 +1062,7 @@
    "eventId": "ev-6",
    "name": "Participante 13",
    "email": "participante83@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2RRS"
   },
@@ -1071,7 +1071,7 @@
    "eventId": "ev-6",
    "name": "Participante 14",
    "email": "participante84@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-2SIX"
   },
@@ -1081,7 +1081,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2TA2"
   },
@@ -1091,7 +1091,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2U17"
   },
@@ -1101,7 +1101,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2USC"
   },
@@ -1111,7 +1111,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2VJH"
   },
@@ -1121,7 +1121,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2WAM"
   },
@@ -1131,7 +1131,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2X1R"
   },
@@ -1141,7 +1141,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-2XSW"
   },
@@ -1151,7 +1151,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2YK1"
   },
@@ -1161,7 +1161,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-2ZB6"
   },
@@ -1170,7 +1170,7 @@
    "eventId": "ev-7",
    "name": "Participante 10",
    "email": "participante94@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-302B"
   },
@@ -1179,7 +1179,7 @@
    "eventId": "ev-7",
    "name": "Participante 11",
    "email": "participante95@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-30TG"
   },
@@ -1188,7 +1188,7 @@
    "eventId": "ev-7",
    "name": "Participante 12",
    "email": "participante96@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-31KL"
   },
@@ -1197,7 +1197,7 @@
    "eventId": "ev-7",
    "name": "Participante 13",
    "email": "participante97@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-32BQ"
   },
@@ -1206,7 +1206,7 @@
    "eventId": "ev-7",
    "name": "Participante 14",
    "email": "participante98@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-332V"
   },
@@ -1216,7 +1216,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-33U0"
@@ -1227,7 +1227,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-34L5"
@@ -1238,7 +1238,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-35CA"
@@ -1249,7 +1249,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-363F"
@@ -1260,7 +1260,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-36UK"
@@ -1271,7 +1271,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-37LP"
@@ -1282,7 +1282,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "attended": true,
    "code": "HZ-38CU"
@@ -1293,7 +1293,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-393Z"
@@ -1304,7 +1304,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-39V4"
@@ -1314,7 +1314,7 @@
    "eventId": "ev-8",
    "name": "Participante 10",
    "email": "participante108@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3AM9"
@@ -1324,7 +1324,7 @@
    "eventId": "ev-8",
    "name": "Participante 11",
    "email": "participante109@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3BDE"
@@ -1334,7 +1334,7 @@
    "eventId": "ev-8",
    "name": "Participante 12",
    "email": "participante110@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3C4J"
@@ -1344,7 +1344,7 @@
    "eventId": "ev-8",
    "name": "Participante 13",
    "email": "participante111@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-3CVO"
@@ -1354,7 +1354,7 @@
    "eventId": "ev-8",
    "name": "Participante 14",
    "email": "participante112@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "attended": true,
    "code": "HZ-3DMT"
@@ -1365,7 +1365,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3EDY"
   },
@@ -1375,7 +1375,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3F53"
   },
@@ -1385,7 +1385,7 @@
    "userId": "u7",
    "name": "Juliana Costa",
    "email": "juliana.costa@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3FW8"
   },
@@ -1395,7 +1395,7 @@
    "userId": "u12",
    "name": "Rodrigo Teixeira",
    "email": "rodrigo.t@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3GND"
   },
@@ -1405,7 +1405,7 @@
    "userId": "u5",
    "name": "Marcony Cunha",
    "email": "leitor@singularii.ciencia",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3HEI"
   },
@@ -1415,7 +1415,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3I5N"
   },
@@ -1425,7 +1425,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-3IWS"
   },
@@ -1435,7 +1435,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3JNX"
   },
@@ -1445,7 +1445,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3KF2"
   },
@@ -1454,7 +1454,7 @@
    "eventId": "ev-9",
    "name": "Participante 10",
    "email": "participante122@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3L67"
   },
@@ -1463,7 +1463,7 @@
    "eventId": "ev-9",
    "name": "Participante 11",
    "email": "participante123@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3LXC"
   },
@@ -1472,7 +1472,7 @@
    "eventId": "ev-9",
    "name": "Participante 12",
    "email": "participante124@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3MOH"
   },
@@ -1481,7 +1481,7 @@
    "eventId": "ev-9",
    "name": "Participante 13",
    "email": "participante125@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "code": "HZ-3NFM"
   },
@@ -1490,7 +1490,7 @@
    "eventId": "ev-9",
    "name": "Participante 14",
    "email": "participante126@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "code": "HZ-3O6R"
   },
@@ -1500,7 +1500,7 @@
    "userId": "u10",
    "name": "Gustavo Pereira",
    "email": "gustavo.p@example.com",
-   "createdAt": "2026-11-19T12:00:00.000Z",
+   "createdAt": "2026-11-25T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-3OXW"
@@ -1511,7 +1511,7 @@
    "userId": "u15",
    "name": "Valentina Araújo",
    "email": "valentina.a@example.com",
-   "createdAt": "2026-11-20T12:00:00.000Z",
+   "createdAt": "2026-11-26T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3PP1"
@@ -1522,7 +1522,7 @@
    "userId": "u8",
    "name": "Marcos Vinícius Lima",
    "email": "marcos.lima@example.com",
-   "createdAt": "2026-11-21T12:00:00.000Z",
+   "createdAt": "2026-11-27T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3QG6"
@@ -1533,7 +1533,7 @@
    "userId": "u13",
    "name": "Sofia Barbosa",
    "email": "sofia.barbosa@example.com",
-   "createdAt": "2026-11-22T12:00:00.000Z",
+   "createdAt": "2026-11-28T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3R7B"
@@ -1544,7 +1544,7 @@
    "userId": "u6",
    "name": "Pedro Henrique Alves",
    "email": "pedro.alves@example.com",
-   "createdAt": "2026-11-23T12:00:00.000Z",
+   "createdAt": "2026-11-29T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-3RYG"
@@ -1555,7 +1555,7 @@
    "userId": "u11",
    "name": "Isabela Moura",
    "email": "isabela.moura@example.com",
-   "createdAt": "2026-11-24T12:00:00.000Z",
+   "createdAt": "2026-11-30T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3SPL"
@@ -1566,7 +1566,7 @@
    "userId": "u16",
    "name": "Eduardo Campos",
    "email": "eduardo.campos@example.com",
-   "createdAt": "2026-11-25T12:00:00.000Z",
+   "createdAt": "2026-12-01T12:00:00.000Z",
    "status": "interested",
    "attended": true,
    "code": "HZ-3TGQ"
@@ -1577,7 +1577,7 @@
    "userId": "u9",
    "name": "Fernanda Rocha",
    "email": "fernanda.rocha@example.com",
-   "createdAt": "2026-11-26T12:00:00.000Z",
+   "createdAt": "2026-12-02T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3U7V"
@@ -1588,7 +1588,7 @@
    "userId": "u14",
    "name": "Thiago Mendes",
    "email": "thiago.mendes@example.com",
-   "createdAt": "2026-11-27T12:00:00.000Z",
+   "createdAt": "2026-12-03T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-3UZ0"
@@ -1598,7 +1598,7 @@
    "eventId": "ev-10",
    "name": "Participante 10",
    "email": "participante136@example.com",
-   "createdAt": "2026-11-28T12:00:00.000Z",
+   "createdAt": "2026-12-04T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3VQ5"
@@ -1608,7 +1608,7 @@
    "eventId": "ev-10",
    "name": "Participante 11",
    "email": "participante137@example.com",
-   "createdAt": "2026-11-29T12:00:00.000Z",
+   "createdAt": "2026-12-05T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3WHA"
@@ -1618,7 +1618,7 @@
    "eventId": "ev-10",
    "name": "Participante 12",
    "email": "participante138@example.com",
-   "createdAt": "2026-11-30T12:00:00.000Z",
+   "createdAt": "2026-12-06T12:00:00.000Z",
    "status": "confirmed",
    "attended": true,
    "code": "HZ-3X8F"
@@ -1628,7 +1628,7 @@
    "eventId": "ev-10",
    "name": "Participante 13",
    "email": "participante139@example.com",
-   "createdAt": "2026-12-01T12:00:00.000Z",
+   "createdAt": "2026-12-07T12:00:00.000Z",
    "status": "confirmed",
    "attended": false,
    "code": "HZ-3XZK"
@@ -1638,7 +1638,7 @@
    "eventId": "ev-10",
    "name": "Participante 14",
    "email": "participante140@example.com",
-   "createdAt": "2026-12-02T12:00:00.000Z",
+   "createdAt": "2026-12-08T12:00:00.000Z",
    "status": "interested",
    "attended": true,
    "code": "HZ-3YQP"
@@ -1924,7 +1924,7 @@
    "description": "Departamento de Física e Programa de Pós-Graduação em Física da Universidade Federal do Ceará.",
    "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23003f7d%22%20letter-spacing%3D%222%22%3EUFC%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3EF%C3%8DSICA%20%C2%B7%20P%C3%93S-GRADUA%C3%87%C3%83O%3C%2Ftext%3E%3C%2Fsvg%3E",
    "url": "https://fisica.ufc.br/pos",
-   "createdAt": "2026-08-11T12:00:00.000Z"
+   "createdAt": "2026-08-17T12:00:00.000Z"
   },
   {
    "id": "sup-cnpq",
@@ -1932,7 +1932,7 @@
    "description": "Conselho Nacional de Desenvolvimento Científico e Tecnológico.",
    "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2296%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%230a5aa8%22%20letter-spacing%3D%222%22%3ECNPq%3C%2Ftext%3E%3C%2Fsvg%3E",
    "url": "https://www.gov.br/cnpq",
-   "createdAt": "2026-08-13T12:00:00.000Z"
+   "createdAt": "2026-08-19T12:00:00.000Z"
   },
   {
    "id": "sup-funcap",
@@ -1940,7 +1940,7 @@
    "description": "Fundação Cearense de Apoio ao Desenvolvimento Científico e Tecnológico.",
    "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2296%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23c8102e%22%20letter-spacing%3D%222%22%3EFUNCAP%3C%2Ftext%3E%3C%2Fsvg%3E",
    "url": "https://www.funcap.ce.gov.br",
-   "createdAt": "2026-08-15T12:00:00.000Z"
+   "createdAt": "2026-08-21T12:00:00.000Z"
   },
   {
    "id": "sup-govce",
@@ -1948,7 +1948,7 @@
    "description": "Secretarias da Cultura, da Educação e da Ciência, Tecnologia e Educação Superior.",
    "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23111111%22%20letter-spacing%3D%222%22%3ECEAR%C3%81%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3EGOVERNO%20DO%20ESTADO%3C%2Ftext%3E%3C%2Fsvg%3E",
    "url": "https://www.ceara.gov.br",
-   "createdAt": "2026-08-17T12:00:00.000Z"
+   "createdAt": "2026-08-23T12:00:00.000Z"
   },
   {
    "id": "sup-sbf",
@@ -1956,7 +1956,7 @@
    "description": "Sociedade Brasileira de Física.",
    "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%239e1b1b%22%20letter-spacing%3D%222%22%3ESBF%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3ESOCIEDADE%20BRASILEIRA%20DE%20F%C3%8DSICA%3C%2Ftext%3E%3C%2Fsvg%3E",
    "url": "https://www.sbfisica.org.br",
-   "createdAt": "2026-08-19T12:00:00.000Z"
+   "createdAt": "2026-08-25T12:00:00.000Z"
   },
   {
    "id": "sup-tja",
@@ -1964,7 +1964,7 @@
    "description": "Equipamento cultural da Secretaria da Cultura do Ceará, em Fortaleza.",
    "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23222222%22%20letter-spacing%3D%222%22%3ETJA%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3ETHEATRO%20JOS%C3%89%20DE%20ALENCAR%3C%2Ftext%3E%3C%2Fsvg%3E",
    "url": "https://www.secult.ce.gov.br",
-   "createdAt": "2026-08-21T12:00:00.000Z"
+   "createdAt": "2026-08-27T12:00:00.000Z"
   },
   {
    "id": "sup-idm",
@@ -1972,7 +1972,7 @@
    "description": "Organização social que gere equipamentos culturais do Governo do Ceará.",
    "logo": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20160%22%3E%3Crect%20width%3D%22320%22%20height%3D%22160%22%20fill%3D%22%23ffffff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2282%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2256%22%20fill%3D%22%23111111%22%20letter-spacing%3D%222%22%3EIDM%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22118%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20Helvetica%2C%20sans-serif%22%20font-size%3D%2215%22%20fill%3D%22%23333%22%20letter-spacing%3D%221%22%3EINSTITUTO%20DRAG%C3%83O%20DO%20MAR%3C%2Ftext%3E%3C%2Fsvg%3E",
    "url": "https://www.dragaodomar.org.br",
-   "createdAt": "2026-08-23T12:00:00.000Z"
+   "createdAt": "2026-08-29T12:00:00.000Z"
   }
  ],
  "authors": [
@@ -2070,8 +2070,8 @@
     "algoritmo de Shor"
    ],
    "authorId": "a3",
-   "publishedAt": "2026-12-06T12:00:00.000Z",
-   "updatedAt": "2026-12-07T12:00:00.000Z",
+   "publishedAt": "2026-12-12T12:00:00.000Z",
+   "updatedAt": "2026-12-13T12:00:00.000Z",
    "readingTime": 13,
    "featured": true,
    "views": 48210,
@@ -2394,8 +2394,8 @@
     "lentes gravitacionais"
    ],
    "authorId": "a2",
-   "publishedAt": "2026-12-03T12:00:00.000Z",
-   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publishedAt": "2026-12-09T12:00:00.000Z",
+   "updatedAt": "2026-12-09T12:00:00.000Z",
    "readingTime": 10,
    "featured": true,
    "views": 39540,
@@ -2573,8 +2573,8 @@
     "diagrama HR"
    ],
    "authorId": "a1",
-   "publishedAt": "2026-11-29T12:00:00.000Z",
-   "updatedAt": "2026-11-30T12:00:00.000Z",
+   "publishedAt": "2026-12-05T12:00:00.000Z",
+   "updatedAt": "2026-12-06T12:00:00.000Z",
    "readingTime": 14,
    "featured": true,
    "views": 52880,
@@ -2752,8 +2752,8 @@
     "Friedmann"
    ],
    "authorId": "a2",
-   "publishedAt": "2026-11-25T12:00:00.000Z",
-   "updatedAt": "2026-11-27T12:00:00.000Z",
+   "publishedAt": "2026-12-01T12:00:00.000Z",
+   "updatedAt": "2026-12-03T12:00:00.000Z",
    "readingTime": 11,
    "featured": true,
    "views": 31270,
@@ -2905,8 +2905,8 @@
     "holografia"
    ],
    "authorId": "a3",
-   "publishedAt": "2026-11-20T12:00:00.000Z",
-   "updatedAt": "2026-11-21T12:00:00.000Z",
+   "publishedAt": "2026-11-26T12:00:00.000Z",
+   "updatedAt": "2026-11-27T12:00:00.000Z",
    "readingTime": 15,
    "featured": true,
    "views": 27650,
@@ -3096,8 +3096,8 @@
     "computação quântica"
    ],
    "authorId": "a3",
-   "publishedAt": "2026-11-15T12:00:00.000Z",
-   "updatedAt": "2026-11-15T12:00:00.000Z",
+   "publishedAt": "2026-11-21T12:00:00.000Z",
+   "updatedAt": "2026-11-21T12:00:00.000Z",
    "readingTime": 9,
    "featured": false,
    "views": 22140,
@@ -3205,8 +3205,8 @@
     "interferometria"
    ],
    "authorId": "a1",
-   "publishedAt": "2026-11-08T12:00:00.000Z",
-   "updatedAt": "2026-11-09T12:00:00.000Z",
+   "publishedAt": "2026-11-14T12:00:00.000Z",
+   "updatedAt": "2026-11-15T12:00:00.000Z",
    "readingTime": 8,
    "featured": false,
    "views": 18430,
@@ -3313,8 +3313,8 @@
     "Modelo Padrão"
    ],
    "authorId": "a6",
-   "publishedAt": "2026-11-01T12:00:00.000Z",
-   "updatedAt": "2026-11-03T12:00:00.000Z",
+   "publishedAt": "2026-11-07T12:00:00.000Z",
+   "updatedAt": "2026-11-09T12:00:00.000Z",
    "readingTime": 10,
    "featured": false,
    "views": 15980,
@@ -3432,8 +3432,8 @@
     "Mercúrio"
    ],
    "authorId": "a5",
-   "publishedAt": "2026-10-26T12:00:00.000Z",
-   "updatedAt": "2026-10-26T12:00:00.000Z",
+   "publishedAt": "2026-11-01T12:00:00.000Z",
+   "updatedAt": "2026-11-01T12:00:00.000Z",
    "readingTime": 7,
    "featured": false,
    "views": 21320,
@@ -3557,8 +3557,8 @@
     "galáxias primordiais"
    ],
    "authorId": "a5",
-   "publishedAt": "2026-10-18T12:00:00.000Z",
-   "updatedAt": "2026-10-20T12:00:00.000Z",
+   "publishedAt": "2026-10-24T12:00:00.000Z",
+   "updatedAt": "2026-10-26T12:00:00.000Z",
    "readingTime": 9,
    "featured": false,
    "views": 34410,
@@ -3643,8 +3643,8 @@
     "oscilação"
    ],
    "authorId": "a6",
-   "publishedAt": "2026-12-08T12:00:00.000Z",
-   "updatedAt": "2026-12-09T12:00:00.000Z",
+   "publishedAt": "2026-12-14T12:00:00.000Z",
+   "updatedAt": "2026-12-15T12:00:00.000Z",
    "readingTime": 6,
    "featured": false,
    "views": 0,
@@ -3690,13 +3690,13 @@
     "bioassinaturas"
    ],
    "authorId": "a4",
-   "publishedAt": "2026-12-13T12:00:00.000Z",
-   "updatedAt": "2026-12-09T12:00:00.000Z",
+   "publishedAt": "2026-12-19T12:00:00.000Z",
+   "updatedAt": "2026-12-15T12:00:00.000Z",
    "readingTime": 8,
    "featured": false,
    "views": 0,
    "status": "scheduled",
-   "scheduledFor": "2026-12-13T12:00:00.000Z",
+   "scheduledFor": "2026-12-19T12:00:00.000Z",
    "content": [
     {
      "id": "b138",
@@ -3723,7 +3723,7 @@
     "cosmologia"
    ],
    "authorId": "a4",
-   "publishedAt": "2026-12-09T11:00:00.000Z",
+   "publishedAt": "2026-12-15T11:00:00.000Z",
    "readingTime": 4,
    "highlight": true,
    "views": 12840,
@@ -3789,7 +3789,7 @@
     "fisica-classica"
    ],
    "authorId": "a5",
-   "publishedAt": "2026-12-08T17:00:00.000Z",
+   "publishedAt": "2026-12-14T17:00:00.000Z",
    "readingTime": 5,
    "highlight": true,
    "views": 9870,
@@ -3856,7 +3856,7 @@
     "astrofisica"
    ],
    "authorId": "a1",
-   "publishedAt": "2026-12-07T13:00:00.000Z",
+   "publishedAt": "2026-12-13T13:00:00.000Z",
    "readingTime": 3,
    "highlight": false,
    "views": 7420,
@@ -3922,7 +3922,7 @@
     "buracos-negros"
    ],
    "authorId": "a1",
-   "publishedAt": "2026-12-06T12:00:00.000Z",
+   "publishedAt": "2026-12-12T12:00:00.000Z",
    "readingTime": 4,
    "highlight": true,
    "views": 15210,
@@ -3988,7 +3988,7 @@
     "mecanica-quantica"
    ],
    "authorId": "a3",
-   "publishedAt": "2026-12-05T19:00:00.000Z",
+   "publishedAt": "2026-12-11T19:00:00.000Z",
    "readingTime": 5,
    "highlight": false,
    "views": 6630,
@@ -4054,7 +4054,7 @@
     "astrofisica"
    ],
    "authorId": "a4",
-   "publishedAt": "2026-12-04T10:00:00.000Z",
+   "publishedAt": "2026-12-10T10:00:00.000Z",
    "readingTime": 3,
    "highlight": false,
    "views": 11040,
@@ -4120,7 +4120,7 @@
     "fisica-classica"
    ],
    "authorId": "a5",
-   "publishedAt": "2026-12-02T14:00:00.000Z",
+   "publishedAt": "2026-12-08T14:00:00.000Z",
    "readingTime": 4,
    "highlight": false,
    "views": 5480,
@@ -4187,7 +4187,7 @@
     "cosmologia"
    ],
    "authorId": "a2",
-   "publishedAt": "2026-12-01T16:00:00.000Z",
+   "publishedAt": "2026-12-07T16:00:00.000Z",
    "readingTime": 6,
    "highlight": true,
    "views": 13980,
@@ -4264,7 +4264,7 @@
     "astrofisica"
    ],
    "authorId": "a6",
-   "publishedAt": "2026-11-29T12:00:00.000Z",
+   "publishedAt": "2026-12-05T12:00:00.000Z",
    "readingTime": 4,
    "highlight": false,
    "views": 3920,
@@ -4330,7 +4330,7 @@
     "astronomia-observacional"
    ],
    "authorId": "a4",
-   "publishedAt": "2026-11-27T18:00:00.000Z",
+   "publishedAt": "2026-12-03T18:00:00.000Z",
    "readingTime": 5,
    "highlight": false,
    "views": 8770,
@@ -4396,7 +4396,7 @@
     "astronomia-observacional"
    ],
    "authorId": "a5",
-   "publishedAt": "2026-11-24T13:00:00.000Z",
+   "publishedAt": "2026-11-30T13:00:00.000Z",
    "readingTime": 4,
    "highlight": false,
    "views": 4310,
@@ -4463,7 +4463,7 @@
     "buracos-negros"
    ],
    "authorId": "a1",
-   "publishedAt": "2026-11-21T15:00:00.000Z",
+   "publishedAt": "2026-11-27T15:00:00.000Z",
    "readingTime": 4,
    "highlight": false,
    "views": 5120,
@@ -4529,7 +4529,7 @@
     "astronomia-observacional"
    ],
    "authorId": "a2",
-   "publishedAt": "2026-11-17T12:00:00.000Z",
+   "publishedAt": "2026-11-23T12:00:00.000Z",
    "readingTime": 3,
    "highlight": false,
    "views": 6890,
@@ -4595,7 +4595,7 @@
     "fisica-de-particulas"
    ],
    "authorId": "a6",
-   "publishedAt": "2026-11-12T17:00:00.000Z",
+   "publishedAt": "2026-11-18T17:00:00.000Z",
    "readingTime": 5,
    "highlight": false,
    "views": 3410,
@@ -4661,7 +4661,7 @@
     "astronomia-observacional"
    ],
    "authorId": "a4",
-   "publishedAt": "2026-12-11T11:00:00.000Z",
+   "publishedAt": "2026-12-17T11:00:00.000Z",
    "readingTime": 3,
    "highlight": false,
    "views": 0,
@@ -4671,7 +4671,7 @@
     "url": "https://mars.nasa.gov/"
    },
    "id": "news-15",
-   "scheduledFor": "2026-12-11T11:00:00.000Z",
+   "scheduledFor": "2026-12-17T11:00:00.000Z",
    "body": [
     {
      "id": "b246",
@@ -4729,8 +4729,8 @@
    "cover": "https://images-assets.nasa.gov/image/PIA03883/PIA03883~large.jpg",
    "type": "observacao",
    "modality": "presencial",
-   "startsAt": "2026-12-18T22:30:00.000Z",
-   "endsAt": "2026-12-19T02:00:00.000Z",
+   "startsAt": "2026-12-24T22:30:00.000Z",
+   "endsAt": "2026-12-25T02:00:00.000Z",
    "location": {
     "venue": "Parque do Observatório",
     "address": "Av. das Estrelas, 1200",
@@ -4743,7 +4743,7 @@
    },
    "capacity": 120,
    "registeredCount": 84,
-   "registrationDeadline": "2026-12-18T02:59:00.000Z",
+   "registrationDeadline": "2026-12-24T02:59:00.000Z",
    "speakers": [
     {
      "id": "sp6",
@@ -4858,8 +4858,8 @@
    "cover": "https://images-assets.nasa.gov/image/PIA22085/PIA22085~large.jpg",
    "type": "palestra",
    "modality": "hibrido",
-   "startsAt": "2026-12-14T22:00:00.000Z",
-   "endsAt": "2026-12-14T23:30:00.000Z",
+   "startsAt": "2026-12-20T22:00:00.000Z",
+   "endsAt": "2026-12-20T23:30:00.000Z",
    "location": {
     "venue": "Auditório do Planetário",
     "address": "Rua Galileu, 300",
@@ -4873,7 +4873,7 @@
    },
    "capacity": 250,
    "registeredCount": 231,
-   "registrationDeadline": "2026-12-14T20:00:00.000Z",
+   "registrationDeadline": "2026-12-20T20:00:00.000Z",
    "speakers": [
     {
      "id": "sp1",
@@ -4968,8 +4968,8 @@
    "cover": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~large.jpg",
    "type": "congresso",
    "modality": "presencial",
-   "startsAt": "2027-01-26T12:00:00.000Z",
-   "endsAt": "2027-01-28T21:00:00.000Z",
+   "startsAt": "2027-02-01T12:00:00.000Z",
+   "endsAt": "2027-02-03T21:00:00.000Z",
    "location": {
     "venue": "Centro de Convenções",
     "address": "Av. Atlântica, 4000",
@@ -4982,7 +4982,7 @@
    },
    "capacity": 600,
    "registeredCount": 342,
-   "registrationDeadline": "2027-01-19T02:59:00.000Z",
+   "registrationDeadline": "2027-01-25T02:59:00.000Z",
    "speakers": [
     {
      "id": "sp2",
@@ -5068,8 +5068,8 @@
    "cover": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~large.jpg",
    "type": "workshop",
    "modality": "presencial",
-   "startsAt": "2026-12-25T21:00:00.000Z",
-   "endsAt": "2026-12-26T01:00:00.000Z",
+   "startsAt": "2026-12-31T21:00:00.000Z",
+   "endsAt": "2027-01-01T01:00:00.000Z",
    "location": {
     "venue": "Fazenda Céu Escuro",
     "address": "Estrada Municipal, km 12",
@@ -5082,7 +5082,7 @@
    },
    "capacity": 30,
    "registeredCount": 30,
-   "registrationDeadline": "2026-12-24T02:59:00.000Z",
+   "registrationDeadline": "2026-12-30T02:59:00.000Z",
    "speakers": [
     {
      "id": "sp6",
@@ -5138,8 +5138,8 @@
    "cover": "https://images-assets.nasa.gov/image/SLS_MAF_20260401_ArtemisIILaunch_08/SLS_MAF_20260401_ArtemisIILaunch_08~large.jpg",
    "type": "live",
    "modality": "online",
-   "startsAt": "2026-12-11T23:00:00.000Z",
-   "endsAt": "2026-12-12T00:15:00.000Z",
+   "startsAt": "2026-12-17T23:00:00.000Z",
+   "endsAt": "2026-12-18T00:15:00.000Z",
    "streamUrl": "https://www.youtube.com/@singularii",
    "organizer": {
     "name": "SingularII",
@@ -5212,8 +5212,8 @@
    "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002174/GSFC_20171208_Archive_e002174~large.jpg",
    "type": "seminario",
    "modality": "online",
-   "startsAt": "2026-12-21T17:00:00.000Z",
-   "endsAt": "2026-12-21T19:00:00.000Z",
+   "startsAt": "2026-12-27T17:00:00.000Z",
+   "endsAt": "2026-12-27T19:00:00.000Z",
    "streamUrl": "https://meet.example.org/gravitacao",
    "organizer": {
     "name": "Sociedade Astronômica Brasileira",
@@ -5222,7 +5222,7 @@
    },
    "capacity": 300,
    "registeredCount": 117,
-   "registrationDeadline": "2026-12-10T15:00:00.000Z",
+   "registrationDeadline": "2026-12-16T15:00:00.000Z",
    "statusOverride": "closed",
    "speakers": [
     {
@@ -5278,8 +5278,8 @@
    "cover": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg",
    "type": "encontro",
    "modality": "hibrido",
-   "startsAt": "2027-01-01T13:00:00.000Z",
-   "endsAt": "2027-01-01T19:00:00.000Z",
+   "startsAt": "2027-01-07T13:00:00.000Z",
+   "endsAt": "2027-01-07T19:00:00.000Z",
    "location": {
     "venue": "Observatório Universitário",
     "address": "Campus Central",
@@ -5378,8 +5378,8 @@
    "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001774/GSFC_20171208_Archive_e001774~medium.jpg",
    "type": "palestra",
    "modality": "online",
-   "startsAt": "2026-11-27T22:00:00.000Z",
-   "endsAt": "2026-11-27T23:30:00.000Z",
+   "startsAt": "2026-12-03T22:00:00.000Z",
+   "endsAt": "2026-12-03T23:30:00.000Z",
    "streamUrl": "https://www.youtube.com/@singularii",
    "organizer": {
     "name": "SingularII",
@@ -5438,8 +5438,8 @@
    "cover": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~large.jpg",
    "type": "observacao",
    "modality": "presencial",
-   "startsAt": "2026-12-29T01:00:00.000Z",
-   "endsAt": "2026-12-29T06:00:00.000Z",
+   "startsAt": "2027-01-04T01:00:00.000Z",
+   "endsAt": "2027-01-04T06:00:00.000Z",
    "location": {
     "venue": "Mirante da Serra",
     "address": "Rodovia SP-50, km 180",
@@ -5452,7 +5452,7 @@
    },
    "capacity": 60,
    "registeredCount": 41,
-   "registrationDeadline": "2026-12-27T21:00:00.000Z",
+   "registrationDeadline": "2027-01-02T21:00:00.000Z",
    "speakers": [
     {
      "id": "sp6",
@@ -5505,8 +5505,8 @@
    "cover": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001208/GSFC_20171208_Archive_e001208~large.jpg",
    "type": "workshop",
    "modality": "online",
-   "startsAt": "2026-11-09T12:00:00.000Z",
-   "endsAt": "2026-11-09T20:00:00.000Z",
+   "startsAt": "2026-11-15T12:00:00.000Z",
+   "endsAt": "2026-11-15T20:00:00.000Z",
    "streamUrl": "https://meet.example.org/python-astro",
    "organizer": {
     "name": "SingularII",
@@ -5579,7 +5579,7 @@
    "id": "media-1",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~medium.jpg",
-   "createdAt": "2026-12-08T12:00:00.000Z"
+   "createdAt": "2026-12-14T12:00:00.000Z"
   },
   {
    "title": "Pilares da Criação em alta definição",
@@ -5594,7 +5594,7 @@
    "id": "media-2",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000842/GSFC_20171208_Archive_e000842~medium.jpg",
-   "createdAt": "2026-12-06T12:00:00.000Z"
+   "createdAt": "2026-12-12T12:00:00.000Z"
   },
   {
    "title": "Galáxia de Andrômeda",
@@ -5610,7 +5610,7 @@
    "id": "media-3",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA04921/PIA04921~medium.jpg",
-   "createdAt": "2026-12-04T12:00:00.000Z"
+   "createdAt": "2026-12-10T12:00:00.000Z"
   },
   {
    "title": "Primeiras imagens coloridas do Webb",
@@ -5625,7 +5625,7 @@
    "id": "media-4",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~medium.jpg",
-   "createdAt": "2026-12-02T12:00:00.000Z"
+   "createdAt": "2026-12-08T12:00:00.000Z"
   },
   {
    "title": "Simulação: buracos negros supermassivos em espiral",
@@ -5642,7 +5642,7 @@
     "relatividade-geral"
    ],
    "id": "media-5",
-   "createdAt": "2026-11-30T12:00:00.000Z"
+   "createdAt": "2026-12-06T12:00:00.000Z"
   },
   {
    "title": "Polo sul de Júpiter",
@@ -5657,7 +5657,7 @@
    "id": "media-6",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA21771/PIA21771~medium.jpg",
-   "createdAt": "2026-11-28T12:00:00.000Z"
+   "createdAt": "2026-12-04T12:00:00.000Z"
   },
   {
    "title": "Nebulosa do Caranguejo",
@@ -5672,7 +5672,7 @@
    "id": "media-7",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA03606/PIA03606~medium.jpg",
-   "createdAt": "2026-11-26T12:00:00.000Z"
+   "createdAt": "2026-12-02T12:00:00.000Z"
   },
   {
    "title": "Aurora vista da Estação Espacial",
@@ -5687,7 +5687,7 @@
    "id": "media-8",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/iss048e056981/iss048e056981~medium.jpg",
-   "createdAt": "2026-11-24T12:00:00.000Z"
+   "createdAt": "2026-11-30T12:00:00.000Z"
   },
   {
    "title": "Supernova com casca em expansão",
@@ -5703,7 +5703,7 @@
     "astrofisica"
    ],
    "id": "media-9",
-   "createdAt": "2026-11-22T12:00:00.000Z"
+   "createdAt": "2026-11-28T12:00:00.000Z"
   },
   {
    "title": "Aglomerado Abell 1689",
@@ -5719,7 +5719,7 @@
    "id": "media-10",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002174/GSFC_20171208_Archive_e002174~medium.jpg",
-   "createdAt": "2026-11-20T12:00:00.000Z"
+   "createdAt": "2026-11-26T12:00:00.000Z"
   },
   {
    "title": "Lançamento da Artemis II",
@@ -5734,7 +5734,7 @@
    "id": "media-11",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/SLS_MAF_20260401_ArtemisIILaunch_08/SLS_MAF_20260401_ArtemisIILaunch_08~medium.jpg",
-   "createdAt": "2026-11-18T12:00:00.000Z"
+   "createdAt": "2026-11-24T12:00:00.000Z"
   },
   {
    "title": "A história da luz estelar",
@@ -5750,7 +5750,7 @@
     "cosmologia"
    ],
    "id": "media-12",
-   "createdAt": "2026-11-16T12:00:00.000Z"
+   "createdAt": "2026-11-22T12:00:00.000Z"
   },
   {
    "title": "Remanescente de supernova W49B",
@@ -5766,7 +5766,7 @@
    "id": "media-13",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002134/GSFC_20171208_Archive_e002134~medium.jpg",
-   "createdAt": "2026-11-14T12:00:00.000Z"
+   "createdAt": "2026-11-20T12:00:00.000Z"
   },
   {
    "title": "Órion em infravermelho",
@@ -5781,7 +5781,7 @@
    "id": "media-14",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA25434/PIA25434~medium.jpg",
-   "createdAt": "2026-11-12T12:00:00.000Z"
+   "createdAt": "2026-11-18T12:00:00.000Z"
   },
   {
    "title": "Via Láctea desembaraçada",
@@ -5796,7 +5796,7 @@
    "id": "media-15",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~medium.jpg",
-   "createdAt": "2026-11-10T12:00:00.000Z"
+   "createdAt": "2026-11-16T12:00:00.000Z"
   },
   {
    "title": "TESS encontra seus primeiros planetas",
@@ -5812,7 +5812,7 @@
     "astronomia-observacional"
    ],
    "id": "media-16",
-   "createdAt": "2026-11-08T12:00:00.000Z"
+   "createdAt": "2026-11-14T12:00:00.000Z"
   },
   {
    "title": "Cassini em órbita de Saturno",
@@ -5827,7 +5827,7 @@
    "id": "media-17",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA03883/PIA03883~medium.jpg",
-   "createdAt": "2026-11-06T12:00:00.000Z"
+   "createdAt": "2026-11-12T12:00:00.000Z"
   },
   {
    "title": "Matéria escura revelada",
@@ -5842,7 +5842,7 @@
    "id": "media-18",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA26703/PIA26703~medium.jpg",
-   "createdAt": "2026-11-04T12:00:00.000Z"
+   "createdAt": "2026-11-10T12:00:00.000Z"
   },
   {
    "title": "Exoplaneta em torno de estrela jovem",
@@ -5857,7 +5857,7 @@
    "id": "media-19",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA20690/PIA20690~medium.jpg",
-   "createdAt": "2026-11-02T12:00:00.000Z"
+   "createdAt": "2026-11-08T12:00:00.000Z"
   },
   {
    "title": "Erupção solar observada pelo SDO",
@@ -5872,7 +5872,7 @@
    "id": "media-20",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001208/GSFC_20171208_Archive_e001208~medium.jpg",
-   "createdAt": "2026-10-31T12:00:00.000Z"
+   "createdAt": "2026-11-06T12:00:00.000Z"
   },
   {
    "title": "Aglomerado de Virgem",
@@ -5888,7 +5888,7 @@
    "id": "media-21",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/PIA07906/PIA07906~medium.jpg",
-   "createdAt": "2026-10-29T12:00:00.000Z"
+   "createdAt": "2026-11-04T12:00:00.000Z"
   },
   {
    "title": "A Terra à noite",
@@ -5903,7 +5903,7 @@
    "id": "media-22",
    "kind": "image",
    "thumb": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~medium.jpg",
-   "createdAt": "2026-10-27T12:00:00.000Z"
+   "createdAt": "2026-11-02T12:00:00.000Z"
   }
  ],
  "opportunities": [
@@ -5928,13 +5928,13 @@
    "stipend": "R$ 700/mês (PIBIC/CNPq)",
    "workload": "20 h/semana",
    "vacancies": 2,
-   "deadline": "2026-12-28T02:59:00.000Z",
+   "deadline": "2027-01-03T02:59:00.000Z",
    "externalUrl": null,
    "applicationPrompt": "Conte em que semestre você está, quais disciplinas já cursou e por que se interessa por cosmologia.",
    "status": "open",
    "createdById": "u3",
-   "createdAt": "2026-12-03T12:00:00.000Z",
-   "updatedAt": "2026-12-03T12:00:00.000Z"
+   "createdAt": "2026-12-09T12:00:00.000Z",
+   "updatedAt": "2026-12-09T12:00:00.000Z"
   },
   {
    "id": "opp-estagio-planetario",
@@ -5958,13 +5958,13 @@
    "stipend": "R$ 600/mês + auxílio-transporte",
    "workload": "16 h/semana",
    "vacancies": 3,
-   "deadline": "2026-12-15T02:59:00.000Z",
+   "deadline": "2026-12-21T02:59:00.000Z",
    "externalUrl": null,
    "applicationPrompt": "Você já participou de alguma atividade de divulgação científica? Quais dias da semana tem disponíveis?",
    "status": "open",
    "createdById": "u2",
-   "createdAt": "2026-11-27T12:00:00.000Z",
-   "updatedAt": "2026-11-27T12:00:00.000Z"
+   "createdAt": "2026-12-03T12:00:00.000Z",
+   "updatedAt": "2026-12-03T12:00:00.000Z"
   },
   {
    "id": "opp-bolsa-mestrado-materia-condensada",
@@ -5987,13 +5987,13 @@
    "stipend": "R$ 2.100/mês (CAPES)",
    "workload": "Dedicação exclusiva",
    "vacancies": 1,
-   "deadline": "2027-01-09T02:59:00.000Z",
+   "deadline": "2027-01-15T02:59:00.000Z",
    "externalUrl": "https://fisica.ufc.br/pos",
    "applicationPrompt": "Resuma sua formação, sua experiência com programação e o que gostaria de pesquisar.",
    "status": "open",
    "createdById": "u3",
-   "createdAt": "2026-12-06T12:00:00.000Z",
-   "updatedAt": "2026-12-06T12:00:00.000Z"
+   "createdAt": "2026-12-12T12:00:00.000Z",
+   "updatedAt": "2026-12-12T12:00:00.000Z"
   },
   {
    "id": "opp-projeto-extensao-escolas",
@@ -6018,13 +6018,416 @@
    "stipend": "Voluntário (com certificado) ou bolsa de extensão",
    "workload": "8 h/semana",
    "vacancies": null,
-   "deadline": "2026-12-06T02:00:00.000Z",
+   "deadline": "2026-12-12T02:00:00.000Z",
    "externalUrl": null,
    "applicationPrompt": "",
    "status": "open",
    "createdById": "u2",
-   "createdAt": "2026-10-30T12:00:00.000Z",
-   "updatedAt": "2026-10-30T12:00:00.000Z"
+   "createdAt": "2026-11-05T12:00:00.000Z",
+   "updatedAt": "2026-11-05T12:00:00.000Z"
+  },
+  {
+   "id": "opp-monitoria-fisica-basica",
+   "slug": "monitoria-de-fisica-basica-i",
+   "title": "Monitoria de Física Básica I",
+   "kind": "monitoria",
+   "summary": "Plantões de dúvidas e apoio às listas de exercícios das turmas de primeiro semestre.",
+   "description": "O monitor atende os alunos em plantões semanais, ajuda a corrigir listas e acompanha as aulas de exercícios com o professor responsável.\n\nRequisitos: ter sido aprovado em Física Básica I com média igual ou superior a 7,0 e ter disponibilidade nas tardes de terça e quinta.",
+   "organization": "Departamento de Física — UFC",
+   "levels": [
+    "graduacao"
+   ],
+   "tags": [
+    "ensino de física",
+    "monitoria",
+    "mecânica"
+   ],
+   "modality": "presencial",
+   "location": "Campus do Pici, Fortaleza",
+   "stipend": "R$ 700/mês",
+   "workload": "12 h/semana",
+   "vacancies": 4,
+   "deadline": "2026-12-28T02:59:00.000Z",
+   "externalUrl": null,
+   "applicationPrompt": "Informe sua nota em Física Básica I, seu semestre e os horários livres.",
+   "status": "open",
+   "createdById": "u3",
+   "createdAt": "2026-12-13T12:00:00.000Z",
+   "updatedAt": "2026-12-13T12:00:00.000Z"
+  },
+  {
+   "id": "opp-ic-astrofisica-estelar",
+   "slug": "iniciacao-cientifica-em-astrofisica-estelar",
+   "title": "Iniciação científica em astrofísica estelar",
+   "kind": "iniciacao_cientifica",
+   "summary": "Modelos de evolução estelar e comparação com dados de aglomerados abertos do Gaia.",
+   "description": "O bolsista vai rodar modelos de evolução estelar, construir diagramas cor–magnitude de aglomerados abertos com dados do satélite Gaia e estimar idades por ajuste de isócronas.\n\nDesejável: ter cursado Física Moderna e ter noções de Python. Formação em Python e Astropy é oferecida no curso “Python para dados astronômicos”, na página Cursos.",
+   "organization": "Grupo de Astrofísica — Departamento de Física (UFC)",
+   "levels": [
+    "graduacao"
+   ],
+   "tags": [
+    "astrofísica",
+    "evolução estelar",
+    "Gaia",
+    "python"
+   ],
+   "modality": "hibrido",
+   "location": "Campus do Pici, Fortaleza",
+   "stipend": "R$ 700/mês (PIBIC/CNPq)",
+   "workload": "20 h/semana",
+   "vacancies": 1,
+   "deadline": "2027-01-10T02:59:00.000Z",
+   "externalUrl": null,
+   "applicationPrompt": "Conte suas disciplinas cursadas, sua experiência com programação e o que o atrai na astrofísica estelar.",
+   "status": "open",
+   "createdById": "u2",
+   "createdAt": "2026-12-14T12:00:00.000Z",
+   "updatedAt": "2026-12-14T12:00:00.000Z"
+  },
+  {
+   "id": "opp-bolsa-doutorado-optica-quantica",
+   "slug": "bolsa-de-doutorado-em-optica-quantica",
+   "title": "Bolsa de doutorado em óptica quântica",
+   "kind": "bolsa",
+   "summary": "Experimentos com fótons emaranhados e fontes de luz não clássica no laboratório de óptica.",
+   "description": "Bolsa para doutorado no Programa de Pós-Graduação em Física. O projeto envolve montagem óptica, detecção de fótons únicos e análise estatística de correlações quânticas.\n\nRequisitos: mestrado em Física ou áreas afins; experiência em laboratório de óptica é um diferencial.",
+   "organization": "Laboratório de Óptica Quântica — UFC",
+   "levels": [
+    "doutorado"
+   ],
+   "tags": [
+    "óptica quântica",
+    "física experimental",
+    "emaranhamento"
+   ],
+   "modality": "presencial",
+   "location": "Campus do Pici, Fortaleza",
+   "stipend": "R$ 3.100/mês (CAPES)",
+   "workload": "Dedicação exclusiva",
+   "vacancies": 1,
+   "deadline": "2027-01-25T02:59:00.000Z",
+   "externalUrl": "https://fisica.ufc.br/pos",
+   "applicationPrompt": "Resuma sua dissertação de mestrado e sua experiência experimental.",
+   "status": "open",
+   "createdById": "u3",
+   "createdAt": "2026-12-10T12:00:00.000Z",
+   "updatedAt": "2026-12-10T12:00:00.000Z"
+  },
+  {
+   "id": "opp-estagio-laboratorio-ensino",
+   "slug": "estagio-no-laboratorio-de-ensino-de-fisica",
+   "title": "Estágio no laboratório de ensino de física",
+   "kind": "estagio",
+   "summary": "Preparação de experimentos didáticos e apoio às aulas práticas do ensino médio técnico.",
+   "description": "O estagiário prepara e testa montagens de mecânica, óptica e eletricidade, organiza o acervo do laboratório e acompanha as turmas nas aulas práticas.\n\nVaga voltada a estudantes do ensino médio técnico e dos primeiros semestres de licenciatura.",
+   "organization": "Laboratório de Ensino de Física — UFC",
+   "levels": [
+    "ensino_medio",
+    "graduacao"
+   ],
+   "tags": [
+    "ensino de física",
+    "experimentos",
+    "licenciatura"
+   ],
+   "modality": "presencial",
+   "location": "Fortaleza, CE",
+   "stipend": "R$ 500/mês + auxílio-transporte",
+   "workload": "16 h/semana",
+   "vacancies": 2,
+   "deadline": "2026-12-25T02:59:00.000Z",
+   "externalUrl": null,
+   "applicationPrompt": "Que experimento de física você gostaria de montar para uma turma? Quais dias tem disponíveis?",
+   "status": "open",
+   "createdById": "u2",
+   "createdAt": "2026-12-12T12:00:00.000Z",
+   "updatedAt": "2026-12-12T12:00:00.000Z"
+  }
+ ],
+ "courses": [
+  {
+   "id": "course-astronomia-observacional",
+   "slug": "introducao-a-astronomia-observacional",
+   "title": "Introdução à astronomia observacional",
+   "summary": "Do olho nu ao telescópio: como se orientar no céu, medir brilho e cor das estrelas e planejar uma noite de observação.",
+   "description": "Curso introdutório para quem quer começar a observar o céu com método. Não é preciso ter telescópio: as primeiras aulas usam só os olhos e um aplicativo de mapa celeste.\n\nAo final, você faz uma prova com questões de múltipla escolha e uma resposta por extenso, corrigida pela equipe. Com nota mínima de 70, o certificado é emitido automaticamente.",
+   "cover": "https://images-assets.nasa.gov/image/PIA18913/PIA18913~large.jpg",
+   "tags": [
+    "astronomia",
+    "observação",
+    "iniciantes"
+   ],
+   "instructors": [
+    "Equipe SingularII",
+    "Planetário Rubens de Azevedo"
+   ],
+   "workloadHours": 4,
+   "passingScore": 70,
+   "certificateEnabled": true,
+   "status": "published",
+   "lessons": [
+    {
+     "id": "les-ao-1",
+     "title": "A esfera celeste e as coordenadas",
+     "content": "Para localizar qualquer objeto no céu usamos a esfera celeste: uma esfera imaginária, centrada na Terra, onde projetamos as estrelas.\n\nNo sistema horizontal, a posição é dada por altura (ângulo acima do horizonte) e azimute (direção a partir do norte). É intuitivo, mas muda a cada minuto por causa da rotação da Terra.\n\nNo sistema equatorial, usamos ascensão reta e declinação, que são fixas para cada estrela. É o sistema dos catálogos e das montagens equatoriais.\n\nAtividade: abra um mapa celeste para a sua cidade e anote altura e azimute de três estrelas brilhantes às 20h e às 22h. O que mudou?",
+     "videos": [
+      "https://images-assets.nasa.gov/video/GSFC_20181129_FERMI_m13104_Starlight/GSFC_20181129_FERMI_m13104_Starlight~mobile.mp4"
+     ],
+     "minutes": 6
+    },
+    {
+     "id": "les-ao-2",
+     "title": "Magnitudes: medindo o brilho das estrelas",
+     "content": "A escala de magnitudes vem de Hiparco e é invertida: quanto menor o número, mais brilhante o objeto. Uma diferença de 5 magnitudes corresponde a um fator 100 no fluxo de luz.\n\nA magnitude aparente depende da distância; a magnitude absoluta é o brilho que a estrela teria a 10 parsecs. A diferença entre as duas (módulo de distância) permite estimar distâncias.\n\nEm um céu urbano típico enxergamos até magnitude 3 ou 4; em um céu escuro, até 6,5.",
+     "videos": [],
+     "minutes": 5
+    },
+    {
+     "id": "les-ao-3",
+     "title": "Cor e temperatura: o diagrama HR",
+     "content": "A cor de uma estrela revela a temperatura da sua superfície: estrelas azuladas passam de 10 000 K, o Sol tem cerca de 5 800 K e as avermelhadas ficam abaixo de 3 500 K.\n\nO diagrama de Hertzsprung–Russell relaciona luminosidade e temperatura. A maioria das estrelas fica na sequência principal, queimando hidrogênio no núcleo. Gigantes vermelhas e anãs brancas ocupam outras regiões e contam a história da evolução estelar.",
+     "videos": [
+      "https://images-assets.nasa.gov/video/GSFC_20100126_Nova_m10547_SuperNova/GSFC_20100126_Nova_m10547_SuperNova~mobile.mp4"
+     ],
+     "minutes": 7
+    },
+    {
+     "id": "les-ao-4",
+     "title": "Planejando uma noite de observação",
+     "content": "Antes de sair: confira a fase da Lua (Lua cheia apaga objetos fracos), a previsão de nuvens e o horário em que os alvos estão mais altos.\n\nNo local: dê 20 minutos para os olhos se adaptarem ao escuro e use lanterna com luz vermelha. Comece pelos objetos brilhantes (planetas, aglomerados abertos) e anote tudo: data, hora, instrumento e o que viu.\n\nUm bom caderno de observação vale mais do que um telescópio caro.",
+     "videos": [],
+     "minutes": 5
+    }
+   ],
+   "exam": [
+    {
+     "id": "q-ao-1",
+     "kind": "choice",
+     "prompt": "Qual par de coordenadas permanece fixo para uma estrela ao longo da noite?",
+     "options": [
+      "Altura e azimute",
+      "Ascensão reta e declinação",
+      "Altura e declinação",
+      "Azimute e ascensão reta"
+     ],
+     "correct": 1,
+     "points": 2
+    },
+    {
+     "id": "q-ao-2",
+     "kind": "choice",
+     "prompt": "Uma estrela de magnitude 1 em relação a uma de magnitude 6 é…",
+     "options": [
+      "5 vezes mais fraca",
+      "5 vezes mais brilhante",
+      "100 vezes mais brilhante",
+      "100 vezes mais fraca"
+     ],
+     "correct": 2,
+     "points": 2
+    },
+    {
+     "id": "q-ao-3",
+     "kind": "choice",
+     "prompt": "Uma estrela azulada, em comparação com o Sol, é…",
+     "options": [
+      "Mais fria",
+      "Mais quente",
+      "Da mesma temperatura",
+      "Necessariamente mais próxima"
+     ],
+     "correct": 1,
+     "points": 2
+    },
+    {
+     "id": "q-ao-4",
+     "kind": "choice",
+     "prompt": "Qual destas condições mais atrapalha a observação de galáxias e nebulosas?",
+     "options": [
+      "Lua nova",
+      "Lua cheia",
+      "Céu sem nuvens",
+      "Adaptação ao escuro"
+     ],
+     "correct": 1,
+     "points": 2
+    },
+    {
+     "id": "q-ao-5",
+     "kind": "text",
+     "prompt": "Descreva como você planejaria uma noite de observação na sua cidade: que alvos escolheria, em que horário e que cuidados tomaria.",
+     "guidance": "Espera-se: checar fase da Lua e nuvens; escolher alvos altos no céu no horário; adaptação ao escuro e luz vermelha; anotações.",
+     "points": 2
+    }
+   ],
+   "createdById": "u3",
+   "createdAt": "2026-11-25T12:00:00.000Z",
+   "updatedAt": "2026-11-25T12:00:00.000Z"
+  },
+  {
+   "id": "course-relatividade",
+   "slug": "relatividade-sem-misterio",
+   "title": "Relatividade sem mistério",
+   "summary": "As ideias centrais da relatividade restrita e geral com pouca matemática: tempo, espaço, gravidade e buracos negros.",
+   "description": "Um passeio conceitual pela física de Einstein. Cada aula traz um texto curto e um vídeo de simulação da NASA.\n\nA prova é toda de múltipla escolha e corrigida na hora: com 60% de acertos você é aprovado e recebe o certificado.",
+   "cover": "https://images-assets.nasa.gov/image/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o~large.jpg",
+   "tags": [
+    "relatividade",
+    "buracos negros",
+    "física moderna"
+   ],
+   "instructors": [
+    "Departamento de Física — UFC"
+   ],
+   "workloadHours": 3,
+   "passingScore": 60,
+   "certificateEnabled": true,
+   "status": "published",
+   "lessons": [
+    {
+     "id": "les-rel-1",
+     "title": "A velocidade da luz é a mesma para todos",
+     "content": "O ponto de partida da relatividade restrita é experimental: a luz no vácuo tem a mesma velocidade, cerca de 300 000 km/s, para qualquer observador, esteja ele parado ou em movimento.\n\nPara que isso seja verdade, tempo e espaço precisam se ajustar. Relógios em movimento andam mais devagar (dilatação do tempo) e réguas em movimento ficam mais curtas na direção do movimento (contração do espaço).",
+     "videos": [],
+     "minutes": 5
+    },
+    {
+     "id": "les-rel-2",
+     "title": "Gravidade é geometria",
+     "content": "Na relatividade geral, massa e energia curvam o espaço-tempo, e os corpos seguem as trajetórias \"mais retas\" possíveis nessa geometria curva. O que chamamos de força da gravidade é o efeito dessa curvatura.\n\nPrevisões confirmadas: o desvio da luz por estrelas e galáxias (lentes gravitacionais), o atraso dos relógios perto de massas (essencial para o GPS) e as ondas gravitacionais.",
+     "videos": [
+      "https://images-assets.nasa.gov/video/GSFC_20181129_FERMI_m13104_Starlight/GSFC_20181129_FERMI_m13104_Starlight~mobile.mp4"
+     ],
+     "minutes": 6
+    },
+    {
+     "id": "les-rel-3",
+     "title": "Buracos negros",
+     "content": "Quando muita massa se concentra em uma região pequena, a curvatura fica tão grande que nem a luz escapa: forma-se um horizonte de eventos.\n\nO que vemos de um buraco negro é sua sombra, cercada pelo anel de fótons e pelo disco de acreção, cuja luz é desviada e intensificada de um lado pelo movimento do gás (efeito Doppler relativístico).",
+     "videos": [
+      "https://images-assets.nasa.gov/video/GSFC_20181002_SMBH_m13043_Simulation/GSFC_20181002_SMBH_m13043_Simulation~mobile.mp4"
+     ],
+     "minutes": 6
+    }
+   ],
+   "exam": [
+    {
+     "id": "q-rel-1",
+     "kind": "choice",
+     "prompt": "Segundo a relatividade restrita, a velocidade da luz no vácuo…",
+     "options": [
+      "Depende da velocidade da fonte",
+      "É a mesma para todos os observadores",
+      "Aumenta perto de massas",
+      "É infinita"
+     ],
+     "correct": 1,
+     "points": 1
+    },
+    {
+     "id": "q-rel-2",
+     "kind": "choice",
+     "prompt": "Um relógio em movimento rápido em relação a você…",
+     "options": [
+      "Adianta",
+      "Atrasa (anda mais devagar)",
+      "Não muda",
+      "Para completamente"
+     ],
+     "correct": 1,
+     "points": 1
+    },
+    {
+     "id": "q-rel-3",
+     "kind": "choice",
+     "prompt": "Na relatividade geral, a gravidade é descrita como…",
+     "options": [
+      "Uma força instantânea à distância",
+      "A curvatura do espaço-tempo",
+      "Um efeito magnético",
+      "Uma ilusão de ótica"
+     ],
+     "correct": 1,
+     "points": 1
+    },
+    {
+     "id": "q-rel-4",
+     "kind": "choice",
+     "prompt": "Qual tecnologia do dia a dia precisa de correções relativísticas?",
+     "options": [
+      "Forno de micro-ondas",
+      "GPS",
+      "Lâmpada LED",
+      "Bússola"
+     ],
+     "correct": 1,
+     "points": 1
+    },
+    {
+     "id": "q-rel-5",
+     "kind": "choice",
+     "prompt": "O horizonte de eventos de um buraco negro é…",
+     "options": [
+      "A superfície sólida do buraco negro",
+      "O limite de onde nem a luz escapa",
+      "O disco de gás ao redor",
+      "O jato de partículas"
+     ],
+     "correct": 1,
+     "points": 1
+    }
+   ],
+   "createdById": "u2",
+   "createdAt": "2026-12-06T12:00:00.000Z",
+   "updatedAt": "2026-12-06T12:00:00.000Z"
+  },
+  {
+   "id": "course-python-astro",
+   "slug": "python-para-dados-astronomicos",
+   "title": "Python para dados astronômicos",
+   "summary": "Primeiros passos com NumPy, Matplotlib e Astropy para ler catálogos, fazer gráficos e converter unidades.",
+   "description": "Curso prático e curto para estudantes de graduação que vão trabalhar com dados em iniciação científica. Cada aula traz o código para você reproduzir no seu computador ou no Google Colab.\n\nEste curso não tem prova: ao concluir todas as aulas, o certificado é emitido automaticamente.",
+   "cover": "https://images-assets.nasa.gov/image/NHQ202207120012/NHQ202207120012~large.jpg",
+   "tags": [
+    "python",
+    "análise de dados",
+    "astropy"
+   ],
+   "instructors": [
+    "Grupo de Cosmologia — UFC"
+   ],
+   "workloadHours": null,
+   "passingScore": 70,
+   "certificateEnabled": true,
+   "status": "published",
+   "lessons": [
+    {
+     "id": "les-py-1",
+     "title": "Arrays com NumPy",
+     "content": "NumPy guarda números em arrays e faz contas com todos de uma vez, sem laços.\n\nimport numpy as np\nmag = np.array([4.2, 5.1, 3.8, 6.0])\nfluxo = 10 ** (-0.4 * mag)\nprint(fluxo / fluxo.max())\n\nExercício: calcule a razão de fluxo entre a estrela mais brilhante e a mais fraca da lista.",
+     "videos": [],
+     "minutes": 8
+    },
+    {
+     "id": "les-py-2",
+     "title": "Gráficos com Matplotlib",
+     "content": "Um diagrama cor–magnitude é só um gráfico de dispersão com o eixo y invertido:\n\nimport matplotlib.pyplot as plt\nplt.scatter(cor, mag, s=4)\nplt.gca().invert_yaxis()\nplt.xlabel(\"B − V\"); plt.ylabel(\"V\")\nplt.show()\n\nSempre rotule os eixos com grandezas e unidades.",
+     "videos": [],
+     "minutes": 8
+    },
+    {
+     "id": "les-py-3",
+     "title": "Unidades e coordenadas com Astropy",
+     "content": "O Astropy carrega unidades junto com os números e evita erros de conversão:\n\nfrom astropy import units as u\nfrom astropy.coordinates import SkyCoord\nd = (4.24 * u.lyr).to(u.pc)\nc = SkyCoord(ra=10.68 * u.deg, dec=41.27 * u.deg)\nprint(d, c.galactic)\n\nExercício: converta a distância de Andrômeda (2,5 milhões de anos-luz) para quiloparsecs.",
+     "videos": [],
+     "minutes": 8
+    }
+   ],
+   "exam": [],
+   "createdById": "u3",
+   "createdAt": "2026-12-11T12:00:00.000Z",
+   "updatedAt": "2026-12-11T12:00:00.000Z"
   }
  ]
 }

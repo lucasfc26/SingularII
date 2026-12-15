@@ -101,7 +101,7 @@ export default function Downloads() {
         </div>
 
         {showVisual && (
-          <div className="no-scrollbar -mx-1 mb-10 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Categorias">
             <Chip active={!category} onClick={() => setCategory('')}>Todas</Chip>
             {mediaCategories.filter((c) => c.id !== 'documentos' && catCounts[c.id]).map((c) => (
               <Chip key={c.id} active={category === c.id} onClick={() => setCategory(category === c.id ? '' : c.id)}>

@@ -31,6 +31,7 @@ export type Permission =
   | 'comments:moderate'
   | 'ticker:manage'
   | 'opportunities:manage'
+  | 'courses:manage'
   | 'newsletter:send';
 
 export interface FeatureDef {
@@ -57,6 +58,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'page:news', kind: 'page', label: 'Notícias', group: 'Páginas', path: '/admin/noticias', icon: 'news', roles: STAFF },
   { key: 'page:events', kind: 'page', label: 'Eventos', group: 'Páginas', path: '/admin/eventos', icon: 'events', roles: EDITORS },
   { key: 'page:opportunities', kind: 'page', label: 'Vagas', group: 'Páginas', path: '/admin/vagas', icon: 'opportunities', roles: EDITORS },
+  { key: 'page:courses', kind: 'page', label: 'Cursos', group: 'Páginas', path: '/admin/cursos', icon: 'courses', roles: STAFF },
   { key: 'page:downloads', kind: 'page', label: 'Downloads', group: 'Páginas', path: '/admin/downloads', icon: 'downloads', roles: STAFF },
   { key: 'page:supporters', kind: 'page', label: 'Apoiadores', group: 'Páginas', path: '/admin/apoiadores', icon: 'supporters', roles: EDITORS },
   { key: 'page:comments', kind: 'page', label: 'Comentários', group: 'Páginas', path: '/admin/comentarios', icon: 'comments', roles: EDITORS },
@@ -81,6 +83,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'events:delete', kind: 'action', label: 'Excluir eventos', group: 'Eventos', roles: ADMINS },
   { key: 'certificates:manage', kind: 'action', label: 'Liberar e emitir certificados', group: 'Eventos', roles: EDITORS },
   { key: 'opportunities:manage', kind: 'action', label: 'Publicar vagas e avaliar inscrições', group: 'Vagas', roles: EDITORS },
+  { key: 'courses:manage', kind: 'action', label: 'Criar cursos, aulas e provas e corrigir provas', group: 'Cursos', roles: STAFF },
   { key: 'media:upload', kind: 'action', label: 'Enviar arquivos e mídia', group: 'Downloads', roles: STAFF },
   { key: 'media:delete', kind: 'action', label: 'Excluir arquivos e mídia', group: 'Downloads', roles: EDITORS },
   { key: 'users:view', kind: 'action', label: 'Ver usuários', group: 'Pessoas', roles: EDITORS },

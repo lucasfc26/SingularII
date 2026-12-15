@@ -13,6 +13,7 @@ const kindTone: Record<SearchHit['kind'], string> = {
   notícia: 'text-secondary',
   evento: 'text-warning',
   vaga: 'text-accent',
+  curso: 'text-primary',
   mídia: 'text-success',
 };
 

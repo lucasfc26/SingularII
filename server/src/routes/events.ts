@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { Event, Registration } from '@prisma/client';
+import type { CourseCertificate, Event, Registration } from '@prisma/client';
 import { prisma } from '../db.js';
 import { ah, forbidden, HttpError, notFound } from '../lib/errors.js';
 import { requireAuth, requirePerm, type AuthUser } from '../lib/auth.js';
@@ -182,6 +182,25 @@ registrationsRouter.patch('/:id', ah(async (req, res) => {
 /* ------------------------------------------------ /certificates */
 export const certificatesRouter = Router();
 
+/** A course certificate in the same shape as an event certificate (the pages show both). */
+const courseCertificateShape = (c: CourseCertificate) => ({
+  id: c.id,
+  kind: 'course',
+  verificationCode: c.verificationCode,
+  eventId: c.courseId,
+  registrationId: c.enrollmentId,
+  userId: c.userId,
+  participantName: c.participantName,
+  participantEmail: c.participantEmail,
+  eventTitle: c.courseTitle,
+  speakers: c.instructors,
+  hours: c.hours,
+  eventStartsAt: c.startedAt,
+  eventEndsAt: c.completedAt,
+  issuedAt: c.issuedAt,
+  issuedBy: 'course',
+});
+
 /** Participant claims with the event code (typed or via QR). */
 certificatesRouter.post('/claim', ah(async (req, res) => {
   const user = requireAuth(req);
@@ -210,14 +229,22 @@ certificatesRouter.post('/issue', ah(async (req, res) => {
 
 certificatesRouter.get('/mine', ah(async (req, res) => {
   const user = requireAuth(req);
-  const rows = await prisma.certificate.findMany({ where: { OR: [{ userId: user.id }, { participantEmail: user.email }] }, orderBy: { issuedAt: 'desc' } });
-  res.json(rows.map(clean));
+  const mine = { OR: [{ userId: user.id }, { participantEmail: user.email }] };
+  const [events, courses] = await Promise.all([
+    prisma.certificate.findMany({ where: mine, orderBy: { issuedAt: 'desc' } }),
+    prisma.courseCertificate.findMany({ where: mine, orderBy: { issuedAt: 'desc' } }),
+  ]);
+  const rows = [...events.map((c) => ({ ...c, kind: 'event' })), ...courses.map(courseCertificateShape)];
+  res.json(rows.sort((a, b) => +b.issuedAt - +a.issuedAt).map((r) => clean(r as Record<string, unknown>)));
 }));
 
 /** Public verification by verification code or id. */
 certificatesRouter.get('/verify/:code', ah(async (req, res) => {
   const code = req.params.code!;
-  const cert = await prisma.certificate.findFirst({ where: { OR: [{ id: code }, { verificationCode: { equals: code.toUpperCase(), mode: 'insensitive' } }] } });
+  const where = { OR: [{ id: code }, { verificationCode: { equals: code.toUpperCase(), mode: 'insensitive' as const } }] };
+  const ev = await prisma.certificate.findFirst({ where });
+  const course = ev ? null : await prisma.courseCertificate.findFirst({ where });
+  const cert = ev ? { ...ev, kind: 'event' } : course ? courseCertificateShape(course) : null;
   if (!cert) throw notFound('Certificado não encontrado.');
   // public answer: what is printed on the certificate, never the participant's e-mail or ids
   const { participantEmail: _e, userId: _u, registrationId: _r, ...printed } = cert;

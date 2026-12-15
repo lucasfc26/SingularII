@@ -11,6 +11,10 @@
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: #05060a;
+  /* brand wordmark (SingularLogo): brushed silver on the dark sky */
+  --logo-hi: #ffffff;
+  --logo-mid: #e7ebf4;
+  --logo-lo: #97a1b5;
   --bg-2: #0b1020;
   --surface: #111827;
   --surface-2: #161f33;
@@ -37,6 +41,10 @@
 [data-theme='light'] {
   color-scheme: light;
   --bg: #f5f7fc;
+  /* brand wordmark: graphite on the light page */
+  --logo-hi: #3a4560;
+  --logo-mid: #1c2338;
+  --logo-lo: #0b1020;
   --bg-2: #e9eef8;
   --surface: #ffffff;
   --surface-2: #f8faff;
@@ -557,4 +565,66 @@ html.theme-fade *::after {
 .comment-flash {
   background: color-mix(in oklab, var(--color-primary, #6c8cff) 14%, transparent);
   box-shadow: 0 0 0 8px color-mix(in oklab, var(--color-primary, #6c8cff) 14%, transparent);
+}
+
+/* ---------- brand (components/brand/SingularLogo.tsx) ---------- */
+.sg-flow {
+  animation: sg-flow linear infinite;
+}
+@keyframes sg-flow {
+  to {
+    stroke-dashoffset: var(--sg-dash);
+  }
+}
+/* loading screen: the light streak opens, the black hole ignites, the letters come out of it */
+.sg-flare {
+  animation: sg-flare 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes sg-flare {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+.sg-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sg-core 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes sg-core {
+  from {
+    transform: scale(0.35);
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.sg-letter {
+  animation: sg-letter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes sg-letter {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-flow,
+  .sg-flare,
+  .sg-core,
+  .sg-letter {
+    animation: none;
+  }
 }

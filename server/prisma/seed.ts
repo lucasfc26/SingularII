@@ -18,6 +18,13 @@ const data = JSON.parse(readFileSync(resolve(here, 'seed-data.json'), 'utf8'));
 const DEMO_PASSWORD = process.env.SEED_PASSWORD ?? 'cosmos123';
 const DATE_KEYS = new Set(['createdAt', 'lastSeenAt', 'publishedAt', 'updatedAt', 'scheduledFor', 'startsAt', 'endsAt', 'registrationOpensAt', 'registrationDeadline', 'deadline']);
 const shift = Date.now() - new Date(data.exportedAt).getTime();
+/**
+ * Demo content version. Each step of `upgrade()` adds demo rows to databases
+ * seeded before it, once (Settings.seedVersion), so rows deleted later stay deleted.
+ */
+const SEED_VERSION = 1;
+/** Vacancies added in version 1 (the first four came with the Vagas page). */
+const OPPORTUNITIES_V1 = ['opp-monitoria-fisica-basica', 'opp-ic-astrofisica-estelar', 'opp-bolsa-doutorado-optica-quantica', 'opp-estagio-laboratorio-ensino'];
 
 type Row = Record<string, unknown>;
 const fieldsOf = (model: Prisma.ModelName) => new Set(Prisma.dmmf.datamodel.models.find((m) => m.name === model)!.fields.filter((f) => f.kind === 'scalar').map((f) => f.name));
@@ -38,7 +45,7 @@ async function wipe(prisma: PrismaClient) {
   await prisma.$transaction([prisma.commentReaction.deleteMany(), prisma.notification.deleteMany(), prisma.tickerItem.deleteMany()]);
   await prisma.comment.deleteMany({ where: { parentId: { not: null } } });
   await prisma.comment.deleteMany();
-  await prisma.$transaction([prisma.roleFeature.deleteMany(), prisma.feature.deleteMany(), prisma.newsletterCampaign.deleteMany(), prisma.dailyView.deleteMany(), prisma.storedFile.deleteMany(), prisma.opportunity.deleteMany()]);
+  await prisma.$transaction([prisma.roleFeature.deleteMany(), prisma.feature.deleteMany(), prisma.newsletterCampaign.deleteMany(), prisma.dailyView.deleteMany(), prisma.storedFile.deleteMany(), prisma.opportunity.deleteMany(), prisma.course.deleteMany()]);
   await prisma.certificate.deleteMany();
   await prisma.registration.deleteMany();
   await prisma.$transaction([
@@ -73,10 +80,11 @@ export async function seed(prisma: PrismaClient, opts: { force?: boolean; quiet?
   await prisma.event.createMany({ data: data.events.map((x: Row) => prep('Event', x)) as never });
   await prisma.media.createMany({ data: data.media.map((x: Row) => prep('Media', x)) as never });
   if (data.opportunities) await prisma.opportunity.createMany({ data: (data.opportunities as Row[]).map((x) => prep('Opportunity', x)) as never });
+  if (data.courses) await prisma.course.createMany({ data: (data.courses as Row[]).map((x) => prep('Course', x)) as never });
   await prisma.registration.createMany({ data: data.registrations.map((x: Row) => ({ ...prep('Registration', x), email: String(x.email).toLowerCase() })) as never });
   await prisma.settings.create({
     data: {
-      id: 'settings', name: 'SingularII', tagline: 'Observatório digital de divulgação científica', defaultTheme: 'dark',
+      id: 'settings', name: 'SingularII', tagline: 'Observatório digital de divulgação científica', defaultTheme: 'dark', seedVersion: SEED_VERSION,
       contactEmail: 'contato@singularii.ciencia', editorialEmail: 'pautas@singularii.ciencia', eventsEmail: 'eventos@singularii.ciencia',
       pressEmail: 'contato@singularii.ciencia', privacyEmail: 'privacidade@singularii.ciencia',
     },
@@ -115,7 +123,19 @@ function authorAccounts() {
  */
 export async function upgrade(prisma: PrismaClient) {
   // accounts created before public profiles existed get their link
-  return ensureProfileIds(prisma);
+  let changes = await ensureProfileIds(prisma);
+  const settings = await prisma.settings.findUnique({ where: { id: 'settings' }, select: { seedVersion: true } });
+  if (settings && settings.seedVersion < 1) {
+    // v1: demo courses (Cursos page) and more vacancies
+    const courses = await prisma.course.createMany({ data: ((data.courses ?? []) as Row[]).map((x) => prep('Course', x)) as never, skipDuplicates: true });
+    const vacancies = await prisma.opportunity.createMany({
+      data: ((data.opportunities ?? []) as Row[]).filter((x) => OPPORTUNITIES_V1.includes(String(x.id))).map((x) => prep('Opportunity', x)) as never,
+      skipDuplicates: true,
+    });
+    changes += courses.count + vacancies.count;
+  }
+  if (settings && settings.seedVersion < SEED_VERSION) await prisma.settings.update({ where: { id: 'settings' }, data: { seedVersion: SEED_VERSION } });
+  return changes;
 }
 
 // CLI: `tsx prisma/seed.ts` (not when imported by the tests)

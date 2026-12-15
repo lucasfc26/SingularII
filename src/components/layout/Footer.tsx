@@ -37,7 +37,7 @@ export function Footer() {
       <div className="shell relative py-16 md:py-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="max-w-sm min-w-0">
-            <Logo />
+            <Logo size="lg" />
             <p className="mt-5 text-sm leading-relaxed text-muted">
               Um observatório digital para quem nunca deixou de perguntar. Artigos, notícias, eventos e imagens sobre física, astrofísica e cosmologia — com rigor e encantamento.
             </p>

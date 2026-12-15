@@ -2,9 +2,10 @@ import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
   Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem, StoredLiveWatch, CommitteePerson, PublicPerson, PersonRef,
-  Opportunity, OpportunityApplication,
+  Opportunity, OpportunityApplication, Course, CourseEnrollment, ExamAttempt,
 } from '@/types';
 import { opportunities as opportunitySeed } from '@/data/opportunities';
+import { courses as courseSeed } from '@/data/courses';
 import { authors as authorSeed } from '@/data/authors';
 import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
 import { assertPasswordRules, normalizeEmail } from './rules';
@@ -62,6 +63,10 @@ export const db = {
   /** Demo mode only — in API mode Vagas go through services/opportunities.ts. */
   opportunities: createCollection<Opportunity>('opportunities', opportunitySeed),
   opportunityApplications: createCollection<OpportunityApplication>('opportunityApplications', []),
+  /** Demo mode only — in API mode Cursos go through services/courses.ts. */
+  courses: createCollection<Course>('courses', courseSeed),
+  courseEnrollments: createCollection<CourseEnrollment>('courseEnrollments', []),
+  courseAttempts: createCollection<ExamAttempt>('courseAttempts', []),
   campaigns: createCollection<NewsletterCampaign>('campaigns', []),
   roleFeatures: createCollection<{ id: Role; features: string[] }>('roleFeatures', []),
   dailyViews: createCollection<{ id: string; day: string; kind: string; targetId: string; count: number }>('dailyViews', []),
@@ -1047,7 +1052,7 @@ export const levelsService = {
 };
 
 /* ---------------- Settings ---------------- */
-const PAGE_SWITCHES = ['articlesEnabled', 'newsEnabled', 'eventsEnabled', 'liveEnabled', 'opportunitiesEnabled'] as const;
+const PAGE_SWITCHES = ['articlesEnabled', 'newsEnabled', 'eventsEnabled', 'liveEnabled', 'opportunitiesEnabled', 'coursesEnabled'] as const;
 
 export const settingsService = {
   get: () => db.settings.get('settings'),
@@ -1063,19 +1068,20 @@ export const settingsService = {
 };
 
 /* ---------------- Global search ---------------- */
-export type SearchHit = { kind: 'artigo' | 'notícia' | 'evento' | 'vaga' | 'mídia' | 'tema'; title: string; subtitle: string; to: string; image?: string };
+export type SearchHit = { kind: 'artigo' | 'notícia' | 'evento' | 'vaga' | 'curso' | 'mídia' | 'tema'; title: string; subtitle: string; to: string; image?: string };
 
 export async function searchAll(q: string): Promise<SearchHit[]> {
   if (!q.trim()) return [];
   const on = await sectionsOn();
   const none = { items: [] as never[] };
-  const [a, n, e, m, topics, o] = await Promise.all([
+  const [a, n, e, m, topics, o, cs] = await Promise.all([
     on('articles') ? articlesService.list({ q, pageSize: 5 }) : none,
     on('news') ? newsService.list({ q, pageSize: 5 }) : none,
     on('events') ? eventsService.list({ q }) : [],
     mediaService.list({ q }),
     topicsService.list(),
     on('opportunities') ? import('./opportunities').then((x) => x.opportunitiesService.list({ q })).catch(() => []) : [],
+    on('courses') ? import('./courses').then((x) => x.coursesService.list({ q })).catch(() => []) : [],
   ]);
   const t = topics.filter((x) => matches(q, x.name, x.tagline, x.description));
   return [
@@ -1084,6 +1090,7 @@ export async function searchAll(q: string): Promise<SearchHit[]> {
     ...n.items.map((x) => ({ kind: 'notícia' as const, title: x.title, subtitle: x.excerpt, to: `/noticias/${x.slug}`, image: x.cover })),
     ...e.slice(0, 4).map((x) => ({ kind: 'evento' as const, title: x.title, subtitle: x.summary, to: `/eventos/${x.slug}`, image: x.cover })),
     ...o.slice(0, 4).map((x) => ({ kind: 'vaga' as const, title: x.title, subtitle: x.summary || x.organization, to: `/vagas/${x.slug}` })),
+    ...cs.slice(0, 4).map((x) => ({ kind: 'curso' as const, title: x.title, subtitle: x.summary, to: `/cursos/${x.slug}`, image: x.cover || undefined })),
     ...m.slice(0, 5).map((x) => ({ kind: 'mídia' as const, title: x.fileName ?? x.title, subtitle: x.sources?.length ? `Em: ${x.sources.map((s) => s.title).join(' · ')}` : x.description, to: `/downloads?item=${encodeURIComponent(x.id)}`, image: x.thumb || undefined })),
   ];
 }

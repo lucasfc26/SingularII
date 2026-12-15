@@ -17,6 +17,8 @@ const Events = lazy(retryImport(() => import('@/pages/Events')));
 const EventDetail = lazy(retryImport(() => import('@/pages/EventDetail')));
 const Opportunities = lazy(retryImport(() => import('@/pages/Opportunities')));
 const OpportunityDetail = lazy(retryImport(() => import('@/pages/OpportunityDetail')));
+const Courses = lazy(retryImport(() => import('@/pages/Courses')));
+const CourseDetail = lazy(retryImport(() => import('@/pages/CourseDetail')));
 const Downloads = lazy(retryImport(() => import('@/pages/Multimedia')));
 const Profile = lazy(retryImport(() => import('@/pages/Profile')));
 const Login = lazy(retryImport(() => import('@/pages/Auth').then((m) => ({ default: m.Login }))));
@@ -52,6 +54,8 @@ const AdminComments = lazy(retryImport(() => import('@/pages/admin/AdminComments
 const AdminNewsletter = lazy(retryImport(() => import('@/pages/admin/AdminNewsletter')));
 const AdminTicker = lazy(retryImport(() => import('@/pages/admin/AdminTicker')));
 const AdminOpportunities = lazy(retryImport(() => import('@/pages/admin/AdminOpportunities')));
+const AdminCourses = lazy(retryImport(() => import('@/pages/admin/AdminCourses')));
+const CourseEditorPage = lazy(retryImport(() => import('@/pages/admin/CourseEditorPage')));
 const Live = lazy(retryImport(() => import('@/pages/Live')));
 const LiveRoom = lazy(retryImport(() => import('@/pages/LiveRoom')));
 const Certificates = lazy(retryImport(() => import('@/pages/Certificates')));
@@ -73,6 +77,8 @@ const router = createBrowserRouter([
       { path: '/eventos/:slug', element: <EventDetail /> },
       { path: '/vagas', element: <Opportunities /> },
       { path: '/vagas/:slug', element: <OpportunityDetail /> },
+      { path: '/cursos', element: <Courses /> },
+      { path: '/cursos/:slug', element: <CourseDetail /> },
       { path: '/downloads', element: <Downloads /> },
       { path: '/multimidia', element: <Navigate to="/downloads" replace /> },
       { path: '/perfil', element: <Profile /> },
@@ -113,6 +119,9 @@ const router = createBrowserRouter([
       { path: 'eventos/novo', element: <EventEditorPage /> },
       { path: 'eventos/:id/editar', element: <EventEditorPage /> },
       { path: 'vagas', element: <AdminOpportunities /> },
+      { path: 'cursos', element: <AdminCourses /> },
+      { path: 'cursos/novo', element: <CourseEditorPage /> },
+      { path: 'cursos/:id/editar', element: <CourseEditorPage /> },
       { path: 'downloads', element: <AdminMedia /> },
       { path: 'multimidia', element: <Navigate to="/admin/downloads" replace /> },
       { path: 'apoiadores', element: <AdminSupporters /> },

@@ -81,7 +81,7 @@ As páginas do painel e as ações ficam nas tabelas `Feature` e `RoleFeature`. 
 | Inscrições em eventos | Desligado: os botões mostram "Inscrições desativadas" e a API recusa novas inscrições |
 | Newsletter | Mostra os formulários e libera o envio de edições em **Painel → Newsletter** |
 | Comentários | Liga os comentários em artigos, notícias e eventos. Cada conteúdo também tem "Permitir comentários"; os dois precisam estar ligados |
-| Páginas do site | **Só o superadministrador** liga e desliga Notícias, Artigos, Eventos, Ao Vivo e Vagas. Desligada, a página some do menu, do rodapé, da página inicial, da busca e das páginas de tema/perfil, e o endereço mostra a página 404. Na API, visitantes recebem 404 (as listas voltam vazias); a equipe continua acessando tudo pelo painel. Nada é apagado |
+| Páginas do site | **Só o superadministrador** liga e desliga Notícias, Artigos, Eventos, Ao Vivo, Vagas e Cursos. Desligada, a página some do menu, do rodapé, da página inicial, da busca e das páginas de tema/perfil, e o endereço mostra a página 404. Na API, visitantes recebem 404 (as listas voltam vazias); a equipe continua acessando tudo pelo painel. Nada é apagado |
 | Modo de manutenção | Visitantes veem só o aviso (com a mensagem configurada) e a API responde 503. A equipe continua usando tudo. Login, recuperação de senha, cancelamento da newsletter e os arquivos enviados continuam acessíveis |
 
 ## Newsletter
@@ -127,6 +127,18 @@ No formulário do evento, **Quem pode assistir** define se a transmissão é pú
 Quem tem conta se inscreve na página da vaga com uma **mensagem para a pessoa responsável** (a vaga pode trazer uma pergunta para orientar o texto). O responsável recebe uma notificação, vê as inscrições em **Painel → Vagas** e muda a situação (recebida, em análise, aprovada, não selecionada); o candidato é notificado e acompanha tudo em "Minhas inscrições". Enquanto a vaga está aberta, o candidato pode cancelar e se inscrever de novo.
 
 Publicam vagas os papéis com `opportunities:manage` (por padrão editora, administrador e superadministrador; ajustável em Equipe e permissões). Editores só alteram e avaliam as próprias vagas; administradores, todas. Rascunhos só aparecem para quem criou e para administradores.
+
+## Cursos
+
+`/cursos` reúne cursos com **aulas** (texto e vídeos do YouTube, Vimeo ou arquivo), cada uma com um **tempo mínimo**, e uma **prova final** opcional. Visitantes veem a ementa; o conteúdo das aulas e as questões só chegam a quem se inscreve (e nunca a alternativa correta nem a orientação de correção).
+
+- **Tempo das aulas**: a página conta o tempo enquanto a aula está aberta e a aba visível, e envia a cada 15 s. O servidor só credita o tempo real decorrido desde a última atualização da inscrição, então várias abas ou requisições forjadas não aceleram o curso. Ao atingir o mínimo, a aula é concluída sozinha.
+- **Prova**: liberada quando todas as aulas estão concluídas. Múltipla escolha é corrigida na hora; respostas por extenso ficam "em correção" e quem criou o curso recebe uma notificação e corrige em **Painel → Cursos → Alunos e provas** (nota por questão e comentário). Reprovado, o aluno pode tentar de novo.
+- **Certificado**: com a nota mínima do curso (ou, sem prova, ao concluir as aulas) o certificado é emitido automaticamente. Aparece em "Meus certificados" junto com os de eventos e é verificável em `/certificados/verificar/<código>`. A carga horária é a configurada no curso ou o tempo mínimo das aulas.
+
+Criam cursos os papéis com `courses:manage` (por padrão toda a equipe: colaborador, editor, administrador e superadministrador). Cada um altera e corrige só os próprios cursos; administradores, todos.
+
+O seed traz três cursos de exemplo. Bancos criados antes recebem os cursos e as novas vagas de exemplo uma única vez, na próxima inicialização (`Settings.seedVersion`): se forem apagados depois, não voltam.
 
 ## Novas versões do site
 
@@ -179,6 +191,7 @@ As visualizações são contadas por dia (uma por pessoa e conteúdo a cada 30 m
 | Faixa “Agora” | `GET /ticker` (público), `GET /ticker/all`, `POST /ticker`, `PATCH /ticker/:id`, `DELETE /ticker/:id`, `PUT /ticker/order`, `PUT /ticker/options` |
 | Ao Vivo | `GET /live`, `GET /live/:idOuSlug` (link da transmissão e certificado conforme a inscrição) |
 | Vagas | `/opportunities` (CRUD; `GET /:idOuSlug`), `POST /opportunities/:id/applications` (inscrição com `message`), `GET /opportunities/:id/applications`, `GET /opportunities/applications/mine`, `PATCH /opportunities/applications/:id` (`status`), `POST /opportunities/applications/:id/withdraw` |
+| Cursos | `/courses` (CRUD; `GET /:idOuSlug` traz `me` com inscrição, tentativas e certificado), `POST /courses/:id/enroll`, `POST /courses/:id/withdraw`, `POST /courses/:id/lessons/:aula/progress` (`seconds`), `POST /courses/:id/exam` (`answers`), `POST /courses/:id/certificate`, `GET /courses/enrollments/mine`, `GET /courses/:id/enrollments`, `PATCH /courses/attempts/:id` (`grades`, `feedback`) |
 | Newsletter | `POST /newsletter`, `POST /newsletter/unsubscribe`, CRUD em `/newsletter/campaigns`, `GET …/:id/preview`, `POST …/:id/test`, `POST …/:id/send`, `/subscribers` |
 | Arquivos | `POST /uploads` (corpo binário, cabeçalho `X-File-Name`), `GET /uploads/:id` (aceita Range), `DELETE /uploads/:id` |
 | Estatísticas | `GET /stats/public`, `GET /stats/dashboard`, `POST /views` |
