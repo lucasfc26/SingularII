@@ -5,7 +5,7 @@ import { INSTITUTION, INSTITUTION_LOGOS } from '@/data/institution';
 import { Logo } from './Logo';
 import { NewsletterForm } from '../home/NewsletterForm';
 import { categories } from '@/data/taxonomy';
-import { NAV } from './Header';
+import { useNav } from './Header';
 import { useSiteSettings } from '@/contexts/SettingsContext';
 import { openConsentPreferences } from '@/utils/consent';
 
@@ -28,6 +28,7 @@ const institutional = [
 
 export function Footer() {
   const { email, settings } = useSiteSettings();
+  const nav = useNav();
   return (
     <footer className="relative z-10 mt-24 overflow-hidden border-t border-line bg-bg">
       <div className="nebula-bg absolute inset-0 opacity-80" aria-hidden />
@@ -65,7 +66,7 @@ export function Footer() {
             </ul>
           </div>
           <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 sm:gap-x-8">
-            <FooterCol title="Navegação" links={NAV.map((n) => ({ to: n.to, label: n.label }))} />
+            <FooterCol title="Navegação" links={nav.map((n) => ({ to: n.to, label: n.label }))} />
             <FooterCol title="Categorias" links={categories.map((c) => ({ to: `/categorias/${c.slug}`, label: c.name }))} />
             <FooterCol title="Institucional" links={institutional} />
             <div className="col-span-2 min-w-0 sm:col-span-1">

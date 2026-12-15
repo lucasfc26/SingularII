@@ -9,7 +9,7 @@ import { PageHero } from '@/components/layout/PageHero';
 import { EVENT_TYPE_LABEL } from '@/components/content/Cards';
 import { SmartImage } from '@/components/ui/Misc';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { EventsLink } from '@/components/content/EventsLink';
 import { EmptyState, ErrorState, GridSkeleton } from '@/components/ui/States';
 import { fadeUp } from '@/animations/variants';
 import { formatDate, formatTime } from '@/utils/format';
@@ -49,7 +49,7 @@ export default function Live() {
                 Acontecendo agora
               </h2>
               {data!.now.length === 0 ? (
-                <EmptyState icon={<Radio className="size-6" />} title="Nenhuma transmissão no ar" description="Quando um evento com transmissão começar, ele aparece aqui. A sala abre 15 minutos antes." action={<Button to="/eventos" variant="secondary">Ver a agenda de eventos</Button>} />
+                <EmptyState icon={<Radio className="size-6" />} title="Nenhuma transmissão no ar" description="Quando um evento com transmissão começar, ele aparece aqui. A sala abre 15 minutos antes." action={<EventsLink variant="secondary">Ver a agenda de eventos</EventsLink>} />
               ) : (
                 <div className="grid gap-6 lg:grid-cols-2">
                   {data!.now.map((e, i) => <LiveCard key={e.id} event={e} now={now} index={i} big />)}

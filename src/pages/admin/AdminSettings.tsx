@@ -16,10 +16,12 @@ import { Skeleton } from '@/components/ui/States';
 import { API_MODE } from '@/services/http';
 import { emailError } from '@/utils/validation';
 import { EmailField } from '@/components/auth/AuthFields';
+import { SECTIONS } from '@/utils/sections';
 
 export default function AdminSettings() {
   useDocumentTitle('Configurações');
-  const { can } = useAuth();
+  const { can, user } = useAuth();
+  const superadmin = user?.role === 'superadmin';
   const confirm = useConfirm();
   const toast = useToast();
   const { setTheme } = useTheme();
@@ -48,7 +50,10 @@ export default function AdminSettings() {
     if (Object.values(errors).some(Boolean)) return toast({ title: 'Revise os e-mails destacados', variant: 'error' });
     setSaving(true);
     try {
-      await settingsService.update(form);
+      // only the superadmin may change the page switches: other admins never send them
+      const payload: Partial<PlatformSettings> = { ...form };
+      if (!superadmin) for (const s of SECTIONS) delete payload[s.setting];
+      await settingsService.update(payload);
       toast({ title: 'Configurações salvas', description: form.maintenanceMode ? 'Modo de manutenção ativo: visitantes veem o aviso.' : undefined });
     } catch (e) {
       toast({ title: 'Não foi possível salvar', description: (e as Error).message, variant: 'error' });
@@ -103,6 +108,28 @@ export default function AdminSettings() {
               {(id) => <Textarea id={id} rows={3} maxLength={500} value={form.maintenanceMessage ?? ''} placeholder="Estamos fazendo melhorias no observatório. Voltamos em breve." onChange={(e) => set('maintenanceMessage', e.target.value)} />}
             </Field>
           )}
+        </section>
+        <section className="panel space-y-5 p-6 xl:col-span-2" aria-labelledby="paginas-do-site">
+          <div>
+            <h2 id="paginas-do-site" className="font-display text-lg font-semibold">Páginas do site</h2>
+            <p className="text-sm text-muted">
+              {superadmin
+                ? 'Desligada, a página some do menu e da página inicial, e o endereço passa a mostrar “página não encontrada” (404). O conteúdo não é apagado e continua no painel.'
+                : 'Apenas o superadministrador habilita ou desabilita estas páginas.'}
+            </p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {SECTIONS.map((s) => (
+              <Switch
+                key={s.key}
+                checked={form[s.setting] !== false}
+                disabled={!superadmin}
+                onChange={(v) => set(s.setting, v)}
+                label={`${s.label} (${s.path})`}
+                description={s.description}
+              />
+            ))}
+          </div>
         </section>
         {!API_MODE && <section className="panel p-6 xl:col-span-2">
           <h2 className="font-display text-lg font-semibold">Dados de demonstração</h2>

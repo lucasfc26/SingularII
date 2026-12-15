@@ -10,6 +10,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isStaff } from '@/utils/permissions';
 import { MaintenancePage } from '@/pages/Maintenance';
 import { CookieConsent } from '@/components/legal/CookieConsent';
+import NotFound from '@/pages/NotFound';
+import { sectionForPath } from '@/utils/sections';
 
 /** Pages visitors can still open during maintenance (the team signs in through them). */
 const OPEN_DURING_MAINTENANCE = ['/login', '/esqueci-senha', '/redefinir-senha', '/verificar-email', '/newsletter/cancelar'];
@@ -21,7 +23,7 @@ export function RouteFallback() {
 export function PublicLayout() {
   const outlet = useOutlet();
   const { pathname } = useLocation();
-  const { settings } = useSiteSettings();
+  const { settings, loading: settingsLoading, sectionOn } = useSiteSettings();
   const { user } = useAuth();
   const staff = isStaff(user?.role);
 
@@ -29,6 +31,10 @@ export function PublicLayout() {
     const t = setTimeout(() => ScrollTrigger.refresh(), 400);
     return () => clearTimeout(t);
   }, [pathname]);
+
+  // pages switched off by the superadmin don't exist (404) — for everyone, the team included
+  const section = sectionForPath(pathname);
+  const page = !section ? outlet : settingsLoading ? <RouteFallback /> : sectionOn(section) ? outlet : <NotFound />;
 
   if (settings.maintenanceMode && !staff && !OPEN_DURING_MAINTENANCE.includes(pathname)) return <MaintenancePage message={settings.maintenanceMessage} />;
 
@@ -50,7 +56,7 @@ export function PublicLayout() {
           transition={{ duration: 0.28, ease: 'easeOut' }}
           className="relative"
         >
-          <Suspense fallback={<RouteFallback />}>{outlet}</Suspense>
+          <Suspense fallback={<RouteFallback />}>{page}</Suspense>
         </motion.main>
       </AnimatePresence>
       <Footer />

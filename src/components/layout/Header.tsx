@@ -11,6 +11,8 @@ import { liveService } from '@/services/community';
 import { Avatar } from '../ui/Misc';
 import { useScrolled, useClickOutside } from '@/hooks/dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSiteSettings } from '@/contexts/SettingsContext';
+import { sectionForPath } from '@/utils/sections';
 import { isStaff, ROLE_LABEL } from '@/utils/permissions';
 import { cn } from '@/utils/cn';
 
@@ -21,14 +23,25 @@ export const NAV = [
   { to: '/noticias', label: 'Notícias' },
   { to: '/eventos', label: 'Eventos' },
   { to: '/ao-vivo', label: 'Ao Vivo' },
+  { to: '/vagas', label: 'Vagas' },
   { to: '/downloads', label: 'Downloads' },
 ];
 
+/** Menu items without the pages the superadmin switched off. */
+export function useNav() {
+  const { sectionOn } = useSiteSettings();
+  return NAV.filter((item) => {
+    const s = sectionForPath(item.to);
+    return !s || sectionOn(s);
+  });
+}
+
 /** Whether some event is on air now (red dot on "Ao Vivo"); checked at most every 2 min. */
 let liveCache: { at: number; value: boolean } | null = null;
-function useOnAir() {
+function useOnAir(enabled: boolean) {
   const [onAir, setOnAir] = useState(liveCache?.value ?? false);
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     const check = () => {
       if (liveCache && Date.now() - liveCache.at < 120_000) return setOnAir(liveCache.value);
@@ -40,8 +53,8 @@ function useOnAir() {
     check();
     const t = window.setInterval(check, 120_000);
     return () => { alive = false; window.clearInterval(t); };
-  }, []);
-  return onAir;
+  }, [enabled]);
+  return enabled && onAir;
 }
 
 function ProfileMenu() {
@@ -103,7 +116,8 @@ function ProfileMenu() {
 
 export function Header() {
   const scrolled = useScrolled(40);
-  const onAir = useOnAir();
+  const nav = useNav();
+  const onAir = useOnAir(nav.some((n) => n.to === '/ao-vivo'));
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const { pathname } = useLocation();
@@ -192,9 +206,9 @@ export function Header() {
           <Logo />
           <nav aria-label="Principal" className="hidden lg:block">
             <ul className={cn('flex items-center transition-all duration-500', scrolled ? 'mx-3 gap-0' : 'mx-6 gap-0.5')}>
-              {NAV.map((item) => (
+              {nav.map((item) => (
                 <li key={item.to}>
-                  <NavLink to={item.to} end={item.end} className={({ isActive }) => cn('relative block rounded-full px-3 py-1.5 text-[13.5px] transition-colors xl:px-3.5', isActive ? 'text-fg' : 'text-muted hover:text-fg')}>
+                  <NavLink to={item.to} end={item.end} className={({ isActive }) => cn('relative block rounded-full px-2.5 py-1.5 text-[13.5px] transition-colors xl:px-3.5', isActive ? 'text-fg' : 'text-muted hover:text-fg')}>
                     {({ isActive }) => (
                       <>
                         {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-fg/[0.08] ring-1 ring-line-strong" transition={{ type: 'spring', stiffness: 480, damping: 36 }} />}
@@ -241,11 +255,11 @@ export function Header() {
               className={cn('glass fixed inset-x-3 z-[89]', scrolled ? 'top-[68px]' : 'top-[92px]', ' origin-top rounded-2xl p-2 shadow-2xl lg:hidden')}
               style={{ background: 'var(--glass-strong)' }}
             >
-              {NAV.map((item, i) => (
+              {nav.map((item, i) => (
                 <motion.div key={item.to} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
                   <NavLink to={item.to} end={item.end} className={({ isActive }) => cn('flex items-center justify-between rounded-xl px-4 py-3.5 font-display text-lg', isActive ? 'bg-fg/[0.07] text-fg' : 'text-fg/80')}>
                     {item.label}
-                    <span className="font-mono text-[10px] text-muted">0{i + 1}</span>
+                    <span className="font-mono text-[10px] text-muted">{String(i + 1).padStart(2, '0')}</span>
                   </NavLink>
                 </motion.div>
               ))}

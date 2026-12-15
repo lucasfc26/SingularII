@@ -81,6 +81,7 @@ As páginas do painel e as ações ficam nas tabelas `Feature` e `RoleFeature`. 
 | Inscrições em eventos | Desligado: os botões mostram "Inscrições desativadas" e a API recusa novas inscrições |
 | Newsletter | Mostra os formulários e libera o envio de edições em **Painel → Newsletter** |
 | Comentários | Liga os comentários em artigos, notícias e eventos. Cada conteúdo também tem "Permitir comentários"; os dois precisam estar ligados |
+| Páginas do site | **Só o superadministrador** liga e desliga Notícias, Artigos, Eventos, Ao Vivo e Vagas. Desligada, a página some do menu, do rodapé, da página inicial, da busca e das páginas de tema/perfil, e o endereço mostra a página 404. Na API, visitantes recebem 404 (as listas voltam vazias); a equipe continua acessando tudo pelo painel. Nada é apagado |
 | Modo de manutenção | Visitantes veem só o aviso (com a mensagem configurada) e a API responde 503. A equipe continua usando tudo. Login, recuperação de senha, cancelamento da newsletter e os arquivos enviados continuam acessíveis |
 
 ## Newsletter
@@ -118,6 +119,14 @@ A faixa que corre na página de Notícias é editada em **Painel → Faixa “Ag
 Controlam a sala (chat e certificado): administradores, editores, quem criou o evento e os palestrantes cujo perfil está ligado à própria conta (`PUT /api/live/:id/controls`).
 
 No formulário do evento, **Quem pode assistir** define se a transmissão é pública ou só para inscritos. Em uma transmissão privada, a API nunca entrega o link para quem não tem inscrição confirmada (nem em `/events`), e o código do certificado só chega a inscritos e à organização.
+
+## Vagas
+
+`/vagas` reúne estágios, bolsas, iniciação científica, monitorias, projetos e outras oportunidades. Cada vaga tem tipo, **nível procurado** (ensino médio, graduação, mestrado, doutorado, pós-doutorado), tags, local, bolsa, carga horária, prazo e link do edital. A lista filtra por nível, tipo e texto, e mostra primeiro as vagas com inscrições abertas.
+
+Quem tem conta se inscreve na página da vaga com uma **mensagem para a pessoa responsável** (a vaga pode trazer uma pergunta para orientar o texto). O responsável recebe uma notificação, vê as inscrições em **Painel → Vagas** e muda a situação (recebida, em análise, aprovada, não selecionada); o candidato é notificado e acompanha tudo em "Minhas inscrições". Enquanto a vaga está aberta, o candidato pode cancelar e se inscrever de novo.
+
+Publicam vagas os papéis com `opportunities:manage` (por padrão editora, administrador e superadministrador; ajustável em Equipe e permissões). Editores só alteram e avaliam as próprias vagas; administradores, todas. Rascunhos só aparecem para quem criou e para administradores.
 
 ## Novas versões do site
 
@@ -169,6 +178,7 @@ As visualizações são contadas por dia (uma por pessoa e conteúdo a cada 30 m
 | Notificações | `GET /notifications`, `POST /notifications/read` (`ids` opcionais), `DELETE /notifications/:id` |
 | Faixa “Agora” | `GET /ticker` (público), `GET /ticker/all`, `POST /ticker`, `PATCH /ticker/:id`, `DELETE /ticker/:id`, `PUT /ticker/order`, `PUT /ticker/options` |
 | Ao Vivo | `GET /live`, `GET /live/:idOuSlug` (link da transmissão e certificado conforme a inscrição) |
+| Vagas | `/opportunities` (CRUD; `GET /:idOuSlug`), `POST /opportunities/:id/applications` (inscrição com `message`), `GET /opportunities/:id/applications`, `GET /opportunities/applications/mine`, `PATCH /opportunities/applications/:id` (`status`), `POST /opportunities/applications/:id/withdraw` |
 | Newsletter | `POST /newsletter`, `POST /newsletter/unsubscribe`, CRUD em `/newsletter/campaigns`, `GET …/:id/preview`, `POST …/:id/test`, `POST …/:id/send`, `/subscribers` |
 | Arquivos | `POST /uploads` (corpo binário, cabeçalho `X-File-Name`), `GET /uploads/:id` (aceita Range), `DELETE /uploads/:id` |
 | Estatísticas | `GET /stats/public`, `GET /stats/dashboard`, `POST /views` |

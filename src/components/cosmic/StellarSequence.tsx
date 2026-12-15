@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import { ArrowRight, Briefcase, CalendarDays } from 'lucide-react';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 import { StellarRenderer } from '@/animations/stellarRenderer';
 import { StellarRendererGL } from '@/animations/stellarGL';
 import { EASE } from '@/animations/variants';
@@ -107,6 +108,7 @@ export function StellarBackdrop({ track }: { track: RefObject<HTMLElement> }) {
 }
 
 export function HomeHero() {
+  const { sectionOn } = useSiteSettings();
   const hero = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
 
@@ -148,9 +150,15 @@ export function HomeHero() {
           <Button to="/explorar" size="lg" variant="glow" iconRight={<ArrowRight className="size-4" />}>
             Explorar conteúdos
           </Button>
-          <Button to="/eventos" size="lg" variant="secondary" icon={<CalendarDays className="size-4" />} className="glass">
-            Próximos eventos
-          </Button>
+          {sectionOn('events') ? (
+            <Button to="/eventos" size="lg" variant="secondary" icon={<CalendarDays className="size-4" />} className="glass">
+              Próximos eventos
+            </Button>
+          ) : sectionOn('opportunities') && (
+            <Button to="/vagas" size="lg" variant="secondary" icon={<Briefcase className="size-4" />} className="glass">
+              Ver vagas abertas
+            </Button>
+          )}
         </motion.div>
 
         <dl className="absolute bottom-8 left-5 hidden gap-6 md:left-8 md:flex">

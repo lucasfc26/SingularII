@@ -13,10 +13,11 @@ import { categories, topics } from '../src/data/taxonomy';
 import { levels } from '../src/data/levels';
 import { supporters } from '../src/data/supporters';
 import { authors } from '../src/data/authors';
+import { opportunities } from '../src/data/opportunities';
 
 const out = {
   exportedAt: new Date().toISOString(),
-  users, registrations, categories, topics, levels, supporters, authors, articles, news, events, media,
+  users, registrations, categories, topics, levels, supporters, authors, articles, news, events, media, opportunities,
 };
 const file = resolve(import.meta.dirname, '../server/prisma/seed-data.json');
 writeFileSync(file, JSON.stringify(out, null, 1));

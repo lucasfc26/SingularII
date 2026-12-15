@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { motion, useInView, animate } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { opportunitiesService } from '@/services/opportunities';
+import { OpportunityCard } from '../content/OpportunityCard';
 import type { EventItem, MediaItem } from '@/types';
 import { articlesService, eventsService, mediaService, newsService } from '@/services';
 import { useQuery } from '@/hooks/useQuery';
@@ -128,6 +130,32 @@ export function EventsSection() {
   );
 }
 
+/** Open vacancies (internships, scholarships, projects…): hidden while there is none. */
+export function OpportunitiesSection() {
+  const { data } = useQuery(() => opportunitiesService.list({ only: 'open' }), [], ['opportunities']);
+  if (!data?.length) return null;
+  return (
+    <section className="relative py-24 md:py-32" aria-labelledby="vagas">
+      <div className="shell">
+        <SectionHeader
+          id="vagas"
+          eyebrow="Oportunidades"
+          title="Faça parte da pesquisa."
+          description="Estágios, bolsas, iniciação científica e projetos abertos para estudantes — inscreva-se direto pelo site."
+          action={<Button to="/vagas" variant="outline" iconRight={<ArrowRight className="size-4" />}>Todas as vagas</Button>}
+        />
+        <motion.div variants={stagger} {...inViewProps} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {data.slice(0, 3).map((o) => (
+            <motion.div key={o.id} variants={fadeUp}>
+              <OpportunityCard item={o} />
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 export function GallerySection() {
   const { data, loading } = useQuery(() => mediaService.list({ kind: 'visual' }), []);
   const items: MediaItem[] = data?.slice(0, 8) ?? [];
@@ -169,13 +197,13 @@ function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
 export function CommunitySection() {
   // real numbers from the database (same source as the admin dashboard)
   const { data } = useQuery(() => statsService.publicStats(), [], ['articles', 'news', 'events', 'media', 'users', 'subscribers', 'registrations']);
-  const { settings } = useSiteSettings();
-  const stats: { label: string; value: number; suffix?: string }[] = [
-    { label: 'Artigos publicados', value: data?.articlesPublished ?? 0 },
-    { label: 'Eventos realizados', value: data?.eventsHeld ?? 0 },
+  const { settings, sectionOn } = useSiteSettings();
+  const stats: { label: string; value: number; suffix?: string; show?: boolean }[] = [
+    { label: 'Artigos publicados', value: data?.articlesPublished ?? 0, show: sectionOn('articles') },
+    { label: 'Eventos realizados', value: data?.eventsHeld ?? 0, show: sectionOn('events') },
     { label: 'Pessoas alcançadas', value: data?.peopleReached ?? 0 },
     { label: 'Conteúdos disponíveis', value: data?.contentsAvailable ?? 0 },
-  ];
+  ].filter((s) => s.show !== false);
   return (
     <section className="relative py-24 md:py-32" aria-labelledby="comunidade">
       <div className="shell">

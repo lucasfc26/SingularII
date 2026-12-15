@@ -2,7 +2,9 @@ import type {
   Article, Category, EventItem, EventStatus, ListParams, MediaItem, NewsItem,
   Paginated, PlatformSettings, Registration, Subscriber, User, Supporter, Attachment, MediaSource, Block,
   Topic, Level, Certificate, Author, Role, StoredComment, NewsletterCampaign, StoredReaction, AppNotification, TickerItem, StoredLiveWatch, CommitteePerson, PublicPerson, PersonRef,
+  Opportunity, OpportunityApplication,
 } from '@/types';
+import { opportunities as opportunitySeed } from '@/data/opportunities';
 import { authors as authorSeed } from '@/data/authors';
 import { hashSecret, numericCode, temporaryPassword, type MailPreview } from './secrets';
 import { assertPasswordRules, normalizeEmail } from './rules';
@@ -20,6 +22,7 @@ import { ApiError, API_MODE, delay, request, tokenStore } from './http';
 import { canManageItem, isAdminRole, session } from './session';
 import { buildCertificate, certificateBlocker, newCertificateCode, newVerificationCode } from '@/utils/certificates';
 import { sortTopics } from '@/utils/topicLayout';
+import { sectionEnabled, type SiteSection } from '@/utils/sections';
 import { uid } from '@/utils/format';
 
 /* ---------------- Collections ---------------- */
@@ -56,6 +59,9 @@ export const db = {
   notifications: createCollection<AppNotification>('notifications', []),
   liveWatches: createCollection<StoredLiveWatch>('liveWatches', []),
   ticker: createCollection<TickerItem>('ticker', []),
+  /** Demo mode only — in API mode Vagas go through services/opportunities.ts. */
+  opportunities: createCollection<Opportunity>('opportunities', opportunitySeed),
+  opportunityApplications: createCollection<OpportunityApplication>('opportunityApplications', []),
   campaigns: createCollection<NewsletterCampaign>('campaigns', []),
   roleFeatures: createCollection<{ id: Role; features: string[] }>('roleFeatures', []),
   dailyViews: createCollection<{ id: string; day: string; kind: string; targetId: string; count: number }>('dailyViews', []),
@@ -72,6 +78,16 @@ export const db = {
 
 const isLive = (x: { status: string; publishedAt: string }) =>
   x.status === 'published' || (x.status === 'scheduled' && new Date(x.publishedAt) <= new Date());
+
+/** Which main pages are on (Configurações → Páginas do site); all on if the settings can't be read. */
+async function sectionsOn(): Promise<(s: SiteSection) => boolean> {
+  try {
+    const s = await db.settings.get('settings');
+    return (k) => sectionEnabled(s, k);
+  } catch {
+    return () => true;
+  }
+}
 
 /** Stamp the author account on new content (the API does the same server-side). */
 const stamp = <T extends { createdById?: string }>(item: T): T => ({ ...item, createdById: session.get().userId ?? item.createdById });
@@ -387,7 +403,9 @@ async function issueLocal(ev: EventItem, reg: Registration, by: Certificate['iss
  * with the media library and tagged with where it appeared.
  */
 async function collectSiteMedia(): Promise<MediaItem[]> {
-  const [arts, nws, evs] = await Promise.all([db.articles.list(), db.news.list(), db.events.list()]);
+  const on = await sectionsOn();
+  // items of pages switched off would link to a 404
+  const [arts, nws, evs] = await Promise.all([on('articles') ? db.articles.list() : [], on('news') ? db.news.list() : [], on('events') ? db.events.list() : []]);
   const found: MediaItem[] = [];
   const add = (key: string, src: string, kind: MediaItem['kind'], title: string, source: MediaSource, opts: Partial<MediaItem> = {}) => {
     if (!src) return;
@@ -896,7 +914,8 @@ export const profilesService = {
   },
   /** Public page: published articles/news by the person and events where they speak. */
   async content(id: string) {
-    const [a, n, e] = await Promise.all([db.articles.list(), db.news.list(), db.events.list()]);
+    const on = await sectionsOn();
+    const [a, n, e] = await Promise.all([on('articles') ? db.articles.list() : [], on('news') ? db.news.list() : [], on('events') ? db.events.list() : []]);
     return {
       articles: a.filter((x) => x.authorId === id && isLive(x)).sort(byDate((x) => x.publishedAt)),
       news: n.filter((x) => x.authorId === id && isLive(x)).sort(byDate((x) => x.publishedAt)),
@@ -1028,22 +1047,35 @@ export const levelsService = {
 };
 
 /* ---------------- Settings ---------------- */
+const PAGE_SWITCHES = ['articlesEnabled', 'newsEnabled', 'eventsEnabled', 'liveEnabled', 'opportunitiesEnabled'] as const;
+
 export const settingsService = {
   get: () => db.settings.get('settings'),
-  update: (patch: Partial<PlatformSettings>) => db.settings.update('settings', patch),
+  async update(patch: Partial<PlatformSettings>) {
+    if (!API_MODE) {
+      // same rule as the API: only the superadmin switches the main pages on/off
+      const cur = await db.settings.get('settings');
+      const changed = PAGE_SWITCHES.some((k) => k in patch && patch[k] !== undefined && patch[k] !== (cur[k] ?? true));
+      if (changed && session.get().role !== 'superadmin') throw new ApiError('Apenas o superadministrador habilita ou desabilita páginas do site.', 403);
+    }
+    return db.settings.update('settings', patch);
+  },
 };
 
 /* ---------------- Global search ---------------- */
-export type SearchHit = { kind: 'artigo' | 'notícia' | 'evento' | 'mídia' | 'tema'; title: string; subtitle: string; to: string; image?: string };
+export type SearchHit = { kind: 'artigo' | 'notícia' | 'evento' | 'vaga' | 'mídia' | 'tema'; title: string; subtitle: string; to: string; image?: string };
 
 export async function searchAll(q: string): Promise<SearchHit[]> {
   if (!q.trim()) return [];
-  const [a, n, e, m, topics] = await Promise.all([
-    articlesService.list({ q, pageSize: 5 }),
-    newsService.list({ q, pageSize: 5 }),
-    eventsService.list({ q }),
+  const on = await sectionsOn();
+  const none = { items: [] as never[] };
+  const [a, n, e, m, topics, o] = await Promise.all([
+    on('articles') ? articlesService.list({ q, pageSize: 5 }) : none,
+    on('news') ? newsService.list({ q, pageSize: 5 }) : none,
+    on('events') ? eventsService.list({ q }) : [],
     mediaService.list({ q }),
     topicsService.list(),
+    on('opportunities') ? import('./opportunities').then((x) => x.opportunitiesService.list({ q })).catch(() => []) : [],
   ]);
   const t = topics.filter((x) => matches(q, x.name, x.tagline, x.description));
   return [
@@ -1051,6 +1083,7 @@ export async function searchAll(q: string): Promise<SearchHit[]> {
     ...a.items.map((x) => ({ kind: 'artigo' as const, title: x.title, subtitle: x.excerpt, to: `/artigos/${x.slug}`, image: x.cover })),
     ...n.items.map((x) => ({ kind: 'notícia' as const, title: x.title, subtitle: x.excerpt, to: `/noticias/${x.slug}`, image: x.cover })),
     ...e.slice(0, 4).map((x) => ({ kind: 'evento' as const, title: x.title, subtitle: x.summary, to: `/eventos/${x.slug}`, image: x.cover })),
+    ...o.slice(0, 4).map((x) => ({ kind: 'vaga' as const, title: x.title, subtitle: x.summary || x.organization, to: `/vagas/${x.slug}` })),
     ...m.slice(0, 5).map((x) => ({ kind: 'mídia' as const, title: x.fileName ?? x.title, subtitle: x.sources?.length ? `Em: ${x.sources.map((s) => s.title).join(' · ')}` : x.description, to: `/downloads?item=${encodeURIComponent(x.id)}`, image: x.thumb || undefined })),
   ];
 }

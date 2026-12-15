@@ -16,7 +16,7 @@ import { ensureProfileIds } from '../src/lib/people.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(readFileSync(resolve(here, 'seed-data.json'), 'utf8'));
 const DEMO_PASSWORD = process.env.SEED_PASSWORD ?? 'cosmos123';
-const DATE_KEYS = new Set(['createdAt', 'lastSeenAt', 'publishedAt', 'updatedAt', 'scheduledFor', 'startsAt', 'endsAt', 'registrationOpensAt', 'registrationDeadline']);
+const DATE_KEYS = new Set(['createdAt', 'lastSeenAt', 'publishedAt', 'updatedAt', 'scheduledFor', 'startsAt', 'endsAt', 'registrationOpensAt', 'registrationDeadline', 'deadline']);
 const shift = Date.now() - new Date(data.exportedAt).getTime();
 
 type Row = Record<string, unknown>;
@@ -38,7 +38,7 @@ async function wipe(prisma: PrismaClient) {
   await prisma.$transaction([prisma.commentReaction.deleteMany(), prisma.notification.deleteMany(), prisma.tickerItem.deleteMany()]);
   await prisma.comment.deleteMany({ where: { parentId: { not: null } } });
   await prisma.comment.deleteMany();
-  await prisma.$transaction([prisma.roleFeature.deleteMany(), prisma.feature.deleteMany(), prisma.newsletterCampaign.deleteMany(), prisma.dailyView.deleteMany(), prisma.storedFile.deleteMany()]);
+  await prisma.$transaction([prisma.roleFeature.deleteMany(), prisma.feature.deleteMany(), prisma.newsletterCampaign.deleteMany(), prisma.dailyView.deleteMany(), prisma.storedFile.deleteMany(), prisma.opportunity.deleteMany()]);
   await prisma.certificate.deleteMany();
   await prisma.registration.deleteMany();
   await prisma.$transaction([
@@ -72,6 +72,7 @@ export async function seed(prisma: PrismaClient, opts: { force?: boolean; quiet?
   await prisma.news.createMany({ data: data.news.map((x: Row) => prep('News', x)) as never });
   await prisma.event.createMany({ data: data.events.map((x: Row) => prep('Event', x)) as never });
   await prisma.media.createMany({ data: data.media.map((x: Row) => prep('Media', x)) as never });
+  if (data.opportunities) await prisma.opportunity.createMany({ data: (data.opportunities as Row[]).map((x) => prep('Opportunity', x)) as never });
   await prisma.registration.createMany({ data: data.registrations.map((x: Row) => ({ ...prep('Registration', x), email: String(x.email).toLowerCase() })) as never });
   await prisma.settings.create({
     data: {

@@ -13,11 +13,24 @@ import { newsletterRouter, settingsRouter, subscribersRouter } from './routes/mi
 import { commentsRouter, featuresRouter, statsRouter, uploadsRouter, viewsRouter } from './routes/platform.js';
 import { liveRouter, notificationsRouter, tickerRouter } from './routes/community.js';
 import { peopleRouter, profilesRouter } from './routes/people.js';
+import { opportunitiesRouter } from './routes/opportunities.js';
 import { getSettings } from './lib/settings.js';
 import { isStaff } from './lib/permissions.js';
 
 /** Routes visitors still reach during maintenance (sign-in for the team, settings for the notice). */
 const MAINTENANCE_OPEN = ['/health', '/auth', '/settings', '/features', '/newsletter/unsubscribe'];
+
+/**
+ * Main pages the superadmin can switch off (Configurações → Páginas do site).
+ * Off, visitors get 404 (lists come back empty so pages that merely mention
+ * the content keep working); the team still reaches everything for the panel.
+ */
+const SECTION_GATES: { prefix: string; setting: 'articlesEnabled' | 'newsEnabled' | 'eventsEnabled' | 'liveEnabled' }[] = [
+  { prefix: '/articles', setting: 'articlesEnabled' },
+  { prefix: '/news', setting: 'newsEnabled' },
+  { prefix: '/events', setting: 'eventsEnabled' },
+  { prefix: '/live', setting: 'liveEnabled' },
+];
 
 export function createApp() {
   const app = express();
@@ -48,6 +61,18 @@ export function createApp() {
       next(e);
     }
   });
+  api.use(async (req, res, next) => {
+    try {
+      const gate = SECTION_GATES.find((g) => req.path === g.prefix || req.path.startsWith(`${g.prefix}/`));
+      if (!gate || isStaff(req.user?.role)) return next();
+      const s = await getSettings();
+      if (!s || s[gate.setting]) return next();
+      if (req.method === 'GET' && req.path === gate.prefix) return res.json(gate.prefix === '/live' ? { now: [], upcoming: [] } : []);
+      res.status(404).json({ error: 'Página não encontrada' });
+    } catch (e) {
+      next(e);
+    }
+  });
   api.use('/auth', authRouter);
   api.use('/features', featuresRouter);
   api.use('/comments', commentsRouter);
@@ -72,6 +97,7 @@ export function createApp() {
   api.use('/topics', topicsRouter);
   api.use('/levels', levelsRouter);
   api.use('/home', homeRouter);
+  api.use('/opportunities', opportunitiesRouter);
   api.use('/settings', settingsRouter);
   api.use('/newsletter', newsletterRouter);
   api.use('/subscribers', subscribersRouter);

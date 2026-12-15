@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { PageHero } from '@/components/layout/PageHero';
 import { Button } from '@/components/ui/Button';
+import { EventsLink } from '@/components/content/EventsLink';
 import { Field, Input } from '@/components/ui/Form';
 import { EmptyState, Skeleton } from '@/components/ui/States';
 import { formatDate } from '@/utils/format';
@@ -83,7 +84,7 @@ export default function Certificates() {
         <section className="panel p-6" aria-labelledby="meus">
           <h2 id="meus" className="flex items-center gap-2 font-display text-xl font-semibold"><Award className="size-5 text-accent" /> Meus certificados</h2>
           {!user ? <p className="mt-4 text-sm text-muted">Entre para ver os certificados emitidos.</p> : mine.loading ? <Skeleton className="mt-4 h-40" /> : !mine.data?.length ? (
-            <EmptyState title="Nenhum certificado ainda" description="Inscreva-se em eventos e, ao final, emita o certificado com o código da organização." action={<Button to="/eventos" variant="secondary">Ver eventos</Button>} />
+            <EmptyState title="Nenhum certificado ainda" description="Inscreva-se em eventos e, ao final, emita o certificado com o código da organização." action={<EventsLink variant="secondary">Ver eventos</EventsLink>} />
           ) : (
             <ul className="mt-4 divide-y divide-line">
               {mine.data.map((c) => (

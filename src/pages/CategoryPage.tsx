@@ -14,7 +14,8 @@ import { MediaViewer } from '@/components/content/MediaViewer';
 import { Segmented } from '@/components/ui/Misc';
 import { EmptyState, GridSkeleton } from '@/components/ui/States';
 import { Button } from '@/components/ui/Button';
-import type { EventItem } from '@/types';
+import type { Article, EventItem, NewsItem } from '@/types';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 import NotFound from './NotFound';
 
 type Tab = 'tudo' | 'artigos' | 'noticias' | 'eventos' | 'midia';
@@ -29,18 +30,21 @@ export default function CategoryPage() {
   const [viewer, setViewer] = useState<number | null>(null);
   useDocumentTitle(topic?.name ?? category?.name);
 
+  const { sectionOn } = useSiteSettings();
+  const on = { artigos: sectionOn('articles'), noticias: sectionOn('news'), eventos: sectionOn('events') };
   const filter = topic ? { topic: topic.slug } : { categoryId: category?.id };
   const { data, loading } = useQuery(
     async () => {
       const [a, n, e, m] = await Promise.all([
-        articlesService.list(filter),
-        newsService.list(filter),
-        topic ? eventsService.list({ topic: topic.slug }) : Promise.resolve([]),
+        // pages switched off by the superadmin don't show up here either
+        on.artigos ? articlesService.list(filter) : Promise.resolve({ items: [] as Article[] }),
+        on.noticias ? newsService.list(filter) : Promise.resolve({ items: [] as NewsItem[] }),
+        topic && on.eventos ? eventsService.list({ topic: topic.slug }) : Promise.resolve([]),
         topic ? mediaService.list({ topic: topic.slug, kind: 'visual' }) : Promise.resolve([]),
       ]);
       return { articles: a.items, news: n.items, events: e, media: m };
     },
-    [slug, topic?.slug],
+    [slug, topic?.slug, on.artigos, on.noticias, on.eventos],
     ['events', 'articles', 'news'],
   );
 
@@ -77,9 +81,9 @@ export default function CategoryPage() {
           onChange={setTab}
           options={[
             { value: 'tudo', label: 'Tudo', count: total },
-            { value: 'artigos', label: 'Artigos', count: counts.artigos },
-            { value: 'noticias', label: 'Notícias', count: counts.noticias },
-            ...(topic ? [{ value: 'eventos' as Tab, label: 'Eventos', count: counts.eventos }, { value: 'midia' as Tab, label: 'Mídia', count: counts.midia }] : []),
+            ...(on.artigos ? [{ value: 'artigos' as Tab, label: 'Artigos', count: counts.artigos }] : []),
+            ...(on.noticias ? [{ value: 'noticias' as Tab, label: 'Notícias', count: counts.noticias }] : []),
+            ...(topic ? [...(on.eventos ? [{ value: 'eventos' as Tab, label: 'Eventos', count: counts.eventos }] : []), { value: 'midia' as Tab, label: 'Mídia', count: counts.midia }] : []),
           ]}
           className="mb-12 w-fit"
         />

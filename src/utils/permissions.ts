@@ -26,10 +26,11 @@ export type Permission =
   | 'certificates:manage'
   | 'comments:moderate'
   | 'ticker:manage'
+  | 'opportunities:manage'
   | 'newsletter:send';
 
 export type PageKey =
-  | 'page:dashboard' | 'page:articles' | 'page:news' | 'page:events' | 'page:downloads' | 'page:supporters'
+  | 'page:dashboard' | 'page:articles' | 'page:news' | 'page:events' | 'page:opportunities' | 'page:downloads' | 'page:supporters'
   | 'page:comments' | 'page:ticker' | 'page:newsletter' | 'page:home' | 'page:topics' | 'page:levels' | 'page:users' | 'page:admins' | 'page:settings';
 
 export type FeatureKey = Permission | PageKey;
@@ -63,6 +64,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'page:articles', kind: 'page', label: 'Artigos', group: 'Páginas', path: '/admin/artigos', icon: 'articles', roles: STAFF },
   { key: 'page:news', kind: 'page', label: 'Notícias', group: 'Páginas', path: '/admin/noticias', icon: 'news', roles: STAFF },
   { key: 'page:events', kind: 'page', label: 'Eventos', group: 'Páginas', path: '/admin/eventos', icon: 'events', roles: EDITORS },
+  { key: 'page:opportunities', kind: 'page', label: 'Vagas', group: 'Páginas', path: '/admin/vagas', icon: 'opportunities', roles: EDITORS },
   { key: 'page:downloads', kind: 'page', label: 'Downloads', group: 'Páginas', path: '/admin/downloads', icon: 'downloads', roles: STAFF },
   { key: 'page:supporters', kind: 'page', label: 'Apoiadores', group: 'Páginas', path: '/admin/apoiadores', icon: 'supporters', roles: EDITORS },
   { key: 'page:comments', kind: 'page', label: 'Comentários', group: 'Páginas', path: '/admin/comentarios', icon: 'comments', roles: EDITORS },
@@ -85,6 +87,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'events:manage', kind: 'action', label: 'Gerenciar eventos', group: 'Eventos', roles: EDITORS },
   { key: 'events:delete', kind: 'action', label: 'Excluir eventos', group: 'Eventos', roles: ADMINS },
   { key: 'certificates:manage', kind: 'action', label: 'Liberar e emitir certificados', group: 'Eventos', roles: EDITORS },
+  { key: 'opportunities:manage', kind: 'action', label: 'Publicar vagas e avaliar inscrições', group: 'Vagas', roles: EDITORS },
   { key: 'media:upload', kind: 'action', label: 'Enviar arquivos e mídia', group: 'Downloads', roles: STAFF },
   { key: 'media:delete', kind: 'action', label: 'Excluir arquivos e mídia', group: 'Downloads', roles: EDITORS },
   { key: 'users:view', kind: 'action', label: 'Ver usuários', group: 'Pessoas', roles: EDITORS },

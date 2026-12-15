@@ -20,6 +20,7 @@ import { confirmError, emailError, passwordError } from '@/utils/validation';
 const HUES = ['#6C8CFF', '#A78BFA', '#53DDF5', '#F0A35E', '#5FD3A0', '#F27A8A', '#E7C35A'];
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { EventsLink } from '@/components/content/EventsLink';
 import { Field, Input, Textarea, Switch } from '@/components/ui/Form';
 import { EmptyState, CardSkeleton } from '@/components/ui/States';
 import { EventStatusBadge } from '@/components/content/Cards';
@@ -210,7 +211,7 @@ export default function Profile() {
       {tab !== 'conta' && (loading ? (
         <div className="space-y-3">{[0, 1].map((i) => <CardSkeleton key={i} horizontal />)}</div>
       ) : (tab === 'inscricoes' ? active : history).length === 0 ? (
-        <EmptyState title={tab === 'inscricoes' ? 'Nenhuma inscrição ativa' : 'Sem histórico ainda'} description="Explore a agenda e participe de palestras, observações e workshops." action={<Button to="/eventos">Ver eventos</Button>} />
+        <EmptyState title={tab === 'inscricoes' ? 'Nenhuma inscrição ativa' : 'Sem histórico ainda'} description="Explore a agenda e participe de palestras, observações e workshops." action={<EventsLink>Ver eventos</EventsLink>} />
       ) : (
         <ul className="space-y-3">
           {(tab === 'inscricoes' ? active : history).map(({ reg, event }) => (

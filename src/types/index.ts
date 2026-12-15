@@ -520,7 +520,7 @@ export interface StoredReaction { id: ID; commentId: ID; userId: ID; kind: React
 export interface AppNotification {
   id: ID;
   userId: ID;
-  kind: 'comment_reply';
+  kind: 'comment_reply' | 'opportunity_application' | 'opportunity_status';
   title: string;
   body: string;
   link: string;
@@ -589,6 +589,69 @@ export interface PlatformSettings {
   maintenanceMode: boolean;
   /** "Agora" ticker: also show the latest news besides the custom texts */
   tickerShowNews?: boolean;
+  /** Main pages of the site (superadmin only). Off: gone from the menu and home, and the page answers 404. */
+  articlesEnabled?: boolean;
+  newsEnabled?: boolean;
+  eventsEnabled?: boolean;
+  liveEnabled?: boolean;
+  opportunitiesEnabled?: boolean;
+}
+
+/* ---------- Vagas (opportunities) ---------- */
+export type OpportunityKind = 'estagio' | 'bolsa' | 'projeto' | 'iniciacao_cientifica' | 'monitoria' | 'outro';
+export type OpportunityLevel = 'ensino_medio' | 'graduacao' | 'mestrado' | 'doutorado' | 'pos_doutorado';
+export type OpportunityStatus = 'draft' | 'open' | 'closed';
+export type OpportunityModality = 'presencial' | 'remoto' | 'hibrido';
+
+export interface Opportunity {
+  id: ID;
+  slug: string;
+  title: string;
+  kind: OpportunityKind;
+  summary: string;
+  description: string;
+  /** Group, laboratory or department offering it */
+  organization: string;
+  /** Academic levels sought */
+  levels: OpportunityLevel[];
+  tags: string[];
+  modality: OpportunityModality;
+  location: string;
+  stipend: string;
+  workload: string;
+  vacancies?: number | null;
+  deadline?: ISODate | null;
+  /** Link to the call (edital) */
+  externalUrl?: string | null;
+  /** Question shown to the applicant above the message box */
+  applicationPrompt: string;
+  status: OpportunityStatus;
+  createdById?: ID;
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  /* computed by the service/API */
+  accepting?: boolean;
+  responsible?: { id: ID; name: string; hue: string; avatar?: string; handle?: string; tag?: string; position?: string; affiliation?: string };
+  /** only for whoever manages it */
+  applicationsCount?: number;
+  canManage?: boolean;
+}
+
+export type ApplicationStatus = 'pending' | 'reviewing' | 'accepted' | 'rejected' | 'withdrawn';
+export interface OpportunityApplication {
+  id: ID;
+  opportunityId: ID;
+  userId: ID;
+  name: string;
+  email: string;
+  message: string;
+  status: ApplicationStatus;
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  /** the applicant's account (list of a vacancy's applications) */
+  user?: { id: ID; name: string; hue: string; avatar?: string; handle?: string; tag?: string; position?: string; affiliation?: string; email?: string };
+  /** the vacancy (my applications) */
+  opportunity?: Pick<Opportunity, 'id' | 'slug' | 'title' | 'kind' | 'status' | 'deadline' | 'organization'>;
 }
 
 /* ---------- Query helpers ---------- */

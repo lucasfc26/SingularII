@@ -5905,5 +5905,126 @@
    "thumb": "https://images-assets.nasa.gov/image/iss039e009160/iss039e009160~medium.jpg",
    "createdAt": "2026-10-27T12:00:00.000Z"
   }
+ ],
+ "opportunities": [
+  {
+   "id": "opp-ic-cosmologia",
+   "slug": "iniciacao-cientifica-em-cosmologia-observacional",
+   "title": "Iniciação científica em cosmologia observacional",
+   "kind": "iniciacao_cientifica",
+   "summary": "Análise de dados de levantamentos de galáxias para medir oscilações acústicas de bárions (BAO).",
+   "description": "O projeto estuda a distribuição de galáxias em grande escala usando dados públicos de levantamentos espectroscópicos.\n\nAtividades:\n• leitura dirigida de artigos de cosmologia;\n• tratamento de catálogos em Python (NumPy, Astropy);\n• reuniões semanais com o grupo.\n\nPré-requisitos: ter cursado Física Básica I e II e alguma familiaridade com programação.",
+   "organization": "Grupo de Cosmologia — Departamento de Física (UFC)",
+   "levels": [
+    "graduacao"
+   ],
+   "tags": [
+    "cosmologia",
+    "python",
+    "análise de dados"
+   ],
+   "modality": "hibrido",
+   "location": "Campus do Pici, Fortaleza",
+   "stipend": "R$ 700/mês (PIBIC/CNPq)",
+   "workload": "20 h/semana",
+   "vacancies": 2,
+   "deadline": "2026-12-28T02:59:00.000Z",
+   "externalUrl": null,
+   "applicationPrompt": "Conte em que semestre você está, quais disciplinas já cursou e por que se interessa por cosmologia.",
+   "status": "open",
+   "createdById": "u3",
+   "createdAt": "2026-12-03T12:00:00.000Z",
+   "updatedAt": "2026-12-03T12:00:00.000Z"
+  },
+  {
+   "id": "opp-estagio-planetario",
+   "slug": "estagio-em-divulgacao-cientifica-no-planetario",
+   "title": "Estágio em divulgação científica no planetário",
+   "kind": "estagio",
+   "summary": "Apoio às sessões do planetário e às observações públicas do céu aos fins de semana.",
+   "description": "Estágio para quem gosta de explicar ciência para o público. Você vai acompanhar as sessões, ajudar a montar telescópios nas observações abertas e produzir pequenos textos para as redes.\n\nOferecemos treinamento em astronomia observacional e em comunicação.",
+   "organization": "Planetário Rubens de Azevedo",
+   "levels": [
+    "ensino_medio",
+    "graduacao"
+   ],
+   "tags": [
+    "divulgação",
+    "astronomia",
+    "atendimento ao público"
+   ],
+   "modality": "presencial",
+   "location": "Fortaleza, CE",
+   "stipend": "R$ 600/mês + auxílio-transporte",
+   "workload": "16 h/semana",
+   "vacancies": 3,
+   "deadline": "2026-12-15T02:59:00.000Z",
+   "externalUrl": null,
+   "applicationPrompt": "Você já participou de alguma atividade de divulgação científica? Quais dias da semana tem disponíveis?",
+   "status": "open",
+   "createdById": "u2",
+   "createdAt": "2026-11-27T12:00:00.000Z",
+   "updatedAt": "2026-11-27T12:00:00.000Z"
+  },
+  {
+   "id": "opp-bolsa-mestrado-materia-condensada",
+   "slug": "bolsa-de-mestrado-em-materia-condensada",
+   "title": "Bolsa de mestrado em física da matéria condensada",
+   "kind": "bolsa",
+   "summary": "Simulações de materiais bidimensionais (grafeno e afins) com métodos de primeiros princípios.",
+   "description": "Bolsa para ingresso no mestrado do Programa de Pós-Graduação em Física. O trabalho envolve simulações com teoria do funcional da densidade (DFT) em clusters de computação.\n\nDesejável: experiência com Linux e alguma linguagem de programação.",
+   "organization": "Programa de Pós-Graduação em Física — UFC",
+   "levels": [
+    "mestrado"
+   ],
+   "tags": [
+    "matéria condensada",
+    "DFT",
+    "simulação"
+   ],
+   "modality": "presencial",
+   "location": "Campus do Pici, Fortaleza",
+   "stipend": "R$ 2.100/mês (CAPES)",
+   "workload": "Dedicação exclusiva",
+   "vacancies": 1,
+   "deadline": "2027-01-09T02:59:00.000Z",
+   "externalUrl": "https://fisica.ufc.br/pos",
+   "applicationPrompt": "Resuma sua formação, sua experiência com programação e o que gostaria de pesquisar.",
+   "status": "open",
+   "createdById": "u3",
+   "createdAt": "2026-12-06T12:00:00.000Z",
+   "updatedAt": "2026-12-06T12:00:00.000Z"
+  },
+  {
+   "id": "opp-projeto-extensao-escolas",
+   "slug": "projeto-de-extensao-universidade-indo-a-escola",
+   "title": "Projeto de extensão “Universidade indo à escola”",
+   "kind": "projeto",
+   "summary": "Oficinas de física experimental em escolas públicas da região metropolitana.",
+   "description": "Voluntários e bolsistas montam experimentos simples e conduzem oficinas para turmas do ensino médio. O projeto certifica horas de extensão.",
+   "organization": "Extensão — Departamento de Física (UFC)",
+   "levels": [
+    "graduacao",
+    "mestrado",
+    "doutorado"
+   ],
+   "tags": [
+    "extensão",
+    "ensino de física",
+    "experimentos"
+   ],
+   "modality": "presencial",
+   "location": "Escolas de Fortaleza e região",
+   "stipend": "Voluntário (com certificado) ou bolsa de extensão",
+   "workload": "8 h/semana",
+   "vacancies": null,
+   "deadline": "2026-12-06T02:00:00.000Z",
+   "externalUrl": null,
+   "applicationPrompt": "",
+   "status": "open",
+   "createdById": "u2",
+   "createdAt": "2026-10-30T12:00:00.000Z",
+   "updatedAt": "2026-10-30T12:00:00.000Z"
+  }
  ]
 }

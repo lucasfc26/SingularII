@@ -466,4 +466,60 @@ model Settings {
   commentsEnabled      Boolean @default(false)
   maintenanceMode      Boolean @default(false)
   tickerShowNews       Boolean @default(true)
+  /// Main pages of the site (superadmin only): off = gone from the menu and home, and the page answers 404
+  articlesEnabled      Boolean @default(true)
+  newsEnabled          Boolean @default(true)
+  eventsEnabled        Boolean @default(true)
+  liveEnabled          Boolean @default(true)
+  opportunitiesEnabled Boolean @default(true)
+}
+
+/// Vagas: internships, scholarships, research projects, scientific initiation and other opportunities.
+model Opportunity {
+  id                String                   @id @default(cuid())
+  slug              String                   @unique
+  title             String
+  /// estagio | bolsa | projeto | iniciacao_cientifica | monitoria | outro
+  kind              String
+  summary           String                   @default("")
+  description       String                   @default("")
+  /// Group, laboratory or department offering the opportunity
+  organization      String                   @default("")
+  /// Academic levels sought: ensino_medio | graduacao | mestrado | doutorado | pos_doutorado
+  levels            String[]                 @default([])
+  /// Free tags (areas, skills)
+  tags              String[]                 @default([])
+  modality          String                   @default("presencial") // presencial | remoto | hibrido
+  location          String                   @default("")
+  stipend           String                   @default("")
+  workload          String                   @default("")
+  vacancies         Int?
+  deadline          DateTime?
+  externalUrl       String?
+  /// Question shown to the applicant above the message box
+  applicationPrompt String                   @default("")
+  status            String                   @default("open") // draft | open | closed
+  createdById       String?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  applications      OpportunityApplication[]
+
+  @@index([status, createdAt])
+}
+
+/// A student's application to an opportunity, with a message to the person responsible.
+model OpportunityApplication {
+  id            String      @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  userId        String
+  name          String
+  email         String
+  message       String      @default("")
+  status        String      @default("pending") // pending | reviewing | accepted | rejected | withdrawn
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([opportunityId, userId])
+  @@index([userId])
 }

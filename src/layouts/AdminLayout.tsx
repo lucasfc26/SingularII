@@ -3,7 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarDays, ExternalLink, Handshake, FileText, Images, LayoutDashboard, LogOut, Menu, Newspaper, Settings, ShieldCheck, Users, X,
-  GalleryHorizontal, Shapes, Gauge, Contact, MessagesSquare, Mail, Radio,
+  GalleryHorizontal, Shapes, Gauge, Contact, MessagesSquare, Mail, Radio, Briefcase,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/layout/Logo';
@@ -77,7 +77,7 @@ function AccountMenu({ name, email, hue, avatar, roleLabel, onLogout }: { name: 
 const ICONS: Record<string, typeof FileText> = {
   dashboard: LayoutDashboard, articles: FileText, news: Newspaper, events: CalendarDays, downloads: Images, supporters: Handshake,
   profiles: Contact, comments: MessagesSquare, newsletter: Mail, ticker: Radio, home: GalleryHorizontal, topics: Shapes, levels: Gauge,
-  users: Users, admins: ShieldCheck, settings: Settings,
+  users: Users, admins: ShieldCheck, settings: Settings, opportunities: Briefcase,
 };
 
 function AdminGate() {

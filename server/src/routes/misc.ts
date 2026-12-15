@@ -13,13 +13,20 @@ import { newsletterMail, newsletterWelcomeMail, preview, sendMail, type Newslett
 /* ================================================================ settings */
 export const settingsRouter = Router();
 const EMAIL_FIELDS = ['contactEmail', 'editorialEmail', 'eventsEmail', 'pressEmail', 'privacyEmail'] as const;
+/** Switches of the main pages: only the superadmin turns them on or off. */
+export const PAGE_FIELDS = ['articlesEnabled', 'newsEnabled', 'eventsEnabled', 'liveEnabled', 'opportunitiesEnabled'] as const;
 
 const getSettingsRoute = ah(async (_req, res) => {
   res.json(clean((await getSettings()) ?? {}));
 });
 const patchSettings = ah(async (req, res) => {
-  requirePerm(req, 'settings:manage');
+  const user = requirePerm(req, 'settings:manage');
   const data = pickFields('Settings', req.body, ['id']);
+  const current = await getSettings();
+  // the admin form sends every field back: only a real change of a page switch is refused
+  const pageChanges = PAGE_FIELDS.filter((k) => k in data && data[k] !== (current?.[k] ?? true));
+  if (pageChanges.length && user.role !== 'superadmin') throw new HttpError(403, 'Apenas o superadministrador habilita ou desabilita páginas do site.');
+  for (const k of PAGE_FIELDS) if (k in data && typeof data[k] !== 'boolean') delete data[k];
   for (const k of EMAIL_FIELDS) {
     if (!(k in data) || data[k] === '') continue;
     const r = z.string().trim().toLowerCase().email().safeParse(data[k]);

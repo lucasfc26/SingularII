@@ -1,19 +1,23 @@
 import { useRef } from 'react';
 import { HomeHero, StellarBackdrop } from '@/components/cosmic/StellarSequence';
-import { CommunitySection, EventsSection, ExploreSection, FeaturedSection, GallerySection, NewsSection } from '@/components/home/Sections';
+import { CommunitySection, EventsSection, ExploreSection, FeaturedSection, GallerySection, NewsSection, OpportunitiesSection } from '@/components/home/Sections';
+import { useSiteSettings } from '@/contexts/SettingsContext';
 import { useDocumentTitle } from '@/hooks/dom';
 
 export default function Home() {
   useDocumentTitle('Explore os mistérios do Universo');
   const track = useRef<HTMLDivElement>(null);
+  // sections of pages switched off by the superadmin disappear from the home page
+  const { sectionOn } = useSiteSettings();
   return (
     <>
       <div ref={track} className="relative z-10">
         <HomeHero />
-        <FeaturedSection />
+        {sectionOn('articles') && <FeaturedSection />}
         <ExploreSection />
-        <NewsSection />
-        <EventsSection />
+        {sectionOn('news') && <NewsSection />}
+        {sectionOn('events') && <EventsSection />}
+        {sectionOn('opportunities') && <OpportunitiesSection />}
         <GallerySection />
         <CommunitySection />
       </div>
