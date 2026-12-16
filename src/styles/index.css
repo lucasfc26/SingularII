@@ -27,6 +27,12 @@
   --line-strong: rgb(244 246 252 / 0.16);
   --glass: rgb(11 16 32 / 0.84);
   --glass-strong: rgb(11 16 32 / 0.82);
+  /* header bar: a lighter navy with a soft blue rim */
+  --header-bg: rgb(28 37 60 / 0.78);
+  --header-bg-scrolled: rgb(26 34 56 / 0.9);
+  --header-rim: rgb(132 170 230 / 0.3);
+  --header-rim-scrolled: rgb(132 170 230 / 0.36);
+  --header-shine: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 0 0 1px rgb(108 140 255 / 0.05), 0 18px 44px -22px rgb(0 0 0 / 0.75);
   --success: #4ade80;
   --warning: #fbbf24;
   --danger: #f87171;
@@ -57,6 +63,11 @@
   --line-strong: rgb(17 24 39 / 0.16);
   --glass: rgb(255 255 255 / 0.88);
   --glass-strong: rgb(255 255 255 / 0.88);
+  --header-bg: rgb(255 255 255 / 0.9);
+  --header-bg-scrolled: rgb(255 255 255 / 0.94);
+  --header-rim: rgb(60 90 160 / 0.18);
+  --header-rim-scrolled: rgb(60 90 160 / 0.24);
+  --header-shine: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 14px 36px -22px rgb(20 30 60 / 0.35);
   --success: #15803d;
   --warning: #b45309;
   --danger: #c2410c;

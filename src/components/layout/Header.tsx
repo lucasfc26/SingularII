@@ -189,7 +189,9 @@ export function Header() {
                 aria-label={`Pós-Graduação em Física (abre ${INSTITUTION.urlLabel})`}
               >
                 <span className="hidden md:inline"><span className="text-muted">· </span>{INSTITUTION.urlLabel}</span>
-                <img src="/logos/fisica-ufc.png" alt="" width={24} height={17} className="h-[17px] w-auto shrink-0" aria-hidden />
+                {/* dark theme: version with white letters (the original's are black) */}
+                <img src="/logos/fisica-ufc.png" alt="" width={24} height={17} className="h-[17px] w-auto shrink-0 dark:hidden" aria-hidden />
+                <img src="/logos/fisica-ufc-branco.png" alt="" width={24} height={17} className="hidden h-[17px] w-auto shrink-0 dark:block" aria-hidden />
               </a>
             </motion.div>
           )}
@@ -198,14 +200,15 @@ export function Header() {
           className={cn(
             'glass pointer-events-auto flex w-full items-center justify-between gap-2 rounded-full transition-all duration-500 ease-[var(--ease-out-expo)] lg:w-auto',
             // right padding matches the left one visually (the avatar is round, the logo is not)
-            scrolled ? 'max-w-[1120px] py-1.5 pr-1.5 pl-4 shadow-[var(--shadow-soft)] lg:pr-3.5' : 'max-w-[1180px] py-2 pr-2 pl-5 lg:pr-4',
+            scrolled ? 'max-w-[1140px] py-1.5 pr-1.5 pl-4 lg:pr-3.5' : 'max-w-[1220px] py-2 pr-2 pl-5 lg:pr-4',
           )}
           style={{
-            background: scrolled ? 'var(--glass-strong)' : 'var(--glass)',
-            borderColor: scrolled ? 'var(--line-strong)' : 'var(--line)',
+            background: scrolled ? 'var(--header-bg-scrolled)' : 'var(--header-bg)',
+            borderColor: scrolled ? 'var(--header-rim-scrolled)' : 'var(--header-rim)',
+            boxShadow: 'var(--header-shine)',
           }}
         >
-          <div className="shrink-0"><Logo responsiveCompact /></div>
+          <div className="shrink-0 lg:mr-3 xl:mr-8"><Logo responsiveCompact /></div>
           <nav aria-label="Principal" className="hidden lg:block">
             <ul className={cn('flex items-center transition-all duration-500', scrolled ? 'mx-2 gap-0 xl:mx-3' : 'mx-3 gap-0.5 xl:mx-6')}>
               {nav.map((item) => (
