@@ -341,14 +341,14 @@ describe('presença pelo Ao Vivo', () => {
     expect(att.rows.find((x) => x.userId === reader.id)).toMatchObject({ attended: true });
   });
 
-  it('automatic registration also lets people without a registration check in', async () => {
+  it('the check-in button stays for confirmed registrations, even with the automatic registration on', async () => {
     const ev = await live({ liveAutoRegister: true });
     await as(EDITOR);
     await liveService.controls(ev.id, { checkinOpen: true });
     const reader = await as(READER);
-    expect((await liveService.room(ev.slug)).me?.canConfirm).toBe(true);
-    expect((await liveService.checkin(ev.id)).attended).toBe(true);
-    expect((await db.registrations.list()).find((x) => x.eventId === ev.id && x.userId === reader.id)).toMatchObject({ status: 'confirmed', attended: true });
+    expect((await liveService.room(ev.slug)).me).toMatchObject({ canConfirm: true, registered: false });
+    await expect(liveService.checkin(ev.id)).rejects.toMatchObject({ status: 403, code: 'REGISTRATION_REQUIRED' });
+    expect((await db.registrations.list()).find((x) => x.eventId === ev.id && x.userId === reader.id && x.status !== 'cancelled')).toBeUndefined();
   });
 });
 

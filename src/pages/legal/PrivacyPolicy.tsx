@@ -73,7 +73,7 @@ export default function PrivacyPolicy() {
               <LegalTable
                 head={['Grupo', 'O que guarda', 'Duração', 'Pode recusar?']}
                 rows={[
-                  ['Necessários', 'Sessão de login (singularii:token, horizonte:session:v4), sua escolha sobre cookies (singularii:consent) e se a animação de abertura já foi exibida (horizonte:booted)', 'Até você sair da conta ou limpar o navegador; a animação vale só para a aba aberta', 'Não: sem eles o login não funciona'],
+                  ['Necessários', 'Sessão de login (singularii:token, horizonte:session:v4) e sua escolha sobre cookies (singularii:consent)', 'Até você sair da conta ou limpar o navegador', 'Não: sem eles o login não funciona'],
                   ['Preferências', 'Tema claro ou escuro (horizonte:theme)', 'Até você mudar a escolha ou limpar o navegador', 'Sim'],
                   ['Estatísticas', 'Nada fica no navegador. Com a sua permissão, o site avisa o servidor quando você abre um artigo, notícia ou evento, para contar visualizações de forma anônima e agregada por dia', 'O servidor lembra o IP por 30 minutos, só na memória, para não contar a mesma visita duas vezes', 'Sim'],
                 ]}

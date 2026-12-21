@@ -140,6 +140,22 @@ describe('presença pelo Ao Vivo', () => {
     expect(await prisma.registration.findFirstOrThrow({ where: { eventId: ev.id, userId: await userId('leitor') } })).toMatchObject({ status: 'confirmed', attended: true });
   });
 
+  it('the check-in button skips the time, so it stays for confirmed registrations even with automatic registration', async () => {
+    const ev = await liveEvent({ liveAttendancePercent: 75 });
+    await clearRegs(ev.id);
+    await prisma.liveWatch.deleteMany({ where: { eventId: ev.id } });
+    const h = await bearer('leitor');
+    await api().put(`/api/live/${ev.id}/controls`).set(await bearer('editor')).send({ autoRegister: true, checkinOpen: true }).expect(200);
+    const refused = await api().post(`/api/live/${ev.id}/checkin`).set(h).send({}).expect(403);
+    expect(refused.body.code).toBe('REGISTRATION_REQUIRED');
+    expect(await prisma.registration.count({ where: { eventId: ev.id, userId: await userId('leitor') } })).toBe(0);
+    // once registered, the button confirms the attendance without the 75%
+    await register(ev.id);
+    const ok = await api().post(`/api/live/${ev.id}/checkin`).set(h).send({}).expect(200);
+    expect(ok.body).toMatchObject({ attended: true, checkedIn: true, seconds: 0 });
+    await prisma.liveWatch.deleteMany({ where: { eventId: ev.id } });
+  });
+
   it('no time counts before the event starts; anonymous heartbeats are refused', async () => {
     const ev = await liveEvent();
     await prisma.event.update({ where: { id: ev.id }, data: { startsAt: new Date(Date.now() + 10 * 60_000), endsAt: new Date(Date.now() + 70 * 60_000) } });

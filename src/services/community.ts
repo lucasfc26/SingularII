@@ -144,7 +144,8 @@ export interface MyLiveAttendance {
   checkins: LiveCheckin[];
   attended: boolean;
   registered: boolean;
-  /** attendance can count: confirmed registration, or automatic registration turned on */
+  /** attendance by watched time can count: confirmed registration, or automatic registration turned on
+   *  (the "Confirmar presença" button is only for `registered`) */
   canConfirm: boolean;
   /** already checked in since the organizers last opened the check-in */
   checkedIn: boolean;
@@ -309,7 +310,8 @@ export const liveService = {
     if (!e.liveCheckinOpen || !round) throw new ApiError('A confirmação de presença não está aberta agora.', 409, 'CHECKIN_CLOSED');
     if (now < Date.parse(e.startsAt) - SOON_MS || now > Date.parse(e.endsAt)) throw new ApiError('A confirmação de presença só vale durante o evento.', 409, 'CHECKIN_CLOSED');
     const registered = (await db.registrations.list()).some((r) => r.eventId === e.id && r.status === 'confirmed' && isMine(r, user));
-    if (!registered && !e.liveAutoRegister) throw new ApiError('Só quem tem inscrição confirmada no evento registra presença.', 403, 'REGISTRATION_REQUIRED');
+    // the button skips the watched time: confirmed registrations only, even with the automatic registration on
+    if (!registered) throw new ApiError('Só quem tem inscrição confirmada no evento registra presença pelo botão.', 403, 'REGISTRATION_REQUIRED');
     const item = e.schedule.find((x) => x.id === itemId);
     const prev = (await db.liveWatches.list()).find((x) => x.eventId === e.id && x.userId === user.id);
     const checkins = prev?.checkins ?? [];

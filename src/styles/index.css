@@ -589,7 +589,7 @@ html.theme-fade *::after {
 }
 /* loading screen: the light streak opens, the black hole ignites, the letters come out of it */
 .sg-flare {
-  animation: sg-flare 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sg-flare 1.68s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes sg-flare {
   from {
@@ -604,7 +604,7 @@ html.theme-fade *::after {
 .sg-core {
   transform-box: fill-box;
   transform-origin: center;
-  animation: sg-core 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sg-core 1.86s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes sg-core {
   from {
@@ -619,7 +619,7 @@ html.theme-fade *::after {
   }
 }
 .sg-letter {
-  animation: sg-letter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sg-letter 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes sg-letter {
   from {
@@ -636,6 +636,102 @@ html.theme-fade *::after {
   .sg-flare,
   .sg-core,
   .sg-letter {
+    animation: none;
+  }
+}
+
+/* ---------- institution marks (components/brand/FisicaUfcMark.tsx, UfcMark.tsx) ---------- */
+.ufc-mark {
+  position: relative;
+  aspect-ratio: 768 / 1335;
+}
+.ufc-piece {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ufc-name { filter: brightness(0) invert(1); }
+[data-theme='light'] .ufc-name { filter: none; }
+[data-theme='light'] .ufc-ribbon,
+[data-theme='light'] .ufc-ribbon-canvas {
+  filter: drop-shadow(0 1px 1px rgb(17 24 39 / 0.38));
+}
+.ufc-mark-build { position: absolute; inset: 0; }
+.ufc-stakes,
+.ufc-stake,
+.ufc-flame { z-index: 1; }
+.ufc-shield-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 0 0;
+  /* Escudo.png was exported wider than the official shield; fit it to the original crest. */
+  transform: translate(20.29%, 9.67%) scale(0.5942);
+  pointer-events: none;
+}
+.ufc-ribbon,
+.ufc-ribbon-canvas { z-index: 3; }
+.ufc-name { z-index: 4; }
+.ufc-ribbon-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ufc-flame-l { clip-path: inset(0 58% 86% 16%); transform-origin: 30% 12%; }
+.ufc-flame-c { clip-path: inset(0 37% 86% 37%); transform-origin: 50% 12%; }
+.ufc-flame-r { clip-path: inset(0 16% 86% 58%); transform-origin: 70% 12%; }
+.ufc-stake-l { clip-path: inset(13% 58% 24% 16%); }
+.ufc-stake-c { clip-path: inset(13% 37% 24% 37%); }
+.ufc-stake-r { clip-path: inset(13% 16% 24% 58%); }
+
+.ufc-mark.is-building .ufc-shield {
+  animation: ufc-shield 0.49s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ufc-mark.is-building .ufc-stake {
+  animation: ufc-stake 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ufc-mark.is-building .ufc-stake-l { animation-delay: 0.41s; }
+.ufc-mark.is-building .ufc-stake-c { animation-delay: 0.52s; }
+.ufc-mark.is-building .ufc-stake-r { animation-delay: 0.63s; }
+.ufc-mark.is-building .ufc-flame {
+  animation: ufc-flame 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.9s both, ufc-flicker 0.7s ease-in-out 1.2s 1;
+}
+.ufc-mark.is-building .ufc-word {
+  animation: ufc-word 0.34s cubic-bezier(0.16, 1, 0.3, 1) 2.32s both;
+}
+
+@keyframes ufc-flame {
+  from { opacity: 0; transform: scaleY(0.2); filter: brightness(2.1); }
+  to { opacity: 1; transform: scaleY(1); filter: brightness(1); }
+}
+@keyframes ufc-flicker {
+  0%, 100% { filter: brightness(1); }
+  40% { filter: brightness(1.28); }
+  70% { filter: brightness(0.94); }
+}
+@keyframes ufc-stake {
+  from { opacity: 0; transform: translateY(-16%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ufc-shield {
+  from { opacity: 0; transform: scale(0.96); filter: brightness(1.25); }
+  to { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+@keyframes ufc-word {
+  from { opacity: 0; transform: translateY(8%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ufc-mark.is-building .ufc-flame,
+  .ufc-mark.is-building .ufc-stake,
+  .ufc-mark.is-building .ufc-shield,
+  .ufc-mark.is-building .ufc-word {
     animation: none;
   }
 }

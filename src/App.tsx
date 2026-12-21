@@ -56,6 +56,7 @@ const AdminTicker = lazy(retryImport(() => import('@/pages/admin/AdminTicker')))
 const AdminOpportunities = lazy(retryImport(() => import('@/pages/admin/AdminOpportunities')));
 const AdminCourses = lazy(retryImport(() => import('@/pages/admin/AdminCourses')));
 const CourseEditorPage = lazy(retryImport(() => import('@/pages/admin/CourseEditorPage')));
+const LogoBuildPreview = lazy(retryImport(() => import('@/pages/LogoBuildPreview')));
 const Live = lazy(retryImport(() => import('@/pages/Live')));
 const LiveRoom = lazy(retryImport(() => import('@/pages/LiveRoom')));
 const Certificates = lazy(retryImport(() => import('@/pages/Certificates')));
@@ -103,6 +104,10 @@ const router = createBrowserRouter([
     ],
   },
   {
+    path: '/animacao-logos',
+    element: <Suspense fallback={<BlackHoleLoader fullscreen={false} />}><LogoBuildPreview /></Suspense>,
+  },
+  {
     path: '/admin',
     errorElement: <RouteError />,
     // the panel's code loads on demand: show a loader instead of failing (React error #426)
@@ -140,24 +145,9 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  const [booting, setBooting] = useState(() => {
-    // intro only when the visit starts on the home page: links to an article,
-    // event, etc. open straight away
-    if (window.location.pathname !== '/') return false;
-    try {
-      return !sessionStorage.getItem('horizonte:booted');
-    } catch {
-      return true;
-    }
-  });
-  const done = useCallback(() => {
-    setBooting(false);
-    try {
-      sessionStorage.setItem('horizonte:booted', '1');
-    } catch {
-      /* noop */
-    }
-  }, []);
+  // intro on every entry, whichever page the visit starts on
+  const [booting, setBooting] = useState(true);
+  const done = useCallback(() => setBooting(false), []);
   return (
     <>
       {/* navigations run as transitions: the current page stays until the next one has loaded */}

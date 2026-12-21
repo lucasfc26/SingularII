@@ -370,7 +370,7 @@ function AttendanceCard({ room, event, current, pathname, signedIn, onChanged }:
       {room.canRun && (
         <div className="mb-4 space-y-3 rounded-lg border border-dashed border-line p-3">
           <Switch checked={checkinOpen} onChange={toggleCheckin} label="Abrir confirmação de presença" description={`Os inscritos ganham o botão “Confirmar presença” ao lado do chat${item ? `, valendo para “${item.title}”` : ''}. Cada abertura vale uma confirmação por pessoa.`} />
-          <Switch checked={autoRegister} onChange={toggleAuto} label="Inscrição automática" description="Quem assiste sem estar inscrito também pode confirmar presença (por tempo ou pelo botão) e é inscrito automaticamente, com direito ao certificado." />
+          <Switch checked={autoRegister} onChange={toggleAuto} label="Inscrição automática" description="Quem assiste sem estar inscrito e atinge o tempo mínimo é inscrito automaticamente, com presença e direito ao certificado. O botão “Confirmar presença” continua só para inscritos." />
           <p className="text-xs text-muted">{percent ? <>Presença automática para quem assistir <strong className="text-fg">{percent}%</strong> do evento ({formatDuration(required ?? 0)}).</> : 'Presença automática por tempo assistido desligada (configure no painel, no evento).'}</p>
           <Button size="sm" variant="secondary" icon={<Users className="size-3.5" />} onClick={() => setList(true)}>Quem assistiu online</Button>
         </div>
@@ -400,8 +400,11 @@ function AttendanceCard({ room, event, current, pathname, signedIn, onChanged }:
               </p>
             </div>
           )}
-          {checkinOpen && (
-            mine?.checkedIn ? (
+          {checkinOpen && !mine?.registered && (
+            <p className="text-sm text-muted">O botão “Confirmar presença” é só para quem tem inscrição confirmada. <Link to={`/eventos/${event.slug}`} className="text-primary hover:underline">Inscreva-se no evento</Link> para usá-lo — ou assista {percent ? `${percent}% do evento` : 'até o fim'} para a presença por tempo.</p>
+          )}
+          {checkinOpen && !!mine?.registered && (
+            mine.checkedIn ? (
               <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2 className="size-4" /> Presença registrada nesta parte do evento.</p>
             ) : (
               <Button className="w-full" loading={busy} onClick={checkin} icon={<ClipboardCheck className="size-4" />}>

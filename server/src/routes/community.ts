@@ -275,7 +275,11 @@ liveRouter.post('/:id/heartbeat', ah(async (req, res) => {
   res.json({ onAir, ...(await myAttendance(event, user)) });
 }));
 
-/** "Confirmar presença": open by the organizers during a part of the event. */
+/**
+ * "Confirmar presença": open by the organizers during a part of the event. It confirms the
+ * attendance without the watched time, so only confirmed registrations may use it — even
+ * with the automatic registration on (that one only covers the attendance by time).
+ */
 liveRouter.post('/:id/checkin', ah(async (req, res) => {
   const user = requireAuth(req);
   const { itemId } = z.object({ itemId: z.string().max(80).optional() }).parse(req.body ?? {});
@@ -286,7 +290,7 @@ liveRouter.post('/:id/checkin', ah(async (req, res) => {
   if (!event.liveCheckinOpen || !event.liveCheckinOpenedAt) throw new HttpError(409, 'A confirmação de presença não está aberta agora.', 'CHECKIN_CLOSED');
   if (now < event.startsAt.getTime() - SOON_MS || now > event.endsAt.getTime()) throw new HttpError(409, 'A confirmação de presença só vale durante o evento.', 'CHECKIN_CLOSED');
   const mine = await prisma.registration.findFirst({ where: { eventId: event.id, status: 'confirmed', ...mineWhere(user) }, select: { id: true } });
-  if (!mine && !event.liveAutoRegister) throw new HttpError(403, 'Só quem tem inscrição confirmada no evento registra presença.', 'REGISTRATION_REQUIRED');
+  if (!mine) throw new HttpError(403, 'Só quem tem inscrição confirmada no evento registra presença pelo botão.', 'REGISTRATION_REQUIRED');
   const item = (Array.isArray(event.schedule) ? (event.schedule as { id?: string; title?: string }[]) : []).find((s) => s.id === itemId);
   const round = event.liveCheckinOpenedAt.toISOString();
   const key = { eventId_userId: { eventId: event.id, userId: user.id } };

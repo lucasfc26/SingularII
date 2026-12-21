@@ -215,7 +215,7 @@ export function Wordmark({ className, spacing = 'tight', flare, animated, reveal
             d={GLYPHS[ch]!.d}
             transform={`translate(${x} 0)`}
             className={reveal ? 'sg-letter' : undefined}
-            style={reveal ? { animationDelay: `${0.35 + Math.abs(x - cx) / width * 0.9}s` } : undefined}
+            style={reveal ? { animationDelay: `${0.65 + Math.abs(x - cx) / width * 1.68}s` } : undefined}
           />
         ))}
       </g>
